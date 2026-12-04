@@ -2,50 +2,56 @@
 
 ## Fase 1 — Fundamentos
 
-- [ ] T001 Configurar NestJS, PostgreSQL, Redis, RabbitMQ, S3 y SMTP local en `package.json`, `compose.yml`, `src/infra/` y `src/main.ts`. SC-005.
-- [ ] T002 Versionar el esquema e inmutabilidad de `Auditoria.id` de `data-model.md` en `migrations/001-base.sql` y `src/auditoria/`. FR-003, SC-003.
+- [x] T001 Configurar NestJS, PostgreSQL, Redis, RabbitMQ, S3 y SMTP local en `package.json`, `compose.yml`, `src/infra/` y `src/main.ts`. SC-005.
+- [x] T002 Versionar el esquema e inmutabilidad de `Auditoria.id` de `data-model.md` en `migrations/001-base.sql` y `src/auditoria/`. FR-003, SC-003.
 
 ## Fase 2 — US1 · Identidad
 
-- [ ] T003 [US1] Implementar alta, sesión rotativa, RBAC y revocación en `src/identidad/`. FR-001, FR-002, SC-003.
-- [ ] T004 [US1] Implementar `Recuperacion.tokenHash` de `data-model.md` con enlace temporal de un uso, respuesta uniforme y revocación en `src/identidad/`. FR-014.
+- [x] T003 [US1] Implementar alta, sesión rotativa, RBAC y revocación en `src/identidad/`. FR-001, FR-002, SC-003.
+- [x] T004 [US1] Implementar `Recuperacion.tokenHash` de `data-model.md` con enlace temporal de un uso, respuesta uniforme y revocación en `src/identidad/`. FR-014.
 
 ## Fase 3 — US2 · Padrón
 
-- [ ] T005 [US2] Implementar CRUD con historial, titularidad y modo degradado de verificación en `src/padron/`. FR-004, SC-004.
-- [ ] T006 [US2] Revisar vigencias y generar `Aviso.clave` de `data-model.md` sin duplicados en `src/padron/`. FR-005.
+- [x] T005 [US2] Implementar CRUD con historial, titularidad y modo degradado de verificación en `src/padron/`. FR-004, SC-004.
+- [x] T006 [US2] Revisar vigencias y generar `Aviso.clave` de `data-model.md` sin duplicados en `src/padron/`. FR-005.
 
 ## Fase 4 — US3 · Riesgo y operativos
 
-- [ ] T007 [US3] Incorporar indicadores de riesgo y política autorizada versionada en `src/padron/`. FR-006, SC-004.
-- [ ] T008 [US3] Validar operativo y `Ruta.version` de `data-model.md`, asignación y lectura por inspector en `src/operativos/`. FR-007.
+- [x] T007 [US3] Incorporar indicadores de riesgo y política autorizada versionada en `src/padron/`. FR-006, SC-004.
+- [x] T008 [US3] Validar operativo y `Ruta.version` de `data-model.md`, asignación y lectura por inspector en `src/operativos/`. FR-007.
 
 ## Fase 5 — US4 · Fiscalización
 
-- [ ] T009 [US4] Crear agregado, casos de uso y puertos. Persistir `Inspeccion.operacion` de `data-model.md`, borrador, confirmación y T1 en `src/inspecciones/`. FR-008, FR-003.
-- [ ] T010 [US4] Validar y custodiar `Evidencia.sha256` de `data-model.md`, con originales S3 y autorización en `src/inspecciones/`. FR-009, SC-002.
-- [ ] T011 [US4] Emitir acta y T2, publicar RabbitMQ, tramitar aviso y anular con auditoría en `src/worker.ts` y `src/inspecciones/`. FR-010, FR-003, SC-002.
+- [x] T009 [US4] Crear agregado, casos de uso y puertos. Persistir `Inspeccion.operacion` de `data-model.md`, borrador, confirmación y T1 en `src/inspecciones/`. FR-008, FR-003.
+- [x] T010 [US4] Validar y custodiar `Evidencia.sha256` de `data-model.md`, con originales S3 y autorización en `src/inspecciones/`. FR-009, SC-002.
+- [x] T011 [US4] Emitir acta y T2, publicar RabbitMQ, tramitar aviso y anular con auditoría en `src/worker.ts` y `src/inspecciones/`. FR-010, FR-003, SC-002.
 
 ## Fase 6 — US5 · Descargos
 
-- [ ] T012 [US5] Gestionar expediente, titularidad, prueba, vencimiento y decisión en `src/subsanaciones/`. FR-011, SC-003.
+- [x] T012 [US5] Gestionar expediente, titularidad, prueba, vencimiento y decisión en `src/subsanaciones/`. FR-011, SC-003.
 
 ## Fase 7 — US6 · Portal público
 
-- [ ] T013 [US6] Proyectar directorio y QR con cache-aside, invalidación y fallback en `src/consulta/` y portal SSR en `publico/`. FR-012, SC-001, SC-003.
+- [x] T013 [US6] Proyectar directorio y QR con cache-aside, invalidación y fallback en `src/consulta/` y portal SSR en `publico/`. FR-012, SC-001, SC-003.
 
 ## Fase 8 — US7 · Operación institucional
 
-- [ ] T014 [US7] Proveer agregados, mapa de calor, exportaciones y bitácora consultable en `src/indicadores/`, `src/auditoria/` y `web/`. FR-003, FR-013.
-- [ ] T015 [US7] Conectar todos los recorridos privados en la SPA `web/`. FR-001, FR-002, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-013, FR-014, SC-005.
+- [x] T014 [US7] Proveer agregados, mapa de calor, exportaciones y bitácora consultable en `src/indicadores/`, `src/auditoria/` y `web/`. FR-003, FR-013.
+- [x] T015 [US7] Conectar todos los recorridos privados en la SPA `web/`. FR-001, FR-002, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-013, FR-014, SC-005.
 
 ## Fase 9 — Validación
 
-- [ ] T016 Ejecutar Jest, cobertura, integración/compilación y configurar CI en `tests/` y `.github/workflows/ci.yml`. SC-002, SC-003, SC-004, SC-005.
-- [ ] T017 Generar OpenAPI y mapa de trazabilidad del Sprint en `evidencias/sprint02/`. SC-005.
+- [x] T016 Ejecutar Jest, cobertura, integración/compilación y configurar CI en `tests/` y `.github/workflows/ci.yml`. SC-002, SC-003, SC-004, SC-005.
+- [x] T017 Generar OpenAPI y mapa de trazabilidad del Sprint en `evidencias/sprint02/`. SC-005.
 - [ ] T018 Medir carga mixta 1 200 rpm y estrés hasta 2 000 VUs desde `tests/carga/`. Registrar consumo y resultados en `evidencias/sprint02/`. SC-001, SC-004.
 - [ ] T019 Ejecutar convergencia y registrar verificaciones y pendientes de entorno en `evidencias/sprint02/`. SC-001, SC-002, SC-003, SC-004, SC-005.
 
 **Orden lógico:** fundamentos → identidad y padrón → operativos → fiscalización →
 descargos → portales y reportes → validación. Publicación y validación pueden
 comenzar sobre cada incremento y se repiten de extremo a extremo antes de cerrar.
+
+## Fase 10 — Hallazgos de convergencia
+
+- [ ] T020 Completar EQ-11 mediante una tarea persistida de verificación en `src/padron/` y una migración en `migrations/`. La recepción del padrón deja estado pendiente y el trabajador intenta verificar sin retener la petición. Registrar revisión manual tras tres fallos y verificar timeout y recuperación. FR-004, SC-004.
+- [ ] T021 Publicar esquemas de entrada y errores esperados de las rutas REST en `src/infra/` y `evidencias/sprint02/openapi.json`. Verificar que los esquemas provienen de la validación aplicada por los controladores. SC-005.
+- [ ] T022 Consolidar evidencia de failover, fallback de Redis, restauración, TLS de laboratorio e inventario de consumo mediante `tests/calidad.mjs`, `tests/recuperacion.mjs`, `tests/tls-local.mjs` y `evidencias/sprint02/`. SC-002, SC-003, SC-004.
