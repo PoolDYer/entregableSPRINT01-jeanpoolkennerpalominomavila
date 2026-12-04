@@ -44,9 +44,8 @@ services:
     preDeployCommand: npm run migrate:render
     initialDeployHook: npm run seed:render
     startCommand: npm run start
-    envVarGroups:
-      - name: sifitur-secrets
     envVars:
+      - fromGroup: sifitur-secrets
       - key: HOST
         value: 0.0.0.0
       - key: PORT
@@ -115,8 +114,8 @@ services:
       name: sifitur-rabbitmq-data
       mountPath: /var/lib/rabbitmq
       sizeGB: 10
-    envVarGroups:
-      - name: sifitur-secrets
+    envVars:
+      - fromGroup: sifitur-secrets
 
   # Trabajador desacoplado: emite actas y procesa notificaciones/outbox.
   - type: worker
@@ -125,9 +124,8 @@ services:
     plan: 0.5c-512mb
     buildCommand: npm ci && npm run build
     startCommand: npm run start:worker
-    envVarGroups:
-      - name: sifitur-secrets
     envVars:
+      - fromGroup: sifitur-secrets
       - key: DATABASE_URL
         fromDatabase:
           name: sifitur-postgres
