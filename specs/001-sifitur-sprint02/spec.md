@@ -45,7 +45,7 @@ conserva la emisión. La anulación requiere autorización, motivo y auditoría.
 ### US5 — Subsanaciones (P2)
 
 El titular autorizado adjunta pruebas y presenta el descargo en su expediente.
-La presentación tardía queda identificada. Coordinación evalúa con motivo y
+Coordinación registra el instante límite para el acta emitida según la regla institucional aplicable. Una entrega recibida hasta ese instante, inclusive, es oportuna. Una entrega posterior se registra como tardía. Coordinación evalúa con motivo y
 registra decisión, fecha y responsable. Un tercero carece de acceso.
 
 ### US6 — Consulta ciudadana (P1)
@@ -53,7 +53,7 @@ registra decisión, fecha y responsable. Un tercero carece de acceso.
 Un ciudadano consulta directorio y QR sin autenticación. Las fichas autorizadas
 muestran establecimiento, ubicación, estado y fecha de actualización de la ficha, excluyendo contactos
 personales, actas y evidencias. Un QR inexistente o un registro sin formalidad
-vigente carecen de sello. La revocación debe reflejarse aunque la caché esté caliente;
+vigente quedan fuera del directorio y devuelven 404 en la consulta QR sin exponer una ficha. La revocación debe reflejarse aunque la caché esté caliente;
 la caída de caché permite recurrir a la fuente primaria.
 
 ### US7 — Indicadores y auditoría (P2)
@@ -92,7 +92,9 @@ acta, subsanación, auditoría y trabajo persistente.
 - **SC-001 · EQ-01, EQ-03.** Registrar con datos sintéticos una medición a 1 200 rpm
   durante 30 minutos de medición, después de 5 minutos de calentamiento, con 95 % de lecturas QR y 5 % de escrituras de metadatos, más una prueba
   de estrés progresiva hasta 2 000 usuarios virtuales. Informar P95 público <200 ms,
-  transaccional <250 ms y error técnico <1 % como umbrales de aceptación.
+  transaccional <250 ms, error técnico <1 % y cero iteraciones perdidas como
+  umbrales nominales. Para el estrés, llegar a 2 000 usuarios virtuales y
+  registrar P95 y error técnico <1 % sin aplicar los umbrales de latencia nominales.
 - **SC-002 · EQ-02, EQ-04.** Ejecutar recuperación local y verificar que los objetos
   restaurados conservan hash y enlace. Registrar límites de disponibilidad anual,
   festividades y redundancia de producción.

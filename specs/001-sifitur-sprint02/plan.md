@@ -65,6 +65,7 @@ insuficiente o un criterio fallido permanece explícito en convergencia.
 |---|---|
 | Reintento idéntico, conflicto 409 y evidencia inválida 422 | [Regresión HTTP](../../tests/integracion.mjs) |
 | Formalidad documental y límites de vencimiento en Lima | [Reglas](../../tests/reglas.spec.ts) y [pruebas de persistencia](../../tests/integracion.spec.ts) |
-| Auditoría transaccional de cuenta y vencimiento de caché | [Pruebas de persistencia](../../tests/integracion.spec.ts) |
+| Exactamente un evento por confirmación y bloqueo de UPDATE/DELETE | [Aserciones y rechazo en HTTP/PostgreSQL](../../tests/integracion.mjs) |
+| Evento de alta y cambio de cuenta, reversión ante fallo y vencimiento de caché | [Pruebas de persistencia](../../tests/integracion.spec.ts) |
 | Foto, firma, acta y restauración por SHA-256 | [Restauración](../../tests/recuperacion.mjs) |
-| Sustitución de almacenamiento y análisis de consumo | [Sustitución por puerto](../../tests/reglas.spec.ts) y [base y caché](../../evidencias/sprint02/base-datos-y-cache.md) |
+| Sustitución de almacenamiento y análisis de consumo | [Sustitución por puerto](../../tests/reglas.spec.ts) y [fórmulas, magnitudes y supuestos del cálculo mensual](../../evidencias/sprint02/base-datos-y-cache.md#costos-y-capacidad) |

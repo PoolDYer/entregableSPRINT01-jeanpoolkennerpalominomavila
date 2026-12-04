@@ -30,6 +30,26 @@ integrar('SIFITUR con servicios de laboratorio',()=>{
     expect(JSON.parse(resultado.stdout)).toMatchObject({estado:'aprobado'});
   },100_000);
 
+  it('registra exactamente un evento por alta y otro por cambio de cuenta', async () => {
+    const db = app.get(BaseDatos);
+    const identidad = app.get(Identidad);
+    const email = 'sdd-eventos-' + randomUUID() + '@sifitur.test';
+    const contexto = {actor:null, origen:'prueba de integración', correlacion:randomUUID()};
+    const cuenta = await identidad.crear(
+      {email, nombre:'Cuenta de auditoría', rol:'INSPECTOR', clave:'Solo-Laboratorio-2026'},
+      contexto,
+    );
+    expect(cuenta).toBeDefined();
+    await identidad.cambiar(cuenta!.id, {activo:false}, contexto);
+    const eventos = await db.filas(
+      'SELECT accion,correlacion FROM auditoria WHERE recurso=$1 ORDER BY id',
+      [cuenta!.id],
+    );
+    expect(eventos).toEqual(['USUARIO_CREADO','USUARIO_ACTUALIZADO'].map(
+      accion => ({accion, correlacion:contexto.correlacion}),
+    ));
+  });
+
   it('revierte el alta de una cuenta cuando falla el evento de auditoría', async () => {
     const db = app.get(BaseDatos);
     const identidad = app.get(Identidad);

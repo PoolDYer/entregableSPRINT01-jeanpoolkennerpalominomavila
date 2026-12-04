@@ -2,27 +2,27 @@
   "total": {
     "lines": {
       "total": 770,
-      "covered": 630,
+      "covered": 638,
       "skipped": 0,
-      "pct": 81.81
+      "pct": 82.85
     },
     "statements": {
       "total": 1050,
-      "covered": 814,
+      "covered": 822,
       "skipped": 0,
-      "pct": 77.52
+      "pct": 78.28
     },
     "functions": {
       "total": 243,
-      "covered": 177,
+      "covered": 179,
       "skipped": 0,
-      "pct": 72.83
+      "pct": 73.66
     },
     "branches": {
       "total": 295,
-      "covered": 194,
+      "covered": 198,
       "skipped": 0,
-      "pct": 65.76
+      "pct": 67.11
     },
     "branchesTrue": {
       "total": 0,
@@ -190,27 +190,27 @@
   "src/identidad/identidad.module.ts": {
     "lines": {
       "total": 89,
-      "covered": 78,
+      "covered": 86,
       "skipped": 0,
-      "pct": 87.64
+      "pct": 96.62
     },
     "functions": {
       "total": 34,
-      "covered": 25,
+      "covered": 27,
       "skipped": 0,
-      "pct": 73.52
+      "pct": 79.41
     },
     "statements": {
       "total": 118,
-      "covered": 97,
+      "covered": 105,
       "skipped": 0,
-      "pct": 82.2
+      "pct": 88.98
     },
     "branches": {
       "total": 29,
-      "covered": 16,
+      "covered": 20,
       "skipped": 0,
-      "pct": 55.17
+      "pct": 68.96
     }
   },
   "src/identidad/seguridad.ts": {
