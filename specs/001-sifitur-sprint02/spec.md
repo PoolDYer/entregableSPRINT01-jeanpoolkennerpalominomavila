@@ -26,7 +26,7 @@ vencimiento el documento aparece vencido.
 ### US3 — Riesgo y operativos (P1)
 
 Coordinación usa hechos de riesgo verificables y, si existe una política autorizada
-y versionada y los datos están completos, obtiene nivel y desglose. Con datos
+y versionada y los datos están completos, obtiene nivel y desglose. Toda evaluación incluye la fecha y hora de evaluación. Con datos
 insuficientes o sin política aprobada se indica que requiere revisión. Coordinación
 programa un operativo con fechas y polígono y asigna una ruta a un inspector activo.
 Un inspector consulta solo sus rutas. Una modificación sobre una versión antigua
@@ -51,7 +51,7 @@ registra decisión, fecha y responsable. Un tercero carece de acceso.
 ### US6 — Consulta ciudadana (P1)
 
 Un ciudadano consulta directorio y QR sin autenticación. Las fichas autorizadas
-muestran establecimiento, ubicación, estado y fecha, excluyendo contactos
+muestran establecimiento, ubicación, estado y fecha de actualización de la ficha, excluyendo contactos
 personales, actas y evidencias. Un QR inexistente o un registro sin formalidad
 vigente carecen de sello. La revocación debe reflejarse aunque la caché esté caliente;
 la caída de caché permite recurrir a la fuente primaria.
@@ -72,7 +72,7 @@ se rechaza. Si la auditoría falla dentro de una mutación crítica, esta se rev
 | FR-003 | Registrar cambios sensibles en bitácora inmutable con actor, origen, hora y correlación. | RF04, US4, US7 |
 | FR-004 | Dar de alta, actualizar y consultar el padrón con historial, formalidad y verificación externa pendiente ante fallo. | RF05, US2 |
 | FR-005 | Revisar diariamente vigencias y generar avisos idempotentes. | RF06, US2 |
-| FR-006 | Evaluar riesgo solo con política versionada autorizada y datos suficientes, y mostrar hechos y revisión pendiente en otros casos. | RF07, US3 |
+| FR-006 | Evaluar riesgo solo con política versionada autorizada y datos suficientes, y mostrar hechos y revisión pendiente en otros casos. Devolver siempre la fecha de evaluación. | RF07, US3 |
 | FR-007 | Programar operativos y asignar rutas con control de versión. | RF08, US3 |
 | FR-008 | Guardar borrador y confirmar inspección una sola vez por operación y contenido. | RF09, US4 |
 | FR-009 | Validar, custodiar y comprobar integridad del original fotográfico y sus metadatos. | RF10, US4 |
@@ -90,14 +90,14 @@ acta, subsanación, auditoría y trabajo persistente.
 ## Criterios de éxito y entrega
 
 - **SC-001 · EQ-01, EQ-03.** Registrar con datos sintéticos una medición a 1 200 rpm
-  durante 30 minutos, con 5 minutos de calentamiento y mezcla 95/5, más una prueba
+  durante 30 minutos de medición, después de 5 minutos de calentamiento, con 95 % de lecturas QR y 5 % de escrituras de metadatos, más una prueba
   de estrés progresiva hasta 2 000 usuarios virtuales. Informar P95 público <200 ms,
   transaccional <250 ms y error técnico <1 % como umbrales de aceptación.
 - **SC-002 · EQ-02, EQ-04.** Ejecutar recuperación local y verificar que los objetos
   restaurados conservan hash y enlace. Registrar límites de disponibilidad anual,
   festividades y redundancia de producción.
 - **SC-003 · EQ-05, EQ-07, EQ-10.** Ejecutar casos positivos y negativos de rol y
-  expediente, citación auditable, rechazo de alteración, revocación sin datos
+  expediente, una entrada de auditoría por confirmación de inspección y por mutación de cuenta, reversión ante fallo de la bitácora, rechazo de alteración, revocación sin datos
   obsoletos y caída de caché.
 - **SC-004 · EQ-08, EQ-09, EQ-11.** Medir uso de recursos, analizar costos, probar
   sustitución de un adaptador y verificar el estado explícito ante fallo externo.

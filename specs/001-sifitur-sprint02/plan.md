@@ -10,8 +10,10 @@ la misma rama. Relacionar los resultados locales con los escenarios EQ.
 
 - API NestJS y TypeScript, validación de entradas, Swagger y PostgreSQL 16 con SQL
   parametrizado y migraciones versionadas. Sesión JWT breve y renovación rotativa.
-- Redis 7 para cache-aside de la lectura pública. Fuentes PostgreSQL y vigencia
-  institucional controlan la formalidad. Las pruebas locales registran fallback.
+- Redis 7 para cache-aside de la lectura pública con TTL de 60 segundos y claves
+  ligadas al día de Lima y a la versión de publicación. En un fallo de caché,
+  se consulta la réplica solo si alcanzó la versión de la primaria, y la primaria
+  cuando la réplica está atrasada o fuera de servicio.
 - RabbitMQ con publicador de outbox y trabajador. S3 compatible para originales y
   PDF; SMTP de prueba mediante Mailpit. Puertos de almacenamiento y notificación.
 - Portal ciudadano Next.js con consulta en el servidor; React SPA para el trabajo
@@ -43,11 +45,26 @@ la misma rama. Relacionar los resultados locales con los escenarios EQ.
 La primera transacción registra inspección, custodia referenciada, auditoría y
 outbox. El trabajador publica y consume trabajos recuperables. Una segunda
 transacción registra acta y solicitud de notificación. La entrega de correo
-puede reintentarse después. El esquema y las operaciones se detallan en
+puede reintentarse después. La foto y la firma se custodian en S3, sus
+huellas SHA-256 se guardan en PostgreSQL y se comprueban antes de confirmar.
+El PDF se custodia en S3 y su huella se coteja en la descarga. La verificación
+externa de padrón se encola en la transacción de alta o edición y se intenta
+fuera de la solicitud, con estado de revisión tras tres fallos. El esquema y las operaciones se detallan en
 [modelo](data-model.md) y [contratos](contracts/README.md).
 
-La primera prueba de carga usa 1 200 rpm y mezcla 95/5; se mide por tipo de
-solicitud y con 30 min de ventana objetivo. La rampa de estrés hasta 2 000 VUs
+La primera prueba de carga usa 1 200 rpm, 95 % lecturas QR y 5 % escrituras de
+metadatos. Los percentiles de lectura y escritura se calculan en 30 minutos
+posteriores a los 5 minutos de calentamiento. La rampa de estrés hasta 2 000 VUs
 es otro escenario. Rendimiento, configuración de producción y disponibilidad
 anual se informan con sus condiciones y evidencia. Una medición de laboratorio
 insuficiente o un criterio fallido permanece explícito en convergencia.
+
+## Evidencia de trazabilidad refinada
+
+| Regla | Verificación |
+|---|---|
+| Reintento idéntico, conflicto 409 y evidencia inválida 422 | [Regresión HTTP](../../tests/integracion.mjs) |
+| Formalidad documental y límites de vencimiento en Lima | [Reglas](../../tests/reglas.spec.ts) y [pruebas de persistencia](../../tests/integracion.spec.ts) |
+| Auditoría transaccional de cuenta y vencimiento de caché | [Pruebas de persistencia](../../tests/integracion.spec.ts) |
+| Foto, firma, acta y restauración por SHA-256 | [Restauración](../../tests/recuperacion.mjs) |
+| Sustitución de almacenamiento y análisis de consumo | [Sustitución por puerto](../../tests/reglas.spec.ts) y [base y caché](../../evidencias/sprint02/base-datos-y-cache.md) |
