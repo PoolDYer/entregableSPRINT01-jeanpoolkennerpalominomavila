@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { BaseDatos } from '../src/infra/db';
-import { ValidacionPadron } from '../src/padron/validacion';
-import { VerificadorInstitucional } from '../src/padron/verificador';
+import { ValidacionPadron } from '../src/modules/padron/validacion';
+import { VerificadorInstitucional } from '../src/modules/padron/verificador';
 
 describe('Validación institucional asincrónica',()=>{
   const verificador=new VerificadorInstitucional();

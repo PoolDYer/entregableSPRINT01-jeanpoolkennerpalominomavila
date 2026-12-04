@@ -1,14 +1,14 @@
 import { Controller, Get, Module } from '@nestjs/common';
-import { AuditoriaModule } from './auditoria/auditoria.module';
-import { ConsultaModule } from './consulta/consulta.module';
-import { IdentidadModule } from './identidad/identidad.module';
-import { Publico } from './identidad/seguridad';
-import { IndicadoresModule } from './indicadores/indicadores.module';
+import { AuditoriaModule } from './modules/auditoria/auditoria.module';
+import { ConsultaModule } from './modules/consulta/consulta.module';
+import { IdentidadModule } from './modules/identidad/identidad.module';
+import { Publico } from './modules/identidad/seguridad';
+import { IndicadoresModule } from './modules/indicadores/indicadores.module';
 import { InfraestructuraModule } from './infra/db';
-import { InspeccionesModule } from './inspecciones/inspecciones.module';
-import { OperativosModule } from './operativos/operativos.module';
-import { PadronModule } from './padron/padron.module';
-import { SubsanacionesModule } from './subsanaciones/subsanaciones.module';
+import { InspeccionesModule } from './modules/inspecciones';
+import { OperativosModule } from './modules/operativos/operativos.module';
+import { PadronModule } from './modules/padron/padron.module';
+import { SubsanacionesModule } from './modules/subsanaciones/subsanaciones.module';
 
 @Controller('salud')
 class Salud {

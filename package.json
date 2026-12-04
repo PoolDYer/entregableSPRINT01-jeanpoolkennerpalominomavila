@@ -11,7 +11,7 @@
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",
     "migrate": "tsx src/infra/migrate.ts",
-    "seed": "tsx src/identidad/seed.ts",
+    "seed": "tsx src/modules/identidad/seed.ts",
     "test": "jest --runInBand",
     "test:cov": "jest --runInBand --coverage"
   },
@@ -62,7 +62,7 @@
     "collectCoverageFrom": [
       "src/**/*.ts",
       "!src/infra/migrate.ts",
-      "!src/identidad/seed.ts"
+      "!src/modules/identidad/seed.ts"
     ]
   }
 }

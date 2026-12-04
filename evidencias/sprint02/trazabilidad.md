@@ -16,7 +16,7 @@ implementación aparece después de la revisión de requisitos, diseño y tareas
 | Actividad de la consigna | Tareas y evidencia |
 |---|---|
 | 1. Estilo arquitectónico | T001, T002 y T015. [Composición](../../src/app.module.ts), [plan](../../specs/001-sifitur-sprint02/plan.md). |
-| 2. Enfoque o patrón arquitectónico | T009–T011. [Dominio](../../src/inspecciones/dominio/inspeccion.ts), [caso de uso](../../src/inspecciones/aplicacion/confirmar.ts), [adaptadores](../../src/inspecciones/infraestructura/). |
+| 2. Enfoque o patrón arquitectónico | T009–T011. [Dominio](../../src/modules/inspecciones/dominio/inspeccion.ts), [caso de uso](../../src/modules/inspecciones/aplicacion/registrar-inspeccion.caso-uso.ts), [adaptadores](../../src/modules/inspecciones/infraestructura/). |
 | 3. Especificación, criterios y tareas | [Spec](../../specs/001-sifitur-sprint02/spec.md), [tareas](../../specs/001-sifitur-sprint02/tasks.md), [análisis](../../specs/001-sifitur-sprint02/analysis.md). |
 | 4. REST y Swagger | T003–T014, T017, T021. [OpenAPI](openapi.json), [ejecución HTTP](integracion.json). |
 | 5. Base de datos y caché | T002, T013, T018 y T022. [Análisis](base-datos-y-cache.md), [consulta, plan y failover](calidad-local.json). |

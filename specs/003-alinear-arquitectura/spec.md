@@ -4,7 +4,7 @@
 
 ### US1 — Localizar las responsabilidades del sistema
 
-Como mantenedor, quiero identificar la raíz de cada módulo, su entrada HTTP y su persistencia. Dado el árbol de referencia del Sprint 01, al inspeccionar Inspecciones encuentro los once archivos previstos y las dependencias apuntan hacia el núcleo.
+Como mantenedor, quiero identificar la raíz de cada módulo, su entrada HTTP y su persistencia. Dado el árbol de referencia del Sprint 01, al inspeccionar Inspecciones encuentro los trece archivos previstos y las dependencias apuntan hacia el núcleo.
 
 ### US2 — Consultar sin romper la propiedad de datos
 

@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { diaLima,sumarDias } from '../src/infra/calendario';
-import { estadoDocumento,riesgo } from '../src/padron/vigencia';
-import { archivoValido,huellaFicha,sha256 } from '../src/inspecciones/dominio/inspeccion';
-import { ConfirmarInspeccion,EvidenciaInvalida,TransaccionInspeccion } from '../src/inspecciones/aplicacion/confirmar';
-import { VerificadorInstitucional } from '../src/padron/verificador';
+import { riesgo } from '../src/modules/riesgo/dominio/riesgo';
+import { estadoDocumento } from '../src/modules/padron/vigencia';
+import { huellaFicha,sha256 } from '../src/modules/inspecciones/dominio/inspeccion';
+import { RegistrarInspeccionCasoUso } from '../src/modules/inspecciones/aplicacion/registrar-inspeccion.caso-uso';
+import { EvidenciaInvalida } from '../src/modules/inspecciones/dominio/errores';
+import { TransaccionInspeccion } from '../src/modules/inspecciones/dominio/contratos';
+import { archivoValido } from '../src/modules/inspecciones/dominio/evidencia';
+import { VerificadorInstitucional } from '../src/modules/padron/verificador';
 
 const ficha={operacion:randomUUID(),prestador_id:randomUUID(),ruta_id:randomUUID(),version:1,formulario:{altura:10,detalle:{b:2,a:1}},foto:randomUUID(),firma:randomUUID()};
 const png=Buffer.from([137,80,78,71,13,10,26,10,1]);
@@ -49,14 +53,14 @@ describe('Dominio de inspecciones y sustitución de almacenamiento',()=>{
     confirmar:jest.fn().mockResolvedValue({id:'id',estado:'RECIBIDA',huella:'x'}),
   });
   it('confirma con un almacenamiento sustituible y conserva la misma operación',async()=>{
-    const t=tx(),caso=new ConfirmarInspeccion({obtener:async()=>png});
+    const t=tx(),caso=new RegistrarInspeccionCasoUso({obtener:async()=>png});
     expect(await caso.ejecutar(ficha,'a',t)).toMatchObject({estado:'RECIBIDA'});
     jest.mocked(t.operacion).mockResolvedValue({id:'id',estado:'RECIBIDA',huella:'x'});
     await caso.ejecutar(ficha,'a',t);
     expect(t.confirmar).toHaveBeenCalledTimes(1);
   });
   it('un objeto alterado impide confirmar',async()=>{
-    const t=tx(),caso=new ConfirmarInspeccion({obtener:async()=>Buffer.from('alterado')});
+    const t=tx(),caso=new RegistrarInspeccionCasoUso({obtener:async()=>Buffer.from('alterado')});
     await expect(caso.ejecutar(ficha,'a',t)).rejects.toBeInstanceOf(EvidenciaInvalida);
     expect(t.confirmar).not.toHaveBeenCalled();
   });

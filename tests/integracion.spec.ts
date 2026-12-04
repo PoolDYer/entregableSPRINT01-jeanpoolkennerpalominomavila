@@ -3,11 +3,11 @@ import { promisify } from 'node:util';
 import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { createClient } from 'redis';
-import { Auditoria } from '../src/auditoria/auditoria.module';
-import { CachePublica } from '../src/consulta/cache';
-import { Identidad } from '../src/identidad/identidad.module';
+import { Auditoria } from '../src/modules/auditoria/auditoria.module';
+import { CachePublica } from '../src/modules/consulta/infraestructura/cache';
+import { Identidad } from '../src/modules/identidad/identidad.module';
 import { iniciar } from '../src/main';
-import { Padron } from '../src/padron/padron.module';
+import { Padron } from '../src/modules/padron/padron.module';
 import { BaseDatos } from '../src/infra/db';
 import { diaLima,sumarDias } from '../src/infra/calendario';
 
