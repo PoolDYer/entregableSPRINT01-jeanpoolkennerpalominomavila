@@ -37,7 +37,7 @@ npm run build:web
 $env:JEST_INTEGRACION = '1'
 $env:GUARDAR_EVIDENCIA = '1'
 npm run test:cov -- --coverageReporters=text-summary --coverageReporters=json-summary
-node tests/recuperacion.mjs
+node --env-file=.env tests/recuperacion.mjs
 node tests/tls-local.mjs
 ```
 
@@ -45,6 +45,11 @@ La integración necesita la API creada por Jest, el trabajador y los servicios
 de Docker. Carga `ADMIN_PASSWORD` en el entorno para la prueba. Usa solo datos
 desechables. El recorrido prueba identidad, padrón, operativo, inspección,
 acta, descargo, consulta, reportes y auditoría.
+
+Ejecuta la recuperación después del recorrido integral para contar con un acta,
+una foto y una firma. Si usas una base aislada en el mismo Compose, el nombre
+debe empezar por `sifitur_`. Configura `DATABASE_URL` y `S3_BUCKET` en el
+mismo `.env` que leen la API y el trabajador.
 
 Las instrucciones y condiciones de carga se conservan en
 [validación](../../evidencias/sprint02/validacion.md). La evidencia de cada

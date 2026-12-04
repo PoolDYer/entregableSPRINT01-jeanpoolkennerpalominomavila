@@ -59,3 +59,24 @@ Se cierran los criterios de la **primera versión en laboratorio**. La política
 de riesgo autorizada, la fijación institucional del plazo de descargo, los
 servicios externos reales y las metas de disponibilidad del despliegue
 requieren evidencia de la entidad operadora.
+
+## Revalidación de la instancia local
+
+La API, el trabajador y los dos portales se verificaron con la infraestructura
+de Compose. La instancia usa una base, una cola y un depósito aislados para
+preservar los datos del laboratorio anterior. Se aplicaron las cuatro
+migraciones y se verificó el acceso con la cuenta semilla.
+
+T032 cerró la brecha de reproducibilidad de SC-002. El ensayo partió de la base
+y el depósito configurados en `.env`, restauró PostgreSQL a una base temporal y
+verificó SHA-256 de foto, firma, descargo y acta. Los destinos externos de
+PostgreSQL y S3 fueron rechazados antes de conectarse.
+[Evidencia de recuperación](../../evidencias/sprint02/recuperacion.json).
+
+Esta ejecución aprobó 18 de 18 pruebas de Jest en cuatro suites, con 82,98 %
+de cobertura de líneas. También pasaron el acceso a la consola en navegador, el
+QR móvil con JavaScript desactivado, la contingencia de Redis, la continuidad
+tras detener una instancia de prueba y TLS 1.3 en el proxy de laboratorio.
+Una verificación k6 de 10 segundos a 20 peticiones por segundo registró cero
+errores en la ventana medida. Las mediciones de capacidad de SC-001 siguen
+respaldadas por las corridas completas enlazadas arriba.

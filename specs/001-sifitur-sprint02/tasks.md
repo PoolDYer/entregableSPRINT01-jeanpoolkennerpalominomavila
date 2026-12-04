@@ -73,4 +73,4 @@ comenzar sobre cada incremento y se repiten de extremo a extremo antes de cerrar
 
 ## Fase 12 — Convergencia de la verificación local
 
-- [ ] T032 Reproducir SC-002 en la instancia local arrancada desde `.env`: adaptar `tests/recuperacion.mjs` para recuperar desde la base PostgreSQL y el depósito S3 configurados en ese laboratorio, conservar los valores predeterminados y limitar el ensayo al Compose local. Verificar que la restauración en una copia temporal conserva las huellas SHA-256 de foto, firma y acta. Registrar el comando en `quickstart.md` y el resultado en `convergencia.md`. SC-002, principio V (cumplimiento parcial).
+- [x] T032 Reproducir SC-002 en la instancia local arrancada desde `.env`: adaptar `tests/recuperacion.mjs` para recuperar desde la base PostgreSQL y el depósito S3 configurados en ese laboratorio, conservar los valores predeterminados y limitar el ensayo al Compose local. Verificar que la restauración en una copia temporal conserva las huellas SHA-256 de foto, firma y acta. Registrar el comando en `quickstart.md` y el resultado en `convergencia.md`. SC-002, principio V (cumplimiento parcial).

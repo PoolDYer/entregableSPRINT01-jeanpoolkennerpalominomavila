@@ -7,15 +7,28 @@ import pg from 'pg';
 
 const base=process.env.DATABASE_URL??'postgres://sifitur:desarrollo@127.0.0.1:55433/sifitur';
 const url=new URL(base);
-if(url.port!=='55433'||!['localhost','127.0.0.1'].includes(url.hostname)||url.pathname!=='/sifitur')throw Error('Usa la base de laboratorio sifitur-sdd');
+const hostLocal=(url)=>['localhost','127.0.0.1'].includes(url.hostname);
+const baseLaboratorio=url.pathname.slice(1);
+if(url.protocol!=='postgres:'||!hostLocal(url)||url.port!=='55433'||url.username!=='sifitur'||!/^sifitur(?:_[a-z0-9_]+)?$/.test(baseLaboratorio)){
+  throw Error('Usa una base PostgreSQL del Compose local de SIFITUR');
+}
+const endpoint=new URL(process.env.S3_ENDPOINT??'http://127.0.0.1:54566');
+if(endpoint.protocol!=='http:'||!hostLocal(endpoint)||endpoint.port!=='54566'){
+  throw Error('Usa el servicio S3 del Compose local de SIFITUR');
+}
 const copia='copia_sdd_'+randomUUID().replaceAll('-','').slice(0,12);
 const archivo='/tmp/'+copia+'.dump';
 const docker=(...args)=>execFileSync('docker',['compose','-p','sifitur-sdd','exec','-T','postgres',...args],{encoding:'utf8',windowsHide:true});
 const origen=new pg.Client({connectionString:base});
 const urlCopia=new URL(base);urlCopia.pathname='/'+copia;
 const destino=new pg.Client({connectionString:urlCopia.toString()});
-const bucket='evidencias-sifitur';
-const s3=new S3Client({region:'us-east-1',endpoint:'http://127.0.0.1:54566',forcePathStyle:true,credentials:{accessKeyId:'local',secretAccessKey:'local'}});
+const bucket=process.env.S3_BUCKET??'evidencias-sifitur';
+const s3=new S3Client({
+  region:process.env.S3_REGION??'us-east-1',
+  endpoint:endpoint.origin,
+  forcePathStyle:true,
+  credentials:{accessKeyId:process.env.S3_ACCESS_KEY??'local',secretAccessKey:process.env.S3_SECRET_KEY??'local'},
+});
 const hash=datos=>createHash('sha256').update(datos).digest('hex');
 const resultados=[];
 let existeCopia=false;
@@ -29,7 +42,7 @@ try {
   if(!acta)throw Error('Ejecuta el flujo integral antes de probar una restauración');
   const {rows:archivos}=await origen.query('SELECT tipo,objeto,sha256 FROM evidencias WHERE inspeccion_id=$1',[acta.id]);
   assert.ok(archivos.some(a=>a.tipo==='FOTO')&&archivos.some(a=>a.tipo==='FIRMA'));
-  docker('pg_dump','-U','sifitur','-d','sifitur','-Fc','-f',archivo);
+  docker('pg_dump','-U','sifitur','-d',baseLaboratorio,'-Fc','-f',archivo);
   docker('createdb','-U','sifitur',copia); existeCopia=true;
   docker('pg_restore','-U','sifitur','-d',copia,'--no-owner',archivo);
   await destino.connect();
