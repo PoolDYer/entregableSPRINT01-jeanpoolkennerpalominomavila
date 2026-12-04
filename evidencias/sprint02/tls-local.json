@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-04T03:21:59.979Z",
+  "estado": "aprobado",
+  "tls13": {
+    "codigo": 401,
+    "protocolo": "TLSv1.3"
+  },
+  "tls12": "rechazado",
+  "entorno": "Proxy TLS de laboratorio, certificado temporal confiado explícitamente"
+}

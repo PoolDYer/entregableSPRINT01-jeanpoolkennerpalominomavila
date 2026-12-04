@@ -1,0 +1,32 @@
+{
+  "fecha": "2026-12-04T03:21:43.140Z",
+  "estado": "aprobado",
+  "restauracionPostgreSQL": true,
+  "objetos": [
+    {
+      "tipo": "FOTO",
+      "bytes": 68,
+      "hashCoincide": true,
+      "algoritmoSolicitado": "AES256"
+    },
+    {
+      "tipo": "FIRMA",
+      "bytes": 68,
+      "hashCoincide": true,
+      "algoritmoSolicitado": "AES256"
+    },
+    {
+      "tipo": "DESCARGO",
+      "bytes": 68,
+      "hashCoincide": true,
+      "algoritmoSolicitado": "AES256"
+    },
+    {
+      "tipo": "ACTA",
+      "bytes": 2048,
+      "hashCoincide": true,
+      "algoritmoSolicitado": "AES256"
+    }
+  ],
+  "alcance": "Copias de laboratorio en una base separada y objetos temporales. AES256 es metadato de la interfaz S3 emulada."
+}

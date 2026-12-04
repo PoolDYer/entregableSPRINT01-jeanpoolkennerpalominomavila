@@ -1,0 +1,28 @@
+{
+  "fecha": "2026-12-04T03:28:42.860Z",
+  "caso": "3ae15f82",
+  "escenarios": [
+    {
+      "id": "EQ-05",
+      "resultado": "RBAC, titularidad, rotación y recuperación de un uso"
+    },
+    {
+      "id": "EQ-11",
+      "resultado": "Sin verificador institucional el padrón queda pendiente"
+    },
+    {
+      "id": "EQ-10",
+      "resultado": "Acierto de Redis, proyección mínima y revocación inmediata"
+    },
+    {
+      "id": "EQ-04/EQ-11",
+      "resultado": "T1 duradero sin trabajador; recuperación, tres intentos SMTP y acta conservada"
+    },
+    {
+      "id": "EQ-07",
+      "resultado": "Una auditoría de confirmación y trigger rechaza UPDATE/DELETE"
+    }
+  ],
+  "rutas": 33,
+  "estado": "aprobado"
+}

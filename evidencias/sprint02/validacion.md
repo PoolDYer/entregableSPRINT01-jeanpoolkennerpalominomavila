@@ -1,0 +1,71 @@
+# Validación de arquitectura y calidad
+
+**Fecha local** 2026-12-03 · **Entorno** Windows, Docker Desktop y servicios en
+loopback, datos sintéticos. API y generador k6 en el mismo equipo.
+20 procesadores lógicos y 16 828 968 960 bytes de memoria física.
+
+## Resultados de aceptación local
+
+| Escenario | Ensayo observado | Evidencia |
+|---|---|---|
+| EQ-01 y EQ-03 | Medición nominal a 1 200 solicitudes/minuto durante 30 minutos y cinco minutos de calentamiento. El estrés progresivo se mide por separado. | [Estrés a 2 000 VU](carga-2000-vus.json), [muestreo](recursos-carga.jsonl) |
+| EQ-02 | Dos instancias por turnos. Al quitar una, 12 de 12 consultas obtuvieron 200 de la superviviente. Una operación de sesión posterior obtuvo 201. | [Continuidad](calidad-local.json) |
+| EQ-04 | Una confirmación creó un trabajo durable con el consumidor detenido. Al iniciar el trabajador se emitió el acta. La copia restaurada de PostgreSQL conservó los vínculos y coincidieron los hashes de 4 objetos. | [Trabajador](recuperacion-trabajador.json), [Restauración](recuperacion.json) |
+| EQ-05 | Rechazo de sesión ausente, rol incorrecto y expediente ajeno. La ficha pública omitió campos privados. El proxy local aceptó TLS 1.3 y rechazó 1.2. El S3 emulado devolvió el metadato de solicitud AES-256. | [HTTP](integracion.json), [TLS](tls-local.json), [Objetos](recuperacion.json) |
+| EQ-07 | Confirmación concurrente con un evento de auditoría. PostgreSQL rechazó modificaciones y borrado de la bitácora. | [Integración](integracion.json) |
+| EQ-08 | Datos de consumo de API, PostgreSQL y Redis, transferencia y fórmula de costo. La aprobación de tarifas y presupuesto pertenece al despliegue institucional. | [Recursos](recursos-carga.jsonl), [Análisis](base-datos-y-cache.md) |
+| EQ-09 | Pruebas Jest sustituyen el almacenamiento por un puerto en memoria. La integración usa el adaptador S3. La verificación de capas revisa el núcleo. | [Pruebas de reglas](../../tests/reglas.spec.ts), [Prueba de arquitectura](../../tests/arquitectura.spec.ts) |
+| EQ-10 | Ficha caliente, revocación inmediata, Redis ausente y réplica atrasada. | [Integración](integracion.json), [Contingencia](calidad-local.json), [Réplica](replica.json) |
+| EQ-11 | Fallo de verificación indica pendiente; timeout local de 3 s, hasta tres intentos y revisión; un fallo SMTP agotado conserva el acta. | [Pruebas del verificador](../../tests/validacion.spec.ts), [Recuperación del trabajador](recuperacion-trabajador.json) |
+
+## Compilación, contrato y regresión
+
+Compilaron la API, la SPA institucional y el portal SSR. Jest aprobó 15 pruebas
+en cuatro suites con **81,79 % de cobertura de líneas** en la revisión final.
+Se repitió la aceptación con una base vacía y cuatro migraciones. Swagger publicó
+33 rutas con esquemas de entrada para POST y PATCH. La prueba en navegador confirmó
+la ficha móvil con JavaScript desactivado y la bitácora desde la consola.
+[OpenAPI](openapi.json) · [Cobertura](cobertura.json) · [Navegador](navegador.json)
+
+## Estrés progresivo
+
+k6 alcanzó **2 000 VU** en una rampa de 110 segundos con pausa de un segundo
+por iteración. Registró **90 493 solicitudes**, **0 % de errores HTTP**,
+**P95 677,47 ms**, P99 900,05 ms y 107 486 994 bytes recibidos. Consistió en
+consultas QR a datos sintéticos. Este resultado muestra la degradación de
+latencia bajo estrés y se compara por separado con el escenario nominal.
+
+## Límites de las afirmaciones
+
+Las pruebas verificaron comportamiento en laboratorio. La acreditación de
+disponibilidad anual de 99,5 %, 99,9 % en festividades, durabilidad contractual
+de S3, cifrado de almacenamiento productivo, autoscaling al 70 % y conexiones
+reales con SUNAT/MINCETUR/SMS requiere infraestructura y autorización
+institucional. Para la estimación de costos se conservaron las magnitudes
+medidas y el presupuesto sigue pendiente. La política oficial de riesgo es una
+dependencia institucional y se probó con una política sintética declarada.
+
+## Repetir las mediciones
+
+Con la API, el trabajador y Docker activos en el laboratorio, configura las
+variables locales definidas en `.env.example`. El preparador usa un entorno
+que recibe `JWT_SECRET` y `ADMIN_PASSWORD`, genera datos sintéticos y escribe
+el token de prueba fuera del repositorio. Ejecuta cada carga por separado.
+
+```powershell
+$env:DATOS_CARGA = Join-Path $env:TEMP 'sifitur-datos-carga.json'
+node tests/carga/preparar.mjs
+$datos = Get-Content -LiteralPath $env:DATOS_CARGA -Raw | ConvertFrom-Json
+$env:PRESTADOR_ID = $datos.prestadorId
+$env:TOKEN_COORDINADOR = $datos.token
+$env:MODO = 'nominal'
+k6 run --summary-export evidencias/sprint02/carga-nominal.json tests/carga/sifitur.js
+$env:MODO = 'estres'
+k6 run --summary-export evidencias/sprint02/carga-2000-vus.json tests/carga/sifitur.js
+Remove-Item -LiteralPath $env:DATOS_CARGA
+Remove-Item Env:TOKEN_COORDINADOR
+```
+
+El token sintético permite completar ambos períodos de medición sin cambiar el
+tiempo de vigencia de las sesiones que emite la aplicación. La medición nominal
+combina lecturas QR y escrituras de metadatos con una proporción 95/5.

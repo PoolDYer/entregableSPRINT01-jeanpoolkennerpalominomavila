@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-04T03:27:15.088Z",
+  "estado": "aprobado",
+  "standby": true,
+  "escriturasEnReplica": "rechazadas",
+  "antes": 200,
+  "replicaAtrasada": true,
+  "despues": 404,
+  "reproduccionRecuperada": true
+}

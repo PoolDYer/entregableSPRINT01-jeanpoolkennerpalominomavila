@@ -1,0 +1,1962 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/salud": {
+      "get": {
+        "operationId": "Salud_consultar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          }
+        },
+        "summary": "Consultar · SIFITUR"
+      }
+    },
+    "/api/v1/auditoria": {
+      "get": {
+        "operationId": "AuditoriaController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "summary": "Listar · SIFITUR",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "clave": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "email",
+                  "clave"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          }
+        },
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Login · Identidad"
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "renovacion": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64,
+                    "pattern": "^[a-f0-9]+$"
+                  }
+                },
+                "required": [
+                  "renovacion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          }
+        },
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Refresh · Identidad"
+      }
+    },
+    "/api/v1/auth/recuperar": {
+      "post": {
+        "operationId": "AuthController_recuperar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          }
+        },
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Recuperar · Identidad"
+      }
+    },
+    "/api/v1/auth/restablecer": {
+      "post": {
+        "operationId": "AuthController_restablecer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clave": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  },
+                  "token": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64,
+                    "pattern": "^[a-f0-9]+$"
+                  }
+                },
+                "required": [
+                  "clave",
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          }
+        },
+        "tags": [
+          "Identidad"
+        ],
+        "summary": "Restablecer · Identidad"
+      }
+    },
+    "/api/v1/auth/perfil": {
+      "get": {
+        "operationId": "AuthController_perfil",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Identidad"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Perfil · Identidad"
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "operationId": "UsuariosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Usuarios"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar · Usuarios"
+      },
+      "post": {
+        "operationId": "UsuariosController_crear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "clave": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "rol": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN_TI",
+                      "COORDINADOR",
+                      "INSPECTOR",
+                      "PRESTADOR"
+                    ]
+                  },
+                  "prestador_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "email",
+                  "clave",
+                  "nombre",
+                  "rol"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Usuarios"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear · Usuarios"
+      }
+    },
+    "/api/v1/usuarios/inspectores": {
+      "get": {
+        "operationId": "UsuariosController_inspectores",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Usuarios"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspectores · Usuarios"
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "patch": {
+        "operationId": "UsuariosController_cambiar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN_TI",
+                      "COORDINADOR",
+                      "INSPECTOR",
+                      "PRESTADOR"
+                    ]
+                  },
+                  "activo": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Usuarios"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambiar · Usuarios"
+      }
+    },
+    "/api/v1/prestadores": {
+      "get": {
+        "operationId": "PadronController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar · Padrón"
+      },
+      "post": {
+        "operationId": "PadronController_crear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ruc": {
+                    "type": "string",
+                    "pattern": "^\\d{11}$"
+                  },
+                  "razon": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "correo": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "distrito": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "latitud": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitud": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "ruc",
+                  "razon",
+                  "nombre",
+                  "correo",
+                  "categoria",
+                  "direccion",
+                  "distrito",
+                  "latitud",
+                  "longitud"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear · Padrón"
+      }
+    },
+    "/api/v1/prestadores/avisos": {
+      "get": {
+        "operationId": "PadronController_avisos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Avisos · Padrón"
+      }
+    },
+    "/api/v1/prestadores/{id}/riesgo": {
+      "get": {
+        "operationId": "PadronController_riesgo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Riesgo · Padrón"
+      }
+    },
+    "/api/v1/prestadores/{id}/antecedentes": {
+      "patch": {
+        "operationId": "PadronController_antecedentes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clausuras": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "infracciones": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "denuncias": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "aforo": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "clausuras",
+                  "infracciones",
+                  "denuncias",
+                  "aforo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Antecedentes · Padrón"
+      }
+    },
+    "/api/v1/prestadores/{id}": {
+      "get": {
+        "operationId": "PadronController_detalle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Detalle · Padrón"
+      },
+      "patch": {
+        "operationId": "PadronController_actualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ruc": {
+                    "type": "string",
+                    "pattern": "^\\d{11}$"
+                  },
+                  "razon": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "correo": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "distrito": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "latitud": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitud": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "ruc",
+                  "razon",
+                  "nombre",
+                  "correo",
+                  "categoria",
+                  "direccion",
+                  "distrito",
+                  "latitud",
+                  "longitud"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar · Padrón"
+      }
+    },
+    "/api/v1/prestadores/{id}/documentos": {
+      "post": {
+        "operationId": "PadronController_doc",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "LICENCIA",
+                      "ITSE",
+                      "REGISTRO"
+                    ]
+                  },
+                  "numero": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "vence": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "numero",
+                  "vence"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Doc · Padrón"
+      }
+    },
+    "/api/v1/prestadores/{id}/formalidad": {
+      "post": {
+        "operationId": "PadronController_formal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "formal": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "formal"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Formal · Padrón"
+      }
+    },
+    "/api/v1/operativos": {
+      "get": {
+        "operationId": "OperativosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Operativos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar · Operativos"
+      },
+      "post": {
+        "operationId": "OperativosController_crear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  },
+                  "inicio": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "fin": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "poligono": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Polygon"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "items": [
+                              {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                              },
+                              {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                              }
+                            ]
+                          },
+                          "minItems": 4
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "inicio",
+                  "fin",
+                  "poligono"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Operativos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear · Operativos"
+      }
+    },
+    "/api/v1/operativos/{id}/rutas": {
+      "post": {
+        "operationId": "OperativosController_asignar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inspector": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "prestadores": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "inspector",
+                  "prestadores",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Operativos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Asignar · Operativos"
+      }
+    },
+    "/api/v1/rutas/mias": {
+      "get": {
+        "operationId": "OperativosController_propias",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Operativos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propias · Operativos"
+      }
+    },
+    "/api/v1/evidencias": {
+      "post": {
+        "operationId": "InspeccionesController_subir",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "archivo",
+                  "prestador_id",
+                  "tipo",
+                  "sha256"
+                ],
+                "properties": {
+                  "archivo": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "prestador_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "tipo": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación registrada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "422": {
+            "description": "Evidencia inválida, no vinculable o con hash incorrecto"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Subir · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones": {
+      "post": {
+        "operationId": "InspeccionesController_guardar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operacion": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "prestador_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "ruta_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "formulario": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "foto": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "firma": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "operacion",
+                  "prestador_id",
+                  "ruta_id",
+                  "version",
+                  "formulario",
+                  "foto",
+                  "firma"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Guardar · Inspecciones"
+      },
+      "get": {
+        "operationId": "InspeccionesController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones/{operacion}/confirmar": {
+      "post": {
+        "operationId": "InspeccionesController_confirmar",
+        "parameters": [
+          {
+            "name": "operacion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operacion": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "prestador_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "ruta_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "formulario": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "foto": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "firma": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "operacion",
+                  "prestador_id",
+                  "ruta_id",
+                  "version",
+                  "formulario",
+                  "foto",
+                  "firma"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          },
+          "422": {
+            "description": "Evidencia inválida, no vinculable o con hash incorrecto"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirmar · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones/{operacion}": {
+      "get": {
+        "operationId": "InspeccionesController_recuperar",
+        "parameters": [
+          {
+            "name": "operacion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recuperar · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones/{operacion}/acta": {
+      "get": {
+        "operationId": "InspeccionesController_pdf",
+        "parameters": [
+          {
+            "name": "operacion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pdf · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones/{operacion}/plazo": {
+      "post": {
+        "operationId": "InspeccionesController_plazo",
+        "parameters": [
+          {
+            "name": "operacion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plazo": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "plazo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Plazo · Inspecciones"
+      }
+    },
+    "/api/v1/inspecciones/{operacion}/anular": {
+      "post": {
+        "operationId": "InspeccionesController_anular",
+        "parameters": [
+          {
+            "name": "operacion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Inspecciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Anular · Inspecciones"
+      }
+    },
+    "/api/v1/subsanaciones": {
+      "get": {
+        "operationId": "SubsanacionesController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Subsanaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar · Subsanaciones"
+      },
+      "post": {
+        "operationId": "SubsanacionesController_enviar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operacion": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "texto": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "pruebas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                },
+                "required": [
+                  "operacion",
+                  "texto",
+                  "pruebas"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Subsanaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enviar · Subsanaciones"
+      }
+    },
+    "/api/v1/subsanaciones/{id}/evaluar": {
+      "post": {
+        "operationId": "SubsanacionesController_evaluar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "SUBSANADO",
+                      "RECHAZADO"
+                    ]
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "decision",
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Se rechazaron uno o más campos de la solicitud."
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          },
+          "409": {
+            "description": "Estado, versión o datos en conflicto con un registro existente"
+          }
+        },
+        "tags": [
+          "Subsanaciones"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Evaluar · Subsanaciones"
+      }
+    },
+    "/api/v1/publico/directorio": {
+      "get": {
+        "operationId": "ConsultaController_directorio",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          }
+        },
+        "tags": [
+          "Consulta ciudadana"
+        ],
+        "summary": "Directorio · Consulta ciudadana"
+      }
+    },
+    "/api/v1/publico/qr/{id}": {
+      "get": {
+        "operationId": "ConsultaController_qr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Consulta ciudadana"
+        ],
+        "summary": "Qr · Consulta ciudadana"
+      }
+    },
+    "/api/v1/indicadores": {
+      "get": {
+        "operationId": "IndicadoresController_resumen",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Indicadores"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumen · Indicadores"
+      }
+    },
+    "/api/v1/indicadores/exportar/{formato}": {
+      "get": {
+        "operationId": "IndicadoresController_exportar",
+        "parameters": [
+          {
+            "name": "formato",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Indicadores"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exportar · Indicadores"
+      }
+    }
+  },
+  "info": {
+    "title": "SIFITUR Huamanga",
+    "description": "API institucional y consulta ciudadana de fiscalización turística",
+    "version": "0.2.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

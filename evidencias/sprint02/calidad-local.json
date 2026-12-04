@@ -1,0 +1,288 @@
+{
+  "fecha": "2026-12-04T03:20:54.920Z",
+  "ensayos": {
+    "EQ-10": {
+      "acierto": "ACIERTO",
+      "contingencia": "SIN_REDIS",
+      "status": 200
+    },
+    "EQ-02": {
+      "antes": [
+        3471,
+        3472,
+        3471,
+        3472
+      ],
+      "despues": [
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 16.71
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 13.2
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 14.59
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 14.46
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 16.54
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 14.38
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 15.45
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 12.67
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 14.85
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 11.82
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 14.33
+        },
+        {
+          "codigo": 200,
+          "instancia": 3472,
+          "ms": 10.88
+        }
+      ],
+      "escrituraDeSesion": 201
+    },
+    "BD": {
+      "base": {
+        "version": "16.16",
+        "bytes": 9772055,
+        "prestadores": 1207,
+        "documentos": 13
+      },
+      "tablas": [
+        {
+          "nombre": "prestadores",
+          "filas": "1207",
+          "bytes": 499712
+        },
+        {
+          "nombre": "auditoria",
+          "filas": "418",
+          "bytes": 352256
+        },
+        {
+          "nombre": "documentos",
+          "filas": "13",
+          "bytes": 114688
+        },
+        {
+          "nombre": "inspecciones",
+          "filas": "2",
+          "bytes": 65536
+        },
+        {
+          "nombre": "outbox",
+          "filas": "4",
+          "bytes": 65536
+        },
+        {
+          "nombre": "revision_publica",
+          "filas": "1",
+          "bytes": 57344
+        },
+        {
+          "nombre": "evidencias",
+          "filas": "6",
+          "bytes": 49152
+        },
+        {
+          "nombre": "rutas",
+          "filas": "2",
+          "bytes": 49152
+        },
+        {
+          "nombre": "usuarios",
+          "filas": "13",
+          "bytes": 49152
+        },
+        {
+          "nombre": "descargos",
+          "filas": "2",
+          "bytes": 49152
+        },
+        {
+          "nombre": "sesiones",
+          "filas": "18",
+          "bytes": 32768
+        },
+        {
+          "nombre": "migraciones",
+          "filas": "2",
+          "bytes": 32768
+        },
+        {
+          "nombre": "operativos",
+          "filas": "2",
+          "bytes": 32768
+        },
+        {
+          "nombre": "recuperaciones",
+          "filas": "0",
+          "bytes": 32768
+        },
+        {
+          "nombre": "prestador_historial",
+          "filas": "3",
+          "bytes": 32768
+        },
+        {
+          "nombre": "avisos",
+          "filas": "8",
+          "bytes": 24576
+        },
+        {
+          "nombre": "revisiones",
+          "filas": "2",
+          "bytes": 24576
+        }
+      ],
+      "estado": {
+        "xact_commit": "109523",
+        "xact_rollback": "18",
+        "blks_read": "374",
+        "blks_hit": "233215"
+      },
+      "plan": [
+        {
+          "Plan": {
+            "Node Type": "Nested Loop",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Join Type": "Anti",
+            "Startup Cost": 0.28,
+            "Total Cost": 9.53,
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Startup Time": 0.046,
+            "Actual Total Time": 0.047,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Inner Unique": false,
+            "Shared Hit Blocks": 4,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "prestadores_pkey",
+                "Relation Name": "prestadores",
+                "Alias": "p",
+                "Startup Cost": 0.28,
+                "Total Cost": 8.29,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 0.035,
+                "Actual Total Time": 0.035,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Index Cond": "(id = '64f0490c-f8ba-4ea8-a5cb-4385838c6d9c'::uuid)",
+                "Rows Removed by Index Recheck": 0,
+                "Filter": "formal",
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 3,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Inner",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "documentos",
+                "Alias": "d",
+                "Startup Cost": 0,
+                "Total Cost": 1.23,
+                "Plan Rows": 1,
+                "Plan Width": 16,
+                "Actual Startup Time": 0.009,
+                "Actual Total Time": 0.009,
+                "Actual Rows": 0,
+                "Actual Loops": 1,
+                "Filter": "((prestador_id = '64f0490c-f8ba-4ea8-a5cb-4385838c6d9c'::uuid) AND (vence < CURRENT_DATE))",
+                "Rows Removed by Filter": 13,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 299,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 3.506,
+          "Triggers": [],
+          "Execution Time": 0.244
+        }
+      ]
+    }
+  }
+}
