@@ -27,7 +27,6 @@ Exportación SVG: [nivel1-contexto.svg](../../img/fuentes-svg/nivel1-contexto.sv
 | Sistema | Tipo | Responsabilidad |
 |---|---|---|
 | SIFITUR Huamanga | Sistema en alcance. | Fiscalización integral y verificación pública de servicios turísticos. |
-| SUNAT RUC | Externo. | Validación de datos tributarios del prestador. |
 | MINCETUR | Externo. | Consulta de registros y constancias sectoriales. |
 | OpenStreetMap / GIS | Externo. | Provisión de cartografía base. |
 | Pasarela SMS / correo | Externo. | Entrega de actas, avisos y recuperación de acceso. |
@@ -41,7 +40,6 @@ Exportación SVG: [nivel1-contexto.svg](../../img/fuentes-svg/nivel1-contexto.sv
 | Administrador | SIFITUR | Gestiona accesos y auditoría. |
 | Prestador | SIFITUR | Presenta descargos de su establecimiento. |
 | Ciudadano | SIFITUR | Verifica la formalidad del servicio. |
-| SIFITUR | SUNAT | Consulta datos del RUC. |
 | SIFITUR | MINCETUR | Consulta información sectorial. |
 | SIFITUR | OpenStreetMap | Obtiene cartografía. |
 | SIFITUR | Pasarela SMS / correo | Remite documentos y alertas. |
@@ -54,9 +52,9 @@ Siguiente nivel: [Contenedores](Nivel2-DiagramadeContenedores.md).
 
 ## 7. Alcance e invariantes de las vistas
 
-Las cinco personas y los cuatro sistemas externos conservan su identidad al navegar por C4. El nivel 2 indica su canal y el nivel 3 el componente que atiende la interacción. En el nivel 3 la pasarela se muestra a través del trabajador, que constituye otro contenedor; sus clases no se ubican dentro de la frontera de la API.
+Las cinco personas y los tres sistemas externos conservan su identidad al navegar por C4. El nivel 2 indica su canal y el nivel 3 el componente que atiende la interacción. En el nivel 3 la pasarela se muestra a través del trabajador, que constituye otro contenedor; sus clases no se ubican dentro de la frontera de la API.
 
-El acceso a SUNAT y MINCETUR se modela como integración prevista. No se presupone que una API pública permita todas las consultas sin acuerdo, credenciales o límites. La publicación del estado institucional es responsabilidad de SIFITUR y no una respuesta automática de un tercero.
+El acceso a MINCETUR se modela como integración prevista. No se presupone que una API pública permita todas las consultas sin acuerdo, credenciales o límites. La publicación del estado institucional es responsabilidad de SIFITUR y no una respuesta automática de un tercero.
 
 ## Herramientas y fuentes de diagramas
 

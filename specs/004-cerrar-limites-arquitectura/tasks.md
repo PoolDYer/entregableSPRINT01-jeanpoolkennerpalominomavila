@@ -10,4 +10,4 @@ T004 valida el código y el cierre.
 
 ## Convergencia documental
 
-- [ ] T005 Alinear el alcance de proveedores del Sprint 01 y del plan vigente. Regenerar fuentes, visores, imágenes y validación documental. FR-004.
+- [x] T005 Alinear el alcance de proveedores del Sprint 01 y del plan vigente. Regenerar fuentes, visores, imágenes y validación documental. FR-004.

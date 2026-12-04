@@ -16,7 +16,7 @@ La revisión corresponde al aplicativo web y sus servicios centrales. Las métri
 
 Se actualizan las 18 fuentes JSON Archify, las cuatro fuentes UML y el modelo DSL de Structurizr. Las 25 vistas publicadas incluyen proceso, arquitectura, componentes, paquetes, agregado, registro, estados, patrones, SOLID y C4 niveles 1 a 4.
 
-El modelo C4 mantiene cinco personas, cuatro sistemas externos, once contenedores lógicos y dieciséis grupos de componentes del backend. La entrada del inspector se canaliza por la consola institucional, el gateway y la API.
+El modelo C4 mantiene cinco personas, tres sistemas externos, once contenedores lógicos y dieciséis grupos de componentes del backend. La entrada del inspector se canaliza por la consola institucional, el gateway y la API.
 
 Cada vista conserva fuente editable, visor HTML y exportaciones JPG, PNG y SVG. Los recibos generados corresponden a las fuentes vigentes; el informe JSON se obtiene ejecutando `node scripts/verificar-diagramas.mjs`.
 
@@ -34,7 +34,7 @@ El Markdown amplía la lectura de la figura, las rutas de implementación previs
 
 ## Nivel 2 de contenedores organizado
 
-Se sustituyó la distribución automática por posiciones y recorridos manuales nativos de Structurizr. Actores y portales se sitúan a la izquierda; gateway, API y trabajador, al centro; almacenes y cola, a la derecha; los cuatro sistemas externos quedan alineados fuera del límite de SIFITUR. Se separó la conexión del trabajador a la primaria de la flecha de replicación.
+Se sustituyó la distribución automática por posiciones y recorridos manuales nativos de Structurizr. Actores y portales se sitúan a la izquierda; gateway, API y trabajador, al centro; almacenes y cola, a la derecha; los tres sistemas externos quedan alineados fuera del límite de SIFITUR. Se separó la conexión del trabajador a la primaria de la flecha de replicación.
 
 Se comparó el modelo JSON con la revisión anterior: se conservan todos los elementos semánticos y las 22 relaciones visibles. La regeneración aplica el script de distribución antes de exportar el sitio y las imágenes desde el JSON compilado. Las exportaciones PNG y JPG se revisaron visualmente. El control final del repositorio registra 162 comprobaciones y 176 enlaces, sin errores.
 
@@ -42,7 +42,7 @@ Se comparó el modelo JSON con la revisión anterior: se conservan todos los ele
 
 La vista se organiza en entradas y servicios por fila funcional, coordinación de acceso y negocio en la columna central, y repositorios y adaptadores a la derecha. Los componentes disponen de mayor ancho para los nombres completos. Se conservan los dieciséis grupos de componentes, los 29 elementos visibles y las 43 relaciones; el modelo semántico y la distribución del nivel 2 se compararon con la revisión anterior y permanecen iguales.
 
-El trabajador, los almacenes y los clientes web quedan fuera de la frontera de la API; los cuatro sistemas externos quedan fuera del límite de SIFITUR. La regeneración aplica las distribuciones de niveles 2 y 3 antes de exportar desde el JSON de Structurizr. La revisión visual comprueba nombres, etiquetas y recorridos; el verificador comprueba posiciones, cajas y fronteras. El control final registra 166 comprobaciones y 179 enlaces, sin errores.
+El trabajador, los almacenes y los clientes web quedan fuera de la frontera de la API; los tres sistemas externos quedan fuera del límite de SIFITUR. La regeneración aplica las distribuciones de niveles 2 y 3 antes de exportar desde el JSON de Structurizr. La revisión visual comprueba nombres, etiquetas y recorridos; el verificador comprueba posiciones, cajas y fronteras. El control final registra 166 comprobaciones y 179 enlaces, sin errores.
 
 ## Estilo arquitectónico detallado
 
@@ -52,6 +52,6 @@ Se verificaron la propiedad de repositorios, la colaboración mediante APIs púb
 
 ## Almacenes y servicios externos del estilo arquitectónico
 
-La figura sustituye la barra agregada de persistencia por PostgreSQL primaria, PostgreSQL réplica, Redis, S3 y RabbitMQ. Añade SUNAT, MINCETUR, GIS y pasarela SMS/correo como sistemas externos y muestra el trabajador fuera de la API. Los 35 elementos y las 45 relaciones distinguen escrituras, reportes, revalidación pública, custodia de objetos, replicación y procesamiento durable.
+La figura sustituye la barra agregada de persistencia por PostgreSQL primaria, PostgreSQL réplica, Redis, S3 y RabbitMQ. Añade MINCETUR, GIS y pasarela SMS/correo como sistemas externos y muestra el trabajador fuera de la API. Los 34 elementos y las 44 relaciones distinguen escrituras, reportes, revalidación pública, custodia de objetos, replicación y procesamiento durable.
 
 Las conexiones de negocio con terceros representan llamadas mediante los adaptadores documentados; solo el trabajador se conecta a la pasarela y a RabbitMQ. El Markdown identifica cada recurso, su responsable y su protocolo. La exportación JPG se revisó visualmente y Archify superó las cuatro puertas automáticas. El control final registra 174 comprobaciones y 186 enlaces, sin errores.

@@ -14,7 +14,6 @@ y qué se hace ante resultados divergentes.
 
 | Puerto propuesto | Responsabilidad y adaptador | Degradación verificable |
 |---|---|---|
-| Consulta tributaria de Padrón | Adaptador SUNAT autorizado. Normalizar el RUC y devolver evidencia de verificación con estado y fecha. | Error transitorio mantiene la verificación pendiente. Una respuesta que no cumple el esquema se deriva a revisión. |
 | Consulta sectorial de Padrón | Adaptador MINCETUR autorizado. Normalizar categoría, vigencia y referencia sectorial. | Preservar la información recibida y solicitar revisión ante ausencia o contradicción de datos. |
 | Cartografía de Operativos e Indicadores | Adaptador GIS con origen, licencia y atribución aprobados. La validación local de polígonos y las coordenadas registradas siguen siendo la base del operativo. | Mantener lista y coordenadas si el mapa no responde. El proveedor limita visualización y enriquecimiento. |
 | Entrega de notificaciones | Adaptador de correo o pasarela. Registrar identificador correlacionado y distinguir aceptación del proveedor de entrega confirmada. | Conservar el acta emitida y diferir el envío. Marcar revisión cuando se agoten los intentos. |

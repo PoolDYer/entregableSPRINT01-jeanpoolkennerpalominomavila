@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "4e6260d3-724f-40cf-98c3-ef5a30a4e335",
+  "receiptId": "18e86b84-fd61-4cb0-804b-6a0f1c4858de",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\componentes\\candidate.json",
-  "output": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\componentes\\componentes.html",
+  "input": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\componentes\\candidate.json",
+  "output": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\componentes\\componentes.html",
   "specification": {
-    "sha256": "24ebd4d5352cb19e92d25498a293ddd944e571825f9f3e998cfabc7e17587207",
-    "bytes": 6546
+    "sha256": "1d0673429b7b3ee2d59d8c14583c4a5a125e21daa8ad0754f6d82b3fc251e5f9",
+    "bytes": 6843
   },
   "artifact": {
-    "sha256": "45e622fc2f2a36ba0c6e8bd75bc8f1c43deecde00346637c018121d0952832aa",
-    "bytes": 851792
+    "sha256": "5f8573f82133d3967cfebce3376dbd9730ebade006a950ad98f129a555784338",
+    "bytes": 851785
   }
 }

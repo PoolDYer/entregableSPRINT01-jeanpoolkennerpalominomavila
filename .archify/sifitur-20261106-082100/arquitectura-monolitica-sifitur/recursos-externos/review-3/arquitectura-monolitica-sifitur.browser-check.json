@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "1d20f65d-6458-4652-a7b1-cda45de6f167",
+  "deliveryReceiptId": "9638db11-2969-429a-b8e7-1f6ff99b958e",
   "artifact": {
-    "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
-    "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-    "bytes": 969404
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+    "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+    "bytes": 966026
   },
   "state": {
     "detail": "read",
@@ -691,7 +691,7 @@
     "contactSheet": null
   },
   "sidecars": {
-    "directory": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3",
+    "directory": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur",
     "receipt": "arquitectura-monolitica-sifitur.browser-check.json",
     "files": []
   }

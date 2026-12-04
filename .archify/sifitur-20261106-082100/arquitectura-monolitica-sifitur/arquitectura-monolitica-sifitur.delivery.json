@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "1d20f65d-6458-4652-a7b1-cda45de6f167",
+  "receiptId": "9638db11-2969-429a-b8e7-1f6ff99b958e",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-  "output": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+  "input": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+  "output": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
   "specification": {
-    "sha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
-    "bytes": 30945
+    "sha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
+    "bytes": 31491
   },
   "artifact": {
-    "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-    "bytes": 969404
+    "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+    "bytes": 966026
   }
 }

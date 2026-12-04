@@ -23,7 +23,7 @@ La figura mantiene los dieciséis grupos de componentes del backend y los ordena
 | Columna central de la API | Guardas y políticas de acceso, validadores, evaluación de riesgo y coordinación de operativos. |
 | Columna derecha de la API | Repositorios y adaptadores de inspección, evidencias, gestión, consulta pública e indicadores; clientes de integraciones en la parte inferior. |
 | Derecha, fuera de la API | PostgreSQL primaria, objetos, trabajador, Redis, réplica y cola. El trabajador conserva conexiones propias con los recursos. |
-| Borde exterior derecho | Pasarela SMS/correo, SUNAT, MINCETUR y GIS, fuera del sistema SIFITUR. |
+| Borde exterior derecho | Pasarela SMS/correo, MINCETUR y GIS, fuera del sistema SIFITUR. |
 
 Se conservan los 29 elementos y las 43 relaciones de la vista. La posición del trabajador no lo convierte en un componente de la API. Los recorridos largos utilizan carriles separados y los nombres de los componentes disponen de mayor ancho.
 
@@ -48,7 +48,7 @@ El [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.j
 | CacheRepository / ConsultaPublicaRepository | Consulta decorada con caché y verificación de antigüedad. | RF13 |
 | IndicadoresRepository | Proyecciones autorizadas de lectura para reportes. | RF14 |
 | EvidenceManager / StorageAdapter | Comprobar originales y hashes; registrar referencias custodiadas. | RF10, RF11 |
-| SunatClient / MinceturClient / GisClient | Traducir contratos internos a protocolos de terceros. | RF05, RF06, RF08, RF14 |
+| MinceturClient / GisClient | Traducir contratos internos a protocolos de terceros. | RF05, RF06, RF08, RF14 |
 
 ## 4. Relaciones entre componentes
 
@@ -61,7 +61,7 @@ El [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.j
 | InspectionService | InspectionRepository + AuditoriaPort | Confirma registro, auditoría y outbox con unidad de trabajo. |
 | ManagementController | ProviderService / RiskAssessmentEngine / OperativoService | Gestiona padrón, prioriza y asigna visitas. |
 | ManagementController / AdministradoController | SubsanacionService | Evalúa institucionalmente / presenta descargo propio. |
-| ProviderService | SunatClient / MinceturClient | Contrasta información y conserva estado de validación. |
+| ProviderService | MinceturClient | Contrasta información y conserva estado de validación. |
 | OperativoService / IndicadoresService | GisClient | Obtiene cartografía; el análisis territorial pertenece al módulo. |
 | PublicQueryController | PublicQueryService → CacheRepository | Entrega únicamente la proyección pública vigente. |
 | IndicadoresController | IndicadoresService → IndicadoresRepository | Consulta reportes autorizados; nunca expone la ruta privada como QR. |
@@ -74,7 +74,7 @@ El [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.j
 | IndicadoresRepository | Réplica PostgreSQL | SQL/TLS; lecturas con fecha de corte. |
 | CacheRepository | Redis | RESP/TLS; proyecciones públicas temporales. |
 | StorageAdapter | S3 | HTTPS; originales y metadatos de custodia. |
-| SunatClient / MinceturClient / GisClient | SUNAT / MINCETUR / OpenStreetMap | HTTPS; integración prevista con límites y tiempos de espera. |
+| MinceturClient / GisClient | MINCETUR / OpenStreetMap | HTTPS; integración prevista con límites y tiempos de espera. |
 | Trabajador (otro contenedor) | PostgreSQL / RabbitMQ / S3 / Redis | Publicador outbox, consumidores de actas y proyecciones; persistencia y confirmación de tareas. |
 | NotificationClient (dentro del trabajador) | SMS / correo | HTTPS; entrega de actas, avisos y recuperación de acceso. |
 
@@ -93,7 +93,6 @@ Cada módulo expone su API pública y posee sus tablas. Los módulos colaboran m
 | Administrador TI | Consola React | IdentityController / consulta autorizada de auditoría |
 | Prestador | Portal del administrado React | AdministradoController |
 | Ciudadano | Portal Next.js | PublicQueryController |
-| SUNAT | Backend API | SunatClient |
 | MINCETUR | Backend API | MinceturClient |
 | OpenStreetMap | Backend API | GisClient |
 | SMS / correo | Trabajador | NotificationClient |

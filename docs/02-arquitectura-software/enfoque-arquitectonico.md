@@ -128,7 +128,7 @@ RN-04 a RN-07 también forman parte del comportamiento del módulo, pero requier
 
 Las firmas resumen los contratos previstos del [diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md). `Registro`, `Objeto`, `Acta`, `Notificacion` y los errores tipados permiten comunicar resultados sin exponer detalles del proveedor al caso de uso.
 
-Los clientes de SUNAT, MINCETUR y GIS siguen la misma regla de puertos y adaptadores en los módulos responsables del padrón, operativos e indicadores. La [vista de componentes](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md) amplía esas integraciones; no se incorporan al agregado Inspecciones como responsabilidades propias.
+Los clientes de MINCETUR y GIS siguen la misma regla de puertos y adaptadores en los módulos responsables del padrón, operativos e indicadores. La [vista de componentes](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md) amplía esas integraciones; no se incorporan al agregado Inspecciones como responsabilidades propias.
 
 ## 8. Raíz de composición
 

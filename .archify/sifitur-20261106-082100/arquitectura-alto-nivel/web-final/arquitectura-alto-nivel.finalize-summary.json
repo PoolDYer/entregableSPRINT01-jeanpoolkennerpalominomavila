@@ -6,14 +6,14 @@
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\candidate.json",
-    "sha256": "73ac35c34d1d5239fd49b02317dc4974b06291e0a49d8d4913eb79dc76df3c46",
-    "bytes": 8500
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\candidate.json",
+    "sha256": "d61458ab6d6921d4e1be09de191d335f322b3292d5b457fac7838f511e702c59",
+    "bytes": 8913
   },
   "artifact": {
-    "path": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
-    "sha256": "b5dd884da41bd7d7234157d1dc81cc048a1cbb316ce61b265d082d48babbea7d",
-    "bytes": 868296
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
+    "sha256": "d377856b27c809512773376b56706c4ab75fe310ab5e09783912d909132e7cf6",
+    "bytes": 868264
   },
   "gates": {
     "validate": "pass",
@@ -28,22 +28,25 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\web-final\\arquitectura-alto-nivel.finalize.json",
-    "summaryReceipt": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\web-final\\arquitectura-alto-nivel.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\web-final\\arquitectura-alto-nivel.browser-check.json"
+    "receipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-alto-nivel\\arquitectura-alto-nivel.finalize.json",
+    "summaryReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-alto-nivel\\arquitectura-alto-nivel.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-alto-nivel\\arquitectura-alto-nivel.browser-check.json"
   },
   "update": {
-    "status": "current",
+    "status": "update_available",
     "installedVersion": "3.2.0",
-    "availableVersion": "3.2.0",
-    "releaseNotes": null,
-    "checkedAt": "2026-11-06T18:25:06.732Z",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T11:13:39.805Z",
     "source": "cache",
-    "noticeRequired": false,
-    "noticeText": null
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T11:13:39.805Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   },
   "visualReview": "not-requested",
-  "durationMs": 11542,
+  "durationMs": 7651,
   "browserCheck": {
     "requested": true,
     "ran": true

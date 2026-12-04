@@ -23,12 +23,12 @@ check('Estilo modular: controladores, servicios y persistencia por área',module
 check('Estilo modular: Padrón, Riesgo y Operativos conservan servicios separados',['management_service','risk_service','operations_service'].every(id=>modular.components.some(c=>c.id===id))&&modular.connections.some(r=>r.from==='inspection_service'&&r.to==='operations_service'&&r.variant==='dashed'));
 check('Estilo modular: servicios sin acceso a repositorios de otro módulo',modular.connections.filter(r=>r.to.endsWith('_repository')).every(r=>moduleColumns.some(id=>r.from===id+'_service'&&r.to===id+'_repository')||(r.from==='operations_service'&&r.to==='management_repository')));
 const apiBoundary=modular.boundaries.find(b=>b.label.startsWith('BACKEND API'));
-check('Estilo modular: clientes, gateway y recursos fuera de la API',['institucional','administrado','ciudadano','gateway','primary','replica','redis','objects','broker','worker','sunat','mincetur','gis','pasarela'].every(id=>modular.components.some(c=>c.id===id)&&!apiBoundary.wraps.includes(id))&&apiBoundary.wraps.includes('transversales'));
+check('Estilo modular: clientes, gateway y recursos fuera de la API',['institucional','administrado','ciudadano','gateway','primary','replica','redis','objects','broker','worker','mincetur','gis','pasarela'].every(id=>modular.components.some(c=>c.id===id)&&!apiBoundary.wraps.includes(id))&&apiBoundary.wraps.includes('transversales'));
 
 check('Estilo modular: primaria, réplica, Redis, S3 y cola como nodos separados',['primary','replica','redis','objects'].every(id=>modular.components.some(c=>c.id===id&&c.type==='database'))&&modular.components.some(c=>c.id==='broker'&&c.type==='messagebus')&&!modular.components.some(c=>c.id==='persistence'));
 const modularLink=(from,to)=>modular.connections.some(r=>r.from===from&&r.to===to);
 check('Estilo modular: destinos de escritura, réplica, caché y revalidación explícitos',['identity','management','inspection','claims'].every(id=>modularLink(id+'_repository','primary'))&&modularLink('metrics_repository','replica')&&modularLink('query_repository','redis')&&modularLink('query_repository','primary')&&modularLink('primary','replica'));
-check('Estilo modular: cuatro sistemas externos con sus responsables',['sunat','mincetur','gis','pasarela'].every(id=>modular.components.some(c=>c.id===id&&c.type==='external'))&&modularLink('management_service','sunat')&&modularLink('management_service','mincetur')&&modularLink('operations_service','gis')&&modularLink('metrics_service','gis')&&modularLink('worker','pasarela'));
+check('Estilo modular: tres sistemas externos con sus responsables',['mincetur','gis','pasarela'].every(id=>modular.components.some(c=>c.id===id&&c.type==='external'))&&modularLink('management_service','mincetur')&&modularLink('operations_service','gis')&&modularLink('metrics_service','gis')&&modularLink('worker','pasarela'));
 check('Estilo modular: trabajador independiente accede a sus cinco recursos',['primary','redis','objects','broker','pasarela'].every(id=>modularLink('worker',id))&&modular.connections.filter(r=>['broker','pasarela'].includes(r.to)).every(r=>r.from==='worker')&&modularLink('inspection_service','objects'));
 const layerMembers={presentacion:['controller','worker_entry','notices'],aplicacion:['register','emit'],dominio:['inspection','evidence','acta','rules','repo','store','pdf_port','notice_port'],infraestructura:['pg','s3','pdf_adapter','mail']};
 check('Enfoque organizado: cuatro capas con sus responsabilidades documentadas',clean.boundaries.length===4&&Object.values(layerMembers).every(ids=>clean.boundaries.some(b=>ids.every(id=>b.wraps.includes(id)))));
@@ -47,14 +47,14 @@ const hasRelation=(from,to)=>relationships.some(r=>r.sourceId===byIdentifier(fro
 const states=(slug)=>specs.get(slug).states.map(s=>s.label);
 const transitions=(slug,from,to)=>specs.get(slug).transitions.some(r=>r.from===from&&r.to===to);
 check('C4 N1: cinco actores humanos',native.model.people.length===5);
-check('C4 N1: cuatro sistemas externos',native.model.softwareSystems.filter(s=>s.id!==system.id).length===4);
+check('C4 N1: tres sistemas externos',native.model.softwareSystems.filter(s=>s.id!==system.id).length===3);
 check('C4 N2: once contenedores lógicos web documentados',system.containers.length===11);
 check('C4 N3: dieciséis grupos de componentes documentados',byIdentifier('api').components.length===16);
 const componentView=native.views.componentViews.find(v=>v.key==='nivel3-componentes');
 const componentIds=new Set(byIdentifier('api').components.map(c=>c.id));
 const componentWidth=native.views.configuration.styles.elements.find(s=>s.tag==='Component').width??450;
 const componentBoxes=componentView.elements.map(e=>({...e,width:componentIds.has(e.id)?componentWidth:450,height:300}));
-check('C4 N3: distribución manual con veintinueve elementos posicionados',!componentView.automaticLayout&&componentBoxes.length===29&&componentBoxes.every(e=>e.x>0&&e.y>0));
+check('C4 N3: distribución manual con veintiocho elementos posicionados',!componentView.automaticLayout&&componentBoxes.length===28&&componentBoxes.every(e=>e.x>0&&e.y>0));
 check('C4 N3: cajas sin superposición',componentBoxes.every((a,i)=>componentBoxes.slice(i+1).every(b=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y)));
 const apiBoxes=componentBoxes.filter(e=>componentIds.has(e.id));
 const apiBounds={left:Math.min(...apiBoxes.map(e=>e.x))-50,right:Math.max(...apiBoxes.map(e=>e.x+e.width))+50,top:Math.min(...apiBoxes.map(e=>e.y))-50,bottom:Math.max(...apiBoxes.map(e=>e.y+e.height))+50};
@@ -67,11 +67,11 @@ check('La API no publica directamente en RabbitMQ',!hasRelation('api','broker'))
 check('Trabajador conectado a primaria, broker, objetos, Redis y pasarela',['primary','broker','objects','redis','pasarela'].every(id=>hasRelation('worker',id)));
 const containerView=native.views.containerViews.find(v=>v.key==='nivel2-contenedores');
 const visibleRelations=new Set(containerView.relationships.map(r=>r.id));
-check('C4 N2: distribución manual con veinte elementos posicionados',!containerView.automaticLayout&&containerView.elements.length===20&&containerView.elements.every(e=>e.x>0&&e.y>0));
+check('C4 N2: distribución manual con diecinueve elementos posicionados',!containerView.automaticLayout&&containerView.elements.length===19&&containerView.elements.every(e=>e.x>0&&e.y>0));
 const positioned=containerView.elements.map(e=>({...e,person:native.model.people.some(p=>p.id===e.id)}));
 check('C4 N2: cajas sin superposición',positioned.every((a,i)=>positioned.slice(i+1).every(b=>a.x+450<=b.x||b.x+450<=a.x||a.y+(a.person?400:300)<=b.y||b.y+(b.person?400:300)<=a.y)));
 const rightmostContainer=Math.max(...system.containers.map(c=>containerView.elements.find(e=>e.id===c.id).x+450));
-check('C4 N2: cuatro sistemas externos alineados fuera del límite derecho',native.model.softwareSystems.filter(s=>s.id!==system.id).every(s=>containerView.elements.find(e=>e.id===s.id).x>rightmostContainer));
+check('C4 N2: tres sistemas externos alineados fuera del límite derecho',native.model.softwareSystems.filter(s=>s.id!==system.id).every(s=>containerView.elements.find(e=>e.id===s.id).x>rightmostContainer));
 check('Clientes de N2 pasan por gateway; enlaces inferidos directos a API excluidos',['consola','portal','publico'].every(id=>hasRelation(id,'gateway')&&!relationships.some(r=>r.sourceId===byIdentifier(id).id&&r.destinationId===byIdentifier('api').id&&visibleRelations.has(r.id))));
 check('Consulta pública sin JWT y a través de su proyección',/sin JWT/.test(byIdentifier('query').description)&&hasRelation('query','cache'));
 check('Revalidación de formalidad desde primaria y lectura de indicadores desde réplica',hasRelation('cache','primary')&&hasRelation('reports','replica'));

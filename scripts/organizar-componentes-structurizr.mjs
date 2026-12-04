@@ -6,7 +6,7 @@ if(!view)throw new Error('No existe la vista C4 componentes.');
 const system=w.model.softwareSystems.find(s=>s.name==='SIFITUR Huamanga');
 const elements=[...w.model.people,...w.model.softwareSystems,...system.containers,...system.containers.flatMap(c=>c.components??[])];
 const ids=new Map(elements.map(e=>[e.id,e.properties?.['structurizr.dsl.identifier']]));
-const positions={inspector:[150,60],coordinador:[1000,60],admin:[1850,60],prestador:[3000,60],ciudadano:[4200,60],consola:[900,600],portal:[2950,600],publico:[4200,600],identity:[650,1150],access:[1500,1150],validation:[2350,1150],inspection:[3200,1150],providers:[650,1750],risk:[1500,1750],operations:[2350,1750],claims:[3200,1750],query:[1500,2350],metrics:[2350,2350],managementRepo:[650,2950],cache:[1500,2950],reports:[2350,2950],repository:[3200,2950],integrations:[650,3550],evidence:[3200,3550],primary:[1500,4250],replica:[2350,4250],redis:[4300,2350],objects:[4300,3550],worker:[4300,4250],broker:[4300,4900],sunat:[5100,1150],mincetur:[5100,1750],gis:[5100,2950],pasarela:[5100,4850]};
+const positions={inspector:[150,60],coordinador:[1000,60],admin:[1850,60],prestador:[3000,60],ciudadano:[4200,60],consola:[900,600],portal:[2950,600],publico:[4200,600],identity:[650,1150],access:[1500,1150],validation:[2350,1150],inspection:[3200,1150],providers:[650,1750],risk:[1500,1750],operations:[2350,1750],claims:[3200,1750],query:[1500,2350],metrics:[2350,2350],managementRepo:[650,2950],cache:[1500,2950],reports:[2350,2950],repository:[3200,2950],integrations:[650,3550],evidence:[3200,3550],primary:[1500,4250],replica:[2350,4250],redis:[4300,2350],objects:[4300,3550],worker:[4300,4250],broker:[4300,4900],mincetur:[5100,1750],gis:[5100,2950],pasarela:[5100,4850]};
 for(const e of view.elements){const id=ids.get(e.id);if(!positions[id])throw new Error('Falta posición de '+id);[e.x,e.y]=positions[id];}
 delete view.automaticLayout;view.dimensions={width:5800,height:5500};
 const routes={
@@ -42,12 +42,11 @@ const routes={
 'worker->primary':[[4525,4680],[1725,4680]],
 'worker->redis':[[4900,4400],[4900,2500]],
 'worker->pasarela':[[4525,4775],[5325,4775]],
-'integrations->sunat':[[950,3970],[4950,3970],[4950,1300]],
 'integrations->mincetur':[[1025,4020],[4875,4020],[4875,1900]],
 'integrations->gis':[[1100,4070],[4800,4070],[4800,3100]]
 };
 const rels=new Map(elements.flatMap(e=>e.relationships??[]).map(r=>[r.id,r]));
-const labels={'consola->claims':80,'consola->metrics':15,'publico->query':30,'inspection->access':50,'claims->access':15,'metrics->access':20,'providers->claims':80,'inspection->operations':10,'providers->integrations':60,'operations->managementRepo':55,'worker->redis':70,'integrations->sunat':85,'integrations->mincetur':80,'integrations->gis':75};
+const labels={'consola->claims':80,'consola->metrics':15,'publico->query':30,'inspection->access':50,'claims->access':15,'metrics->access':20,'providers->claims':80,'inspection->operations':10,'providers->integrations':60,'operations->managementRepo':55,'worker->redis':70,'integrations->mincetur':80,'integrations->gis':75};
 for(const r of view.relationships){const model=rels.get(r.id);const key=ids.get(model.sourceId)+'->'+ids.get(model.destinationId);r.routing='Direct';r.position=labels[key]??50;if(routes[key])r.vertices=routes[key].map(([x,y])=>({x,y}));else delete r.vertices;}
 fs.writeFileSync(input,JSON.stringify(w,null,2)+'\n');
 console.log('Componentes C4: '+view.elements.length+' elementos y '+view.relationships.length+' relaciones organizados.');

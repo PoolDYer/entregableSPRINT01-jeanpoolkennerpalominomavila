@@ -9,7 +9,7 @@
     },
     {
       "path": "docs\\01-analisis-de-sistema\\01-actores.md",
-      "sha256": "8edfbb37f40ab3745ef4a789a8a9095055edc840071a6efacf98bd39790d6ca0"
+      "sha256": "115b7e68fd7cc9353fdf162dede1e03fb90070f0587c87ecdb1674f6489e625b"
     },
     {
       "path": "docs\\01-analisis-de-sistema\\02-historias-del-usuario.md",
@@ -25,19 +25,19 @@
     },
     {
       "path": "docs\\01-analisis-de-sistema\\05-restricciones.md",
-      "sha256": "e948f36d4b64ff07a85cb3f3162f9d3b0d573ac8c2ccdca0b08630f5910a936e"
+      "sha256": "7915a1c322c24019983a7d8f09088e5fa739de0c13fe6a97359364a5ae742aa9"
     },
     {
       "path": "docs\\01-analisis-de-sistema\\06-driver-arquitectonicos.md",
-      "sha256": "56ad2685d087e5bc8f45281f62dfef70878fbba08b617b3ef02c644c09c328dd"
+      "sha256": "a9854d9ca617c8afe7c1695a20e8e6fa8ff89b1e3992fb379ad344480fab2aa4"
     },
     {
       "path": "docs\\01-analisis-de-sistema\\07-decisiones-arquitectonicas.md",
-      "sha256": "35a45343f7ceca550575a20a904ea0952a625a2e7d6ee04936df900f57f0ca53"
+      "sha256": "80b4e8a023e9611b38e08cd8730d9ff6a3e687950c15f84f493fc720d212803d"
     },
     {
       "path": "docs\\01-analisis-de-sistema\\08-escenarios-atributos-calidad.md",
-      "sha256": "7e95a20579b8bbc1c42e858c8336241d03c13b389c894c15c47f2cbdf20d8538"
+      "sha256": "11fdd6bc3f79c8c43ba17e2cff5abe16998606e3d81da6ddc9bed8df5c42efc5"
     },
     {
       "path": "docs\\02-arquitectura-software\\arquitectura-inicial.md",
@@ -45,15 +45,15 @@
     },
     {
       "path": "docs\\02-arquitectura-software\\componentes-arquitectonicos.md",
-      "sha256": "8f0b37e285820e9030b11c3df631b34f6cf30d6cdd4fdcdc227da62017efb207"
+      "sha256": "86b8d88dd9c3073fe0e15b6bea74f57cfdf5774ed8f5aaaab74174649b7019c6"
     },
     {
       "path": "docs\\02-arquitectura-software\\enfoque-arquitectonico.md",
-      "sha256": "9976c97cf9cd9f0bece992dce918927ab0e7cfce66cd16ad8fb601ebe11b0239"
+      "sha256": "d77c10cbb20e8b142e0015aac8a9daec9bdd30255e88f8972506b4ab2a837e65"
     },
     {
       "path": "docs\\02-arquitectura-software\\estilo-arquitectonico.md",
-      "sha256": "80741cc249cefa41f31d674a86bc105729adf86a39a01327c2c8a774d369183b"
+      "sha256": "c867b3e20ab49570097201858981f748ff5fc5f210f928b9934daeb162ff1cf8"
     },
     {
       "path": "docs\\03-diseño-de-software\\diseño-interno\\diseño-interno-de-modulos.md",
@@ -61,7 +61,7 @@
     },
     {
       "path": "docs\\03-diseño-de-software\\diseño-interno\\patrones-de-diseño.md",
-      "sha256": "243fbab13f0c849308d8525805673bb64a31a027c30c7db72d4b0f602db4e4ac"
+      "sha256": "0392d72dbab0b77d1d7a3745bb27c1e08b6e2218524e9bdc3c1b1358b4c0713a"
     },
     {
       "path": "docs\\03-diseño-de-software\\diseño-interno\\principios-de-diseño.md",
@@ -69,15 +69,15 @@
     },
     {
       "path": "docs\\04-modelo-c4\\Nivel1-DiagramadeContextodelSistema.md",
-      "sha256": "600eae9707b4211e2117e487b787f40d4a708f42e6cc2ccd1d458be4413503cc"
+      "sha256": "b9584eb846babd12a2df5d997fb9e745e47e1951083c4cd27d121c6fbe10a6d9"
     },
     {
       "path": "docs\\04-modelo-c4\\Nivel2-DiagramadeContenedores.md",
-      "sha256": "46acc384494cb3b3cd42d5b7bfafc8d646b973e3d8b9ec28624e319576e66d20"
+      "sha256": "5ae62cd4ed6188c3246151e414ac33f8c82a3c91f2a0663a0b44ea4fb2c8f3e9"
     },
     {
       "path": "docs\\04-modelo-c4\\Nivel3-Diagrama-de-Componentes.md",
-      "sha256": "541fac07604cf4185e434b12438b657b991d0c9503356f462637bb7d8478a720"
+      "sha256": "55a947d8492c15159c01ea081e80dc3024a13f1811eaca287f1821bc4ebafc01"
     },
     {
       "path": "docs\\04-modelo-c4\\Nivel4-DiagramadeCodigo.md",
@@ -85,7 +85,7 @@
     }
   ],
   "diagramCount": 25,
-  "checkedLinks": 186,
+  "checkedLinks": 192,
   "rules": [
     {
       "rule": "Estilo modular: controladores, servicios y persistencia por área",
@@ -112,7 +112,7 @@
       "result": "conforme"
     },
     {
-      "rule": "Estilo modular: cuatro sistemas externos con sus responsables",
+      "rule": "Estilo modular: tres sistemas externos con sus responsables",
       "result": "conforme"
     },
     {
@@ -152,7 +152,7 @@
       "result": "conforme"
     },
     {
-      "rule": "C4 N1: cuatro sistemas externos",
+      "rule": "C4 N1: tres sistemas externos",
       "result": "conforme"
     },
     {
@@ -164,7 +164,7 @@
       "result": "conforme"
     },
     {
-      "rule": "C4 N3: distribución manual con veintinueve elementos posicionados",
+      "rule": "C4 N3: distribución manual con veintiocho elementos posicionados",
       "result": "conforme"
     },
     {
@@ -192,7 +192,7 @@
       "result": "conforme"
     },
     {
-      "rule": "C4 N2: distribución manual con veinte elementos posicionados",
+      "rule": "C4 N2: distribución manual con diecinueve elementos posicionados",
       "result": "conforme"
     },
     {
@@ -200,7 +200,7 @@
       "result": "conforme"
     },
     {
-      "rule": "C4 N2: cuatro sistemas externos alineados fuera del límite derecho",
+      "rule": "C4 N2: tres sistemas externos alineados fuera del límite derecho",
       "result": "conforme"
     },
     {
@@ -341,26 +341,6 @@
     },
     {
       "rule": "arquitectura-monolitica-sifitur: fuente y HTML coinciden con validación y browser-check",
-      "result": "conforme"
-    },
-    {
-      "rule": "componentes: JPG incrustado en docs",
-      "result": "conforme"
-    },
-    {
-      "rule": "componentes: exportaciones presentes",
-      "result": "conforme"
-    },
-    {
-      "rule": "componentes: etiquetas de la figura coherentes con el alcance web",
-      "result": "conforme"
-    },
-    {
-      "rule": "componentes: codificación JPEG real",
-      "result": "conforme"
-    },
-    {
-      "rule": "componentes: fuente y HTML coinciden con validación y browser-check",
       "result": "conforme"
     },
     {
@@ -684,6 +664,26 @@
       "result": "conforme"
     },
     {
+      "rule": "componentes: JPG incrustado en docs",
+      "result": "conforme"
+    },
+    {
+      "rule": "componentes: exportaciones presentes",
+      "result": "conforme"
+    },
+    {
+      "rule": "componentes: etiquetas de la figura coherentes con el alcance web",
+      "result": "conforme"
+    },
+    {
+      "rule": "componentes: codificación JPEG real",
+      "result": "conforme"
+    },
+    {
+      "rule": "componentes: exportaciones publicadas coinciden con Structurizr",
+      "result": "conforme"
+    },
+    {
       "rule": "nivel3-componentes: JPG incrustado en docs",
       "result": "conforme"
     },
@@ -788,46 +788,35 @@
     {
       "slug": "arquitectura-alto-nivel",
       "source": ".archify/sifitur-20261106-082100/arquitectura-alto-nivel/candidate.json",
-      "sourceSha256": "b47cdd64c6e0cd99f168d4e43e9b269b95fa8c158bbd591d7d5fa9150dc8092c",
+      "sourceSha256": "d61458ab6d6921d4e1be09de191d335f322b3292d5b457fac7838f511e702c59",
       "html": ".archify/sifitur-20261106-082100/arquitectura-alto-nivel/arquitectura-alto-nivel.html",
-      "htmlSha256": "b174e15baab7903ef8718464d92fbc6cef7d0e7d026b60c5b40effc8a9a9c417",
+      "htmlSha256": "d377856b27c809512773376b56706c4ab75fe310ab5e09783912d909132e7cf6",
       "receipt": ".archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\web-final\\arquitectura-alto-nivel.finalize-summary.json",
-      "img/arquitectura-alto-nivel.jpg": "91c5eefef10920e520221b5a18355c66a1a6112dd775374e1ebdc78058d3782b",
-      "img/arquitectura-alto-nivel.png": "e7293b59d1ba9de85ad35433274c89c4a360ebf5a759e8ed7a8c78f8686be803",
-      "img/fuentes-svg/arquitectura-alto-nivel.svg": "bee7a4685d9bd8a63240140ebbc5d78a4b7fcd440cfb90df8b1fded12240d2c5"
+      "img/arquitectura-alto-nivel.jpg": "4a2abdea7b81bd9025e3b817cc79f877f3319ae8a6c83f4f33c803016339026f",
+      "img/arquitectura-alto-nivel.png": "77ce6b89cbd5322e50096032f7d809015ca978f23271973df7666253dc68fdf8",
+      "img/fuentes-svg/arquitectura-alto-nivel.svg": "f1858ed9d8faab7f0a34223a66555b43782d9b77190906846f579b6e1eba9aa2"
     },
     {
       "slug": "arquitectura-limpia-sifitur",
       "source": ".archify/sifitur-20261106-082100/arquitectura-limpia-sifitur/candidate.json",
-      "sourceSha256": "d47eceb22dd4bdbb80a18cdfaa1872d617121b729d1b8c09098900359782a799",
+      "sourceSha256": "c8e9ab9d41dbc691e5ccc3f6a81e8ef16b9badf69e0e4709f83cbfd8801f7d8a",
       "html": ".archify/sifitur-20261106-082100/arquitectura-limpia-sifitur/arquitectura-limpia-sifitur.html",
-      "htmlSha256": "3da8ac940af34ef2c8a53438b15ea5e22c63ae786963512831a2d1809536bfbf",
+      "htmlSha256": "8fe44937a5326ebcad1d248bb995b7c01f440af56e430d2033779028d3939831",
       "receipt": ".archify\\sifitur-20261106-082100\\arquitectura-limpia-sifitur\\enfoque-organizado\\review-3\\arquitectura-limpia-sifitur.finalize-summary.json",
       "img/arquitectura-limpia-sifitur.jpg": "4930381c4d94c7297123cbaf4b4b4fa8163e42ec9f3c56a1b62dac81eb113c89",
       "img/arquitectura-limpia-sifitur.png": "e4c68ae863a924ee9f25d80e6e09c8b9fcff1e0af04dd336571ca79479e614fa",
-      "img/fuentes-svg/arquitectura-limpia-sifitur.svg": "d1b8d6d0910280d662bb88b2c47732fd8eeb02e4464a6e6cdf5597626cbb2ef6"
+      "img/fuentes-svg/arquitectura-limpia-sifitur.svg": "29513433484f74321192e29099f883cbee5f7844ec2afe5261eee8ee69baa31e"
     },
     {
       "slug": "arquitectura-monolitica-sifitur",
       "source": ".archify/sifitur-20261106-082100/arquitectura-monolitica-sifitur/candidate.json",
-      "sourceSha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
+      "sourceSha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
       "html": ".archify/sifitur-20261106-082100/arquitectura-monolitica-sifitur/arquitectura-monolitica-sifitur.html",
-      "htmlSha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
+      "htmlSha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
       "receipt": ".archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.finalize-summary.json",
-      "img/arquitectura-monolitica-sifitur.jpg": "b603872217d471036728a4ebc4569be19fe773b9b473c3696f39141df84b7c6b",
-      "img/arquitectura-monolitica-sifitur.png": "bd85b424ee6277b5164e634c33b25e074f44cf655fd1cd4d0ff49cce34333a2d",
-      "img/fuentes-svg/arquitectura-monolitica-sifitur.svg": "499c779cd8ef40c16af17a65a5afcb75ff70341b14a6b5b89ec0b324227e811f"
-    },
-    {
-      "slug": "componentes",
-      "source": ".archify/sifitur-20261106-082100/componentes/candidate.json",
-      "sourceSha256": "924e58ee804001cfbe13979151008e21bd9a1eef6be7f49781110972af3783d1",
-      "html": ".archify/sifitur-20261106-082100/componentes/componentes.html",
-      "htmlSha256": "2ca42afc3456ef06234192b215b6a806010933a91876a230107339becd3615d0",
-      "receipt": ".archify\\sifitur-20261106-082100\\componentes\\web-final\\componentes.finalize-summary.json",
-      "img/componentes.jpg": "aabb57229624e0bff1aabf04010b57843b744f205f7f7cc61988c816abf0aee3",
-      "img/componentes.png": "dce7882fe7fc87434a4c2184846608f8960ba6dbf50bef26421bd4124887055e",
-      "img/fuentes-svg/componentes.svg": "e1467928ad4669cd6b6e00268e539e4a02000faa8653a28782d6c90d0be95457"
+      "img/arquitectura-monolitica-sifitur.jpg": "5227f42bf7f253980e9eae4c1fa60daad45e1e9e722c2ac06f28946f5b573a6e",
+      "img/arquitectura-monolitica-sifitur.png": "4fa8338f1009966be704a3a1bcdf6ab1a3afaa46bb8498b8bdf2ea99b8ee945f",
+      "img/fuentes-svg/arquitectura-monolitica-sifitur.svg": "2362703b7a58354533f4953eef4c8acbac6ef6e923f2d9d291360afde86dbd97"
     },
     {
       "slug": "paquetes-modulo-inspecciones",
@@ -838,7 +827,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\paquetes-modulo-inspecciones\\web-final\\paquetes-modulo-inspecciones.finalize-summary.json",
       "img/paquetes-modulo-inspecciones.jpg": "ac7273a8c16a8ef441a1857aa7e23bc1b6fa97fd26c5d65949df6205663a5911",
       "img/paquetes-modulo-inspecciones.png": "0ffa81cfcc4644c66bd802703a74447c67012942551b13354b3e741ebb69a351",
-      "img/fuentes-svg/paquetes-modulo-inspecciones.svg": "7b79d15461f2bfdf256a687b699aa4b7f006ca7c4971996f528c19821f2eafef"
+      "img/fuentes-svg/paquetes-modulo-inspecciones.svg": "03294694cb393d30c1136d5522017bbf0829abfac9b996c2be91f890a49d2584"
     },
     {
       "slug": "clases-modulo-inspecciones",
@@ -860,7 +849,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\patron-adapter\\web-final\\patron-adapter.finalize-summary.json",
       "img/patron-adapter.jpg": "a57a70568572ee8e6f01e443e5aeba4bfaef355f6d76048ed1fd5f386b026ffd",
       "img/patron-adapter.png": "7bc770db81b1d3507691a74ee50dec64f4cdff03d79d23952ad809be1d10b646",
-      "img/fuentes-svg/patron-adapter.svg": "c43cb8c618e8740766e564d21a3f3de2228d05834509b2d6cee51a366edc0741"
+      "img/fuentes-svg/patron-adapter.svg": "1940da9e1ae9c63c12a41aa19a2d6311e2bfb7805d8cb3cbf1615c67054cb7e9"
     },
     {
       "slug": "patron-repository",
@@ -871,7 +860,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\patron-repository\\web-final\\patron-repository.finalize-summary.json",
       "img/patron-repository.jpg": "f8ae61affc4475eb736e554cdb112ee726aea6856afa20d85b9dc0047831ab39",
       "img/patron-repository.png": "7f83dc30b05c746d585636c94a9191f1b4fa555e70c1fdff9a9c0a0df74f7aa8",
-      "img/fuentes-svg/patron-repository.svg": "a391ab93b0c04f4e351913a1f6edf59be09d58072f67c287c96840f1d5ef205b"
+      "img/fuentes-svg/patron-repository.svg": "1b3075aebba594ec1900d445bd4e6515213499af48c12ea2daa269ccdc59438e"
     },
     {
       "slug": "patron-factory",
@@ -904,7 +893,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\principio-dip\\web-final\\principio-dip.finalize-summary.json",
       "img/principio-dip.jpg": "4bcb49cddcc0fe94df1edd7512c16e4814211c6dd2a36c733633f7a144b65d52",
       "img/principio-dip.png": "7184bb5bb0964053f3d3da081f3dbeadca3a0bf5d81e115301910ed46bb5d1e2",
-      "img/fuentes-svg/principio-dip.svg": "ab4c9e9c21341015c40e3de9944e1eb389beb5149abf7b41b449035c292c9f5d"
+      "img/fuentes-svg/principio-dip.svg": "a66574d5a7499c74e605d56a105069c07b012c9196760ab7fdafcc6a3e1c1741"
     },
     {
       "slug": "solid-modulo-inspecciones",
@@ -915,7 +904,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\solid-modulo-inspecciones\\web-final\\solid-modulo-inspecciones.finalize-summary.json",
       "img/solid-modulo-inspecciones.jpg": "a61d7838d5b5969661661099bb79ee2a06a843fb3739a5f06b02040026e094e5",
       "img/solid-modulo-inspecciones.png": "9b339a0dfb3de362db5a8dce27d9539347256b3257fbdc9780beae897ecd65c3",
-      "img/fuentes-svg/solid-modulo-inspecciones.svg": "353c0dfc73eee2cead2d64c86b9f6e55e5cc3a5e65d61023f9f2ce44cc26f892"
+      "img/fuentes-svg/solid-modulo-inspecciones.svg": "02102eab7379cfb69cb70a5a46461d6b3b7ade06bba9f60907918d6fb894e550"
     },
     {
       "slug": "proceso-fiscalizacion",
@@ -937,7 +926,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\estados-expediente\\web-final\\estados-expediente.finalize-summary.json",
       "img/estados-expediente.jpg": "76e21e6cae4d9a8706d1199150bd5a6a027949ba15f7f151a2f3ed322550f55d",
       "img/estados-expediente.png": "f1c3316405d3dd21c96399a60c01ef138e37f341e0b6132d60b834bfcfc4d3d8",
-      "img/fuentes-svg/estados-expediente.svg": "31428b57fd569b0076784beaa291c1a48f394af435105eb63a26b83834270a7d"
+      "img/fuentes-svg/estados-expediente.svg": "62749901df37ef6cd25f654c538035a43ddb7ae90d896d733f524b13d1128533"
     },
     {
       "slug": "estados-captura",
@@ -959,7 +948,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\estados-emision\\web-final\\estados-emision.finalize-summary.json",
       "img/estados-emision.jpg": "d58bc644db3f88aa6f5a1ee115a53fb86bb5d7013ac5b8d41ca5fa837f7a3288",
       "img/estados-emision.png": "3b1c1d29b45b4929821d5af0ecf582e246ed35ea2307673107324a0f70848bc7",
-      "img/fuentes-svg/estados-emision.svg": "aac34a4fe4a3689e5abf97d51d3899305bbc909605fc9c243eaadcd58c1779f8"
+      "img/fuentes-svg/estados-emision.svg": "2aa2dc19a96853ada7b85ff90340f4279a64e9f69449e6dbe8a2cab485de03cf"
     },
     {
       "slug": "estados-notificacion",
@@ -970,7 +959,7 @@
       "receipt": ".archify\\sifitur-20261106-082100\\estados-notificacion\\web-final\\estados-notificacion.finalize-summary.json",
       "img/estados-notificacion.jpg": "799ae9b4d2d0f22806dcdc1b29a79ffba78ed2a95e665edafa9a3aef33c81ab3",
       "img/estados-notificacion.png": "394b89226115f120c522c80b3425ddeec792b8373b0960980b5679e845626242",
-      "img/fuentes-svg/estados-notificacion.svg": "7e529b10722b857836f7b59ef4db0e827151579a3709131420065e9b4f89bbd0"
+      "img/fuentes-svg/estados-notificacion.svg": "38cef45bc67f973844a26eade97b3de38de66e4284b7e0f504b3566f9fc70fce"
     },
     {
       "slug": "secuencia-registrar-inspeccion",
@@ -985,52 +974,59 @@
     },
     {
       "slug": "nivel1-contexto",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel1-contexto.jpg": "4510ffd128354da7830c81080358a517a97a25a5c0bf300d66d2907f0ce2c2ee",
-      "img/nivel1-contexto.png": "11db7ee7e2c1aaa325ec619e225326d1cc3b5a13cb39f6a30d8d5f696fbf87d1",
-      "img/fuentes-svg/nivel1-contexto.svg": "42620ae8693e63413666dfa817b801aabb0cc2bf79f4905dc7fbb9c6956cb519"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel1-contexto.jpg": "e002966e95fb2923016c6ec385a281ea96e4ac0c2e19c3f01d2c154e36946480",
+      "img/nivel1-contexto.png": "66dc8f4b2ab131910046b756afceaa8cc0452b12aa10ce452331c7741e88c2ad",
+      "img/fuentes-svg/nivel1-contexto.svg": "931c4a1fbfa64143d82a89f3e42c795da29ae405f72d23fc2f7e9072e28c05c8"
     },
     {
       "slug": "nivel2-contenedores",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel2-contenedores.jpg": "1fe796227b585684737e1ee5cd4b1fcc535fa771437e9da04c7e28c8a9e9d653",
-      "img/nivel2-contenedores.png": "48590688f7201a97eae09e63dba7d06027c10d4fd5d06c3b18aea41ae7eb465d",
-      "img/fuentes-svg/nivel2-contenedores.svg": "72354c66456d7b7af6fa5a7d6a3c1aff8daf22c587b80ee99cf89e5008d00882"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel2-contenedores.jpg": "593b1b0a93b9608f60a0806499b53cc10e03f23334cc007c229f149ec3f86a09",
+      "img/nivel2-contenedores.png": "274643d67c157d00c02a4bf075b1f0fb458e2e776de4263604e19f4ac9fcb4f5",
+      "img/fuentes-svg/nivel2-contenedores.svg": "1ad9d135504693318d36c8b3a19e633191a822311f5908ae8604c3d72bf3af0d"
+    },
+    {
+      "slug": "componentes",
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/componentes.jpg": "675e562033f67dde6cb8cdd4b696f4e310f95e6ea20c9bf41d4639ffd64110d6",
+      "img/componentes.png": "b243bf9a3320caa97d502945621b9de7d604bb0852a141a620908ad00a02c51a",
+      "img/fuentes-svg/componentes.svg": "b0069f1c012c932d2a394dd2507dc5126e10aa9bb8b304cf9c4d46083be93be3"
     },
     {
       "slug": "nivel3-componentes",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel3-componentes.jpg": "f18a9e7b6b0833990bbbb94f5018ad35c3928aad847fb064c63cfb23a28be153",
-      "img/nivel3-componentes.png": "f5f2d674e97cdf1c092835157143accf690232fd1fb543e4f6281ad34e04e7f4",
-      "img/fuentes-svg/nivel3-componentes.svg": "ef0e80640790f8b8c9dfdd54eac5f1a81e006baca62a5f23858fa03be86f067e"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel3-componentes.jpg": "a01597a101d1db82cc35733c8ae80a1842ba0e86fa192c424de1036deccbe956",
+      "img/nivel3-componentes.png": "6a039f5a3d9104eae925ff6db7ec9d4c99329209776ee710c870eef51d14edcf",
+      "img/fuentes-svg/nivel3-componentes.svg": "0398f738d8b28b473cd505a5a5b4d1cec70c3172fd8e06c5a59bfe3dda120b59"
     },
     {
       "slug": "nivel4-clases",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel4-clases.jpg": "5f1a6092f63d4a6f00a7fe3a677bb8b151ed58ba0a21cf13b86df0c6ac9e2258",
-      "img/nivel4-clases.png": "2fcc7bb4a7f14f14dee772faba251324f510e726fb7bcbc7dd41ca3e8cd6be8e",
-      "img/fuentes-svg/nivel4-clases.svg": "fc9809a9c21d7f6925063586a2ffc1fe7af52a7eb3f4c7a3bdf2db384fabc5e4"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel4-clases.jpg": "0c115d1429af96c370a9e380141e13a10c5f419b686f10864d2672e2141cac66",
+      "img/nivel4-clases.png": "44bc59bf1792dfe00cb12fad4cd5a355790836ecd000894fdb3afbaa71a408f7",
+      "img/fuentes-svg/nivel4-clases.svg": "cbf737e44015a756ce1701fbafcd4003d79ce96e15c0ed98cf7a6d6ee993f3c2"
     },
     {
       "slug": "nivel4-registro",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel4-registro.jpg": "827490cbc9a8d89c64486004c8c6622e479f9f211d1567e437b6e0388601bc53",
-      "img/nivel4-registro.png": "9c17502ef714de1f360c76dade40a96b46e4207734410418e2c5bc57f8cd985b",
-      "img/fuentes-svg/nivel4-registro.svg": "b52b2b9ceb1a75edcb0b7b86fe617fa16e1384a51cac2d46982ad4248b6cae49"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel4-registro.jpg": "ece4fa6493dfe5ade459a42c800bdca8e0010692c5e71c0f08872218361250a1",
+      "img/nivel4-registro.png": "6f0c2215341841515e74a8f7d35046e4eb5d7e35ce8e94e27fa14112792763d6",
+      "img/fuentes-svg/nivel4-registro.svg": "99b72bdb11c2008cb31a86793656e4064f168ad31103b20fa866040b30a480e8"
     },
     {
       "slug": "nivel4-secuencia",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel4-secuencia.jpg": "8656c51b601adc6a9716fcab41915ac78305326dd90b7d4272b2480509caf968",
-      "img/nivel4-secuencia.png": "e62ebd6acee98316e234bd4b0cae565c913dac7195f3f4144520785cb939a575",
-      "img/fuentes-svg/nivel4-secuencia.svg": "51f55a84d4a0e830559b4471f0c3fdcbbf9c58e819255d012e5a04fcf51b9d4d"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel4-secuencia.jpg": "709f50b9d2df745d23217947d30ae4f2d0821a90f0503d676a66d022646abdab",
+      "img/nivel4-secuencia.png": "4f36521031c2079698f03bfc2bd494e8e27e9fe0581df3b967dc9c3c4d606b53",
+      "img/fuentes-svg/nivel4-secuencia.svg": "ba13e939c61d264691ff49b5dd53f56c0277ee2f70d0f7f331919c3516f471aa"
     },
     {
       "slug": "nivel4-agregado",
-      "workspaceSha256": "20111f63bcafe4bcbafd5e029abd06eaf99a240421360601c220ec3c6ca3aeef",
-      "img/nivel4-agregado.jpg": "9ff17392cb4e1facdc44ff562ca429c1c64c132ca7c41094a233b7431dcdbb93",
-      "img/nivel4-agregado.png": "bbb5958ab880f66456e5249ec368c413ab60322a81c8e8924c8f858339f5ea7b",
-      "img/fuentes-svg/nivel4-agregado.svg": "e8b90edf4ea81b218ecd15a56fbce107b4abf2b9e2e66cbf22407cf8c5d4de28"
+      "workspaceSha256": "e372a0140ce64c57e7bb0d41466385f2293ba2543105c95a6db6e6b481e3d90f",
+      "img/nivel4-agregado.jpg": "fe8391d6182ab9ed7221813d9a64144800a89f9cd36e6290a497140308fd4c4d",
+      "img/nivel4-agregado.png": "a06d088489f3d94fb179d6b0bed00561f84ec7f935fecc6060773274ccc0405c",
+      "img/fuentes-svg/nivel4-agregado.svg": "8039f169045fa7f697bd46c6e35b49c300ce2e08eb2fa6b2f3a78372882bedf9"
     }
   ],
   "errors": []

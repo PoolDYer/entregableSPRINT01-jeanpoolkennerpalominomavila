@@ -11,5 +11,7 @@ cambios de infraestructura.
 
 ## Actualización documental
 
-Modificar las fuentes del Sprint 01 y el plan técnico vigente, regenerar
-los diagramas afectados desde Archify y Structurizr y ejecutar el verificador.
+Modificar las fuentes del Sprint 01 y el plan técnico vigente para conservar
+solo las integraciones sectoriales, cartográficas y de notificaciones,
+mantener el RUC como dato local del padrón, regenerar los diagramas afectados
+desde Archify y Structurizr y ejecutar el verificador.

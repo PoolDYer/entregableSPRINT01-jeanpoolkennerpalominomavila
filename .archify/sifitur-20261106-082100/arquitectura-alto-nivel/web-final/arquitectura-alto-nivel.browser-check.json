@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "707b9936-72ee-483c-a46d-4e720bd194d2",
+  "deliveryReceiptId": "f37a2da7-54e4-471c-ac1e-4d655bd5f4fe",
   "artifact": {
-    "path": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
-    "sha256": "b5dd884da41bd7d7234157d1dc81cc048a1cbb316ce61b265d082d48babbea7d",
-    "bytes": 868296
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
+    "sha256": "d377856b27c809512773376b56706c4ab75fe310ab5e09783912d909132e7cf6",
+    "bytes": 868264
   },
   "state": {
     "detail": "read",
@@ -715,7 +715,7 @@
     "contactSheet": null
   },
   "sidecars": {
-    "directory": "C:\\Users\\tranp_3bhil36\\Documents\\Codex\\2026-11-06\\listo-ahora-quiero-que-crees-los-2\\work\\repo\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\web-final",
+    "directory": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-alto-nivel",
     "receipt": "arquitectura-alto-nivel.browser-check.json",
     "files": []
   }

@@ -1,6 +1,6 @@
 # Componentes arquitectónicos de SIFITUR Huamanga
 
-![Componentes del backend SIFITUR](../../img/diagrama-componentes.png)
+![Componentes del backend SIFITUR](../../img/componentes.jpg)
 
 
 | Componente | Responsabilidad | Requisitos |
@@ -35,10 +35,12 @@ Las interfaces entre módulos son llamadas en memoria dentro de la API. La emisi
 
 ## Herramientas y fuentes de diagramas
 
-Estos diagramas se elaboran con **Archify**, conforme al contenido de este documento. Cada imagen JPG se guarda en `img/` y se incrusta en su sección correspondiente. El JSON es la fuente editable; JPG, PNG y SVG son exportaciones generadas desde su visor nativo.
+Estas vistas se gestionan en **Structurizr** desde [workspace.dsl](../../diagrams/structurizr/workspace.dsl). [Abrir el visor C4](../../diagrams/structurizr/site/index.html).
 
-| Diagrama | Fuente | Visor |
+Los niveles 1–3 son vistas nativas del modelo. Structurizr integra el nivel 4 como vistas de imagen vinculadas al componente Inspecciones; las clases y secuencias se mantienen en PlantUML y se renderizan localmente.
+
+| Vista | Fuente | Visor |
 |---|---|---|
-| Componentes y propiedad de datos | [JSON Archify](../../.archify/sifitur-20261106-082100/componentes/candidate.json) | [HTML interactivo](../../.archify/sifitur-20261106-082100/componentes/componentes.html) |
+| componentes | [Modelo DSL](../../diagrams/structurizr/workspace.dsl) | [Structurizr](../../diagrams/structurizr/site/index.html?diagram=componentes) |
 
 [Catálogo y reproducción de diagramas](../../diagrams/README.md).

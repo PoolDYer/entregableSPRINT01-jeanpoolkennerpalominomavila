@@ -8,7 +8,7 @@ const elements=[...w.model.people,...w.model.softwareSystems,...system.container
 const ids=new Map(elements.map(e=>[e.properties?.['structurizr.dsl.identifier'],e.id]));
 const identifier=new Map([...ids].map(([key,id])=>[id,key]));
 // Posiciones nativas de Structurizr. El modelo DSL conserva toda la semántica.
-const positions={inspector:[80,100],coordinador:[80,650],admin:[80,1200],prestador:[80,1800],ciudadano:[80,2400],consola:[800,650],portal:[800,1800],publico:[800,2400],gateway:[1500,1550],api:[2200,1050],worker:[2200,2200],primary:[2950,650],replica:[3650,650],objects:[2950,1450],redis:[3650,1450],broker:[2950,2200],sunat:[4450,100],mincetur:[4450,800],gis:[4450,1500],pasarela:[4450,2300]};
+const positions={inspector:[80,100],coordinador:[80,650],admin:[80,1200],prestador:[80,1800],ciudadano:[80,2400],consola:[800,650],portal:[800,1800],publico:[800,2400],gateway:[1500,1550],api:[2200,1050],worker:[2200,2200],primary:[2950,650],replica:[3650,650],objects:[2950,1450],redis:[3650,1450],broker:[2950,2200],mincetur:[4450,800],gis:[4450,1500],pasarela:[4450,2300]};
 for(const e of view.elements){const key=identifier.get(e.id);if(!positions[key])throw new Error('Falta posición de '+key);[e.x,e.y]=positions[key];}
 delete view.automaticLayout;
 view.dimensions={width:5100,height:3050};
@@ -25,7 +25,6 @@ const routes={
 'api->replica':[[2730,1000],[3875,1000]],
 'api->objects':[[2800,1300],[2800,1550]],
 'api->redis':[[2720,1360],[3875,1360]],
-'api->sunat':[[2375,350],[4300,350],[4300,250]],
 'api->mincetur':[[2450,450],[4250,450],[4250,950]],
 'api->gis':[[2525,550],[4200,550],[4200,1650]],
 'worker->primary':[[2700,2350],[2700,1950],[3540,1950],[3540,1100],[3300,1100]],

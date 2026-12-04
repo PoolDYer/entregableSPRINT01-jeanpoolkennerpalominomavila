@@ -20,9 +20,9 @@ La figura se recorre de izquierda a derecha:
 2. **Aplicaciones web y entrada:** los tres clientes se comunican con el gateway, que filtra y distribuye las solicitudes al backend.
 3. **Procesamiento:** la API y el trabajador son contenedores separados; el trabajador conserva sus conexiones con los recursos que necesita.
 4. **Persistencia y mensajería:** primaria y réplica se alinean en la fila superior; objetos y caché, en la intermedia; la cola se ubica junto al trabajador.
-5. **Sistemas externos:** SUNAT, MINCETUR, GIS y la pasarela permanecen fuera del límite de SIFITUR, en el borde derecho.
+5. **Sistemas externos:** MINCETUR, GIS y la pasarela permanecen fuera del límite de SIFITUR, en el borde derecho.
 
-Las posiciones y los recorridos se conservan en el [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.json). El [script de distribución](../../scripts/organizar-nivel2-structurizr.mjs) aplica el mismo orden al regenerar. Se mantienen los once contenedores, cinco actores, cuatro sistemas externos y las 22 relaciones de esta vista. Las posiciones no implican nuevos procesos ni conexiones adicionales.
+Las posiciones y los recorridos se conservan en el [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.json). El [script de distribución](../../scripts/organizar-nivel2-structurizr.mjs) aplica el mismo orden al regenerar. Se mantienen los once contenedores, cinco actores, tres sistemas externos y las 21 relaciones de esta vista. Las posiciones no implican nuevos procesos ni conexiones adicionales.
 
 ## 3. Contenedores
 
@@ -54,7 +54,7 @@ Las posiciones y los recorridos se conservan en el [workspace JSON de Structuriz
 | API / trabajador | S3 | Verificar evidencia / guardar PDF. | HTTPS/S3 API |
 | Publicador outbox del trabajador | RabbitMQ | Publicar tareas confirmadas. | AMQPS / TLS 5671 |
 | Trabajador | RabbitMQ | Suscribirse, consumir y confirmar tareas. | AMQPS / TLS 5671 |
-| API | SUNAT / MINCETUR / GIS | Consultas institucionales y cartografía. | HTTPS |
+| API | MINCETUR / GIS | Consultas institucionales y cartografía. | HTTPS |
 | Trabajador | Pasarela SMS / correo | Remitir actas y avisos. | HTTPS |
 | Primaria | Réplica | Replicación. | Protocolo PostgreSQL |
 

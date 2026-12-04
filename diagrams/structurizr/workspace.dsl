@@ -6,7 +6,6 @@ workspace "SIFITUR Huamanga" "Arquitectura propuesta de fiscalización turístic
         admin = person "Administrador TI" "Gestiona accesos y auditoría técnica."
         prestador = person "Prestador turístico" "Consulta su expediente y presenta descargos."
         ciudadano = person "Turista / ciudadano" "Verifica formalidad y QR sin sesión."
-        sunat = softwareSystem "SUNAT RUC" "Validación tributaria prevista; acceso por confirmar." "Externo"
         mincetur = softwareSystem "MINCETUR" "Consulta sectorial prevista; acceso por confirmar." "Externo"
         gis = softwareSystem "OpenStreetMap / GIS" "Cartografía de referencia." "Externo"
         pasarela = softwareSystem "Pasarela SMS / correo" "Aceptación y confirmación de avisos." "Externo"
@@ -31,7 +30,7 @@ workspace "SIFITUR Huamanga" "Arquitectura propuesta de fiscalización turístic
                 cache = component "CacheRepository / ConsultaPublicaRepository" "Proyección pública de hasta 60 s; revalidación en primaria." "Puertos / Redis"
                 reports = component "IndicadoresRepository" "Lecturas autorizadas tolerantes al desfase." "Puerto / PostgreSQL"
                 evidence = component "EvidenceManager / StorageAdapter" "Verifica originales, referencias y SHA-256 antes de T1." "Puerto / S3"
-                integrations = component "SunatClient / MinceturClient / GisClient" "Adaptadores externos con timeout y reintento acotados." "HTTPS"
+                integrations = component "MinceturClient / GisClient" "Adaptadores externos con timeout y reintento acotados." "HTTPS"
             }
             worker = container "Trabajador asíncrono" "QueuePublisher, ProcesarActaCasoUso y NotificationClient: outbox, PDF, proyecciones y avisos idempotentes." "Node.js"
             primary = container "PostgreSQL primaria" "Escrituras, auditoría y outbox; transacciones T1 y T2." "PostgreSQL 16" "Datos"
@@ -53,7 +52,6 @@ workspace "SIFITUR Huamanga" "Arquitectura propuesta de fiscalización turístic
         api -> replica "Consulta indicadores con fecha de corte" "SQL / TLS"
         api -> redis "Consulta proyección vigente" "RESP / TLS"
         api -> objects "Carga y verifica originales" "HTTPS / S3 API"
-        api -> sunat "Consulta RUC; fallo deja validación pendiente" "HTTPS"
         api -> mincetur "Consulta registro; fallo no acredita formalidad" "HTTPS"
         api -> gis "Obtiene cartografía de referencia" "HTTPS"
         primary -> replica "Replica para lectura analítica" "Replicación PostgreSQL / TLS"
@@ -96,7 +94,6 @@ workspace "SIFITUR Huamanga" "Arquitectura propuesta de fiscalización turístic
         cache -> primary "Revalida al vencer o fallar Redis" "SQL / TLS"
         reports -> replica "Lee con fecha de corte" "SQL / TLS"
         evidence -> objects "Comprueba original y SHA-256" "HTTPS"
-        integrations -> sunat "Consulta tributaria prevista" "HTTPS"
         integrations -> mincetur "Consulta sectorial prevista" "HTTPS"
         integrations -> gis "Consulta cartografía" "HTTPS"
     }

@@ -47,7 +47,7 @@ Los nombres y las responsabilidades se contrastan con los [componentes y propied
 | Línea discontinua: Evalúa / Coordina / Valida asignación / Delega evaluación | Colaboración entre áreas mediante la API pública del receptor. No permite utilizar el repositorio privado de otro módulo. |
 | Persiste | Operativos solicita la persistencia de sus datos dentro de la agrupación visual de repositorios de gestión. |
 | SQL / TLS, RESP / TLS, Puerto S3 y AMQPS | Acceso específico a primaria o réplica, Redis, objetos y mensajería. Puerto S3 representa la colaboración con EvidenceManager / StorageAdapter. |
-| HTTPS hacia sistemas externos | Las consultas de los módulos pasan por SunatClient, MinceturClient o GisClient. El trabajador utiliza NotificationClient para la pasarela. |
+| HTTPS hacia sistemas externos | Las consultas de los módulos pasan por MinceturClient o GisClient. El trabajador utiliza NotificationClient para la pasarela. |
 
 Las flechas describen **colaboración en ejecución**. Las dependencias de código siguen Clean Architecture: aplicación y dominio conocen contratos internos; infraestructura los implementa y la composición conecta las implementaciones. Cada almacén tiene un nodo y una responsabilidad propia. No existe un repositorio universal ni una transacción única entre PostgreSQL, Redis, S3 y RabbitMQ.
 
@@ -81,7 +81,6 @@ Las flechas describen **colaboración en ejecución**. Las dependencias de códi
 | Redis | CacheRepository consulta la proyección pública; el trabajador actualiza o invalida versiones. | RESP / TLS; antigüedad máxima propuesta de 60 s. |
 | Almacén S3 compatible | Inspecciones verifica originales mediante EvidenceManager / StorageAdapter; el trabajador lee evidencias y conserva PDF y hash. | HTTPS / S3 API; objetos, firma, integridad SHA-256, versionado y retención. |
 | RabbitMQ | El trabajador publica y consume tareas con confirmación y acuse posterior a persistir. | AMQPS / TLS; cola durable, separada de las bases de datos. |
-| SUNAT RUC | ProviderService solicita consulta tributaria mediante SunatClient. | HTTPS; integración prevista, con acceso por confirmar. |
 | MINCETUR | ProviderService solicita consulta sectorial mediante MinceturClient. | HTTPS; integración prevista, con acceso por confirmar. |
 | OpenStreetMap / GIS | OperativoService e IndicadoresService solicitan cartografía mediante GisClient. | HTTPS; cartografía de referencia. |
 | Pasarela SMS / correo | NotificationClient, dentro del trabajador, envía actas y avisos y registra el resultado. | HTTPS; aceptación y entrega verificable se distinguen. |
@@ -95,7 +94,6 @@ La flecha de primaria a réplica expresa replicación; la réplica analítica no
 | Instancia Backend API | Un proceso Node.js/NestJS contiene los módulos institucionales desplegados juntos. Las instancias son sin estado y se replican detrás del gateway. |
 | Trabajador independiente | `QueuePublisher`, `ProcesarActaCasoUso` y `NotificationClient` procesan outbox, emisión PDF, proyecciones y avisos. Escala por separado de la API. |
 | RabbitMQ | El trabajador publica con confirmación, consume las tareas durables y acusa después de persistir el resultado. La API confirma su outbox en PostgreSQL. |
-| SUNAT / MINCETUR / GIS | Adaptadores de los módulos responsables realizan consultas por HTTPS, con tiempos de espera y reintentos acotados. |
 | Pasarela SMS / correo | El trabajador solicita el envío y conserva su resultado; aceptación y entrega verificable son estados distintos. |
 
 T1 confirma inspección, auditoría y outbox después de verificar los objetos. El trabajador conserva PDF y hash antes de confirmar T2 y registrar el aviso posterior. Fallar al notificar conserva el acta emitida y la tarea recuperable. Son transacciones locales de PostgreSQL; la coordinación con S3 y RabbitMQ utiliza outbox, confirmaciones e idempotencia.

@@ -46,7 +46,7 @@ img/
 
 ## Arquitectura
 
-Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola institucional y portal del administrado React, portal público Next.js, PostgreSQL primaria y réplica, Redis, S3 y RabbitMQ. El inspector, el coordinador y TI utilizan la consola institucional desde el navegador; los borradores se guardan en PostgreSQL y las operaciones requieren conexión con el servidor. Las integraciones externas son SUNAT, MINCETUR, OpenStreetMap y pasarela SMS/correo.
+Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola institucional y portal del administrado React, portal público Next.js, PostgreSQL primaria y réplica, Redis, S3 y RabbitMQ. El inspector, el coordinador y TI utilizan la consola institucional desde el navegador; los borradores se guardan en PostgreSQL y las operaciones requieren conexión con el servidor. Las integraciones externas son MINCETUR, OpenStreetMap y pasarela SMS/correo.
 
 ![Contexto de SIFITUR Huamanga](img/nivel1-contexto.jpg)
 

@@ -251,7 +251,7 @@
       "type": "backend",
       "label": "ProviderService",
       "sublabel": "Ficha y validaciones pendientes",
-      "tag": "ProviderService · SunatClient / MinceturClient",
+      "tag": "ProviderService · MinceturClient",
       "pos": [
         276,
         500
@@ -753,29 +753,6 @@
       ]
     },
     {
-      "id": "sunat",
-      "type": "external",
-      "label": "SUNAT RUC",
-      "sublabel": "Validación tributaria prevista",
-      "tag": "Acceso por confirmar",
-      "pos": [
-        1520,
-        280
-      ],
-      "size": [
-        210,
-        85
-      ],
-      "sources": [
-        {
-          "path": "docs/04-modelo-c4/Nivel2-DiagramadeContenedores.md"
-        },
-        {
-          "path": "docs/04-modelo-c4/Nivel3-Diagrama-de-Componentes.md"
-        }
-      ]
-    },
-    {
       "id": "mincetur",
       "type": "external",
       "label": "MINCETUR",
@@ -1128,13 +1105,6 @@
       "variant": "default"
     },
     {
-      "id": "management_service--sunat",
-      "from": "management_service",
-      "to": "sunat",
-      "label": "HTTPS",
-      "variant": "default"
-    },
-    {
       "id": "management_service--mincetur",
       "from": "management_service",
       "to": "mincetur",
@@ -1252,7 +1222,7 @@
       "title": "Alcance y límites",
       "items": [
         "La columna de gestión reúne Padrón, Riesgo y Operativos por legibilidad; conservan sus responsabilidades y contratos de módulo.",
-        "Las flechas HTTPS de los servicios hacia SUNAT, MINCETUR y GIS se resuelven mediante SunatClient, MinceturClient y GisClient. Puerto S3 se resuelve mediante EvidenceManager / StorageAdapter.",
+        "Las flechas HTTPS de los servicios hacia MINCETUR y GIS se resuelven mediante MinceturClient y GisClient. Puerto S3 se resuelve mediante EvidenceManager / StorageAdapter.",
         "Un proceso por instancia de la API; sus instancias sin estado se replican detrás del balanceador. El trabajador escala por separado."
       ]
     }

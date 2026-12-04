@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-11-07T02:15:38.144Z",
+  "startedAt": "2026-12-04T11:14:10.961Z",
   "specification": {
-    "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-    "sha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
-    "bytes": 30945
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+    "sha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
+    "bytes": 31491
   },
   "artifact": {
-    "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
-    "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-    "bytes": 969404
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+    "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+    "bytes": 966026
   },
   "stages": {
     "validate": {
@@ -27,12 +27,12 @@
         "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-diagram-tools\\archify\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "--quality",
         "showcase",
         "--repo-root",
-        "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-enfoque-evidence",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd",
         "--json"
       ],
       "receipt": {
@@ -40,8 +40,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
-          "bytes": 30945
+          "sha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
+          "bytes": 31491
         },
         "validation": {
           "checksPassed": 9,
@@ -56,35 +56,35 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1936,
+      "durationMs": 2511,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-diagram-tools\\archify\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "--quality",
         "showcase",
         "--repo-root",
-        "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-enfoque-evidence",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd",
         "--json"
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "1d20f65d-6458-4652-a7b1-cda45de6f167",
+        "receiptId": "9638db11-2969-429a-b8e7-1f6ff99b958e",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
-        "input": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-        "output": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "input": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+        "output": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "specification": {
-          "sha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
-          "bytes": 30945
+          "sha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
+          "bytes": 31491
         },
         "artifact": {
-          "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-          "bytes": 969404
+          "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+          "bytes": 966026
         },
         "validation": {
           "checksPassed": 9,
@@ -98,7 +98,7 @@
           "verified": true,
           "repository": "https://github.com/PoolDYer/entregableSPRINT01-jeanpoolkennerpalominomavila",
           "revision": "24f075abb36d9154afdfe1d5077113d4204ce7ca",
-          "references": 70
+          "references": 68
         },
         "update": {
           "status": "unavailable",
@@ -116,20 +116,20 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 374,
+      "durationMs": 416,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-diagram-tools\\archify\\archify\\bin\\archify.mjs",
         "check",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "--require-provenance"
       ],
       "receipt": {
         "ok": true,
-        "file": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "file": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "artifact": {
-          "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-          "bytes": 969404
+          "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+          "bytes": 966026
         },
         "checks": [
           {
@@ -190,7 +190,7 @@
           },
           "metrics": {
             "properCrossings": 0,
-            "resolvedCrossovers": 38,
+            "resolvedCrossovers": 37,
             "ambiguousCorridors": 0,
             "arrowheadCollisions": 0,
             "containerBorderRuns": 0,
@@ -202,10 +202,10 @@
             "minProjectedNodeTextPx": 6.049438202247191,
             "maxBends": 5,
             "routesOverSuggestedBends": 10,
-            "maxStretch": 1.179,
+            "maxStretch": 1.24,
             "routesOverSuggestedStretch": 0,
             "minSegmentPx": 14.5,
-            "minInteriorSegmentPx": 21.2,
+            "minInteriorSegmentPx": 24,
             "shortSegmentCount": 1,
             "shortEndpointSegmentCount": 1,
             "shortInteriorSegmentCount": 0,
@@ -221,46 +221,68 @@
             "crossings": [
               {
                 "left": {
-                  "id": "transversales--management_controller",
-                  "from": "transversales",
-                  "to": "management_controller",
-                  "label": "",
-                  "collectionIndex": 7,
-                  "artifactIndex": 8
+                  "id": "management_service--management_repository",
+                  "from": "management_service",
+                  "to": "management_repository",
+                  "label": "Por contrato",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
                 },
                 "right": {
-                  "id": "management_service--sunat",
-                  "from": "management_service",
-                  "to": "sunat",
-                  "label": "HTTPS",
-                  "collectionIndex": 41,
-                  "artifactIndex": 42
+                  "id": "inspection_service--operations_service",
+                  "from": "inspection_service",
+                  "to": "operations_service",
+                  "label": "Valida asignación",
+                  "collectionIndex": 25,
+                  "artifactIndex": 26
                 },
                 "point": [
-                  460,
-                  322.5
+                  500,
+                  632.6538461538462
                 ]
               },
               {
                 "left": {
-                  "id": "transversales--inspection_controller",
-                  "from": "transversales",
-                  "to": "inspection_controller",
-                  "label": "",
-                  "collectionIndex": 10,
-                  "artifactIndex": 11
+                  "id": "management_service--management_repository",
+                  "from": "management_service",
+                  "to": "management_repository",
+                  "label": "Por contrato",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
                 },
                 "right": {
-                  "id": "management_service--sunat",
-                  "from": "management_service",
-                  "to": "sunat",
-                  "label": "HTTPS",
-                  "collectionIndex": 41,
-                  "artifactIndex": 42
+                  "id": "worker--primary",
+                  "from": "worker",
+                  "to": "primary",
+                  "label": "Outbox / T2",
+                  "collectionIndex": 35,
+                  "artifactIndex": 36
                 },
                 "point": [
-                  730,
-                  322.5
+                  500,
+                  762
+                ]
+              },
+              {
+                "left": {
+                  "id": "management_service--management_repository",
+                  "from": "management_service",
+                  "to": "management_repository",
+                  "label": "Por contrato",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "right": {
+                  "id": "operations_service--gis",
+                  "from": "operations_service",
+                  "to": "gis",
+                  "label": "HTTPS",
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
+                },
+                "point": [
+                  500,
+                  725.5
                 ]
               },
               {
@@ -299,8 +321,8 @@
                   "from": "management_service",
                   "to": "mincetur",
                   "label": "HTTPS",
-                  "collectionIndex": 42,
-                  "artifactIndex": 43
+                  "collectionIndex": 41,
+                  "artifactIndex": 42
                 },
                 "point": [
                   612,
@@ -343,34 +365,12 @@
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "point": [
                   612,
                   725.5
-                ]
-              },
-              {
-                "left": {
-                  "id": "transversales--claims_controller",
-                  "from": "transversales",
-                  "to": "claims_controller",
-                  "label": "",
-                  "collectionIndex": 13,
-                  "artifactIndex": 14
-                },
-                "right": {
-                  "id": "management_service--sunat",
-                  "from": "management_service",
-                  "to": "sunat",
-                  "label": "HTTPS",
-                  "collectionIndex": 41,
-                  "artifactIndex": 42
-                },
-                "point": [
-                  744,
-                  322.5
                 ]
               },
               {
@@ -387,8 +387,8 @@
                   "from": "management_service",
                   "to": "mincetur",
                   "label": "HTTPS",
-                  "collectionIndex": 42,
-                  "artifactIndex": 43
+                  "collectionIndex": 41,
+                  "artifactIndex": 42
                 },
                 "point": [
                   856.05,
@@ -427,60 +427,16 @@
                   "artifactIndex": 16
                 },
                 "right": {
-                  "id": "worker--redis",
-                  "from": "worker",
-                  "to": "redis",
-                  "label": "Proyección",
-                  "collectionIndex": 36,
-                  "artifactIndex": 37
-                },
-                "point": [
-                  848,
-                  776
-                ]
-              },
-              {
-                "left": {
-                  "id": "claims_service--claims_repository",
-                  "from": "claims_service",
-                  "to": "claims_repository",
-                  "label": "Por contrato",
-                  "collectionIndex": 15,
-                  "artifactIndex": 16
-                },
-                "right": {
                   "id": "operations_service--gis",
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "point": [
                   848,
                   725.5
-                ]
-              },
-              {
-                "left": {
-                  "id": "transversales--query_controller",
-                  "from": "transversales",
-                  "to": "query_controller",
-                  "label": "",
-                  "collectionIndex": 16,
-                  "artifactIndex": 17
-                },
-                "right": {
-                  "id": "management_service--sunat",
-                  "from": "management_service",
-                  "to": "sunat",
-                  "label": "HTTPS",
-                  "collectionIndex": 41,
-                  "artifactIndex": 42
-                },
-                "point": [
-                  1000,
-                  322.5
                 ]
               },
               {
@@ -497,8 +453,8 @@
                   "from": "management_service",
                   "to": "mincetur",
                   "label": "HTTPS",
-                  "collectionIndex": 42,
-                  "artifactIndex": 43
+                  "collectionIndex": 41,
+                  "artifactIndex": 42
                 },
                 "point": [
                   1084,
@@ -537,60 +493,16 @@
                   "artifactIndex": 19
                 },
                 "right": {
-                  "id": "worker--redis",
-                  "from": "worker",
-                  "to": "redis",
-                  "label": "Proyección",
-                  "collectionIndex": 36,
-                  "artifactIndex": 37
-                },
-                "point": [
-                  1084.0000000000002,
-                  776
-                ]
-              },
-              {
-                "left": {
-                  "id": "query_service--query_repository",
-                  "from": "query_service",
-                  "to": "query_repository",
-                  "label": "Por contrato",
-                  "collectionIndex": 18,
-                  "artifactIndex": 19
-                },
-                "right": {
                   "id": "operations_service--gis",
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "point": [
                   1084,
                   725.5
-                ]
-              },
-              {
-                "left": {
-                  "id": "transversales--metrics_controller",
-                  "from": "transversales",
-                  "to": "metrics_controller",
-                  "label": "",
-                  "collectionIndex": 19,
-                  "artifactIndex": 20
-                },
-                "right": {
-                  "id": "management_service--sunat",
-                  "from": "management_service",
-                  "to": "sunat",
-                  "label": "HTTPS",
-                  "collectionIndex": 41,
-                  "artifactIndex": 42
-                },
-                "point": [
-                  1236,
-                  322.5
                 ]
               },
               {
@@ -607,8 +519,8 @@
                   "from": "management_service",
                   "to": "mincetur",
                   "label": "HTTPS",
-                  "collectionIndex": 42,
-                  "artifactIndex": 43
+                  "collectionIndex": 41,
+                  "artifactIndex": 42
                 },
                 "point": [
                   1320,
@@ -655,7 +567,7 @@
                   "artifactIndex": 37
                 },
                 "point": [
-                  1320.0000000000002,
+                  1320,
                   776
                 ]
               },
@@ -673,13 +585,36 @@
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "point": [
                   1320,
                   725.5
                 ]
+              },
+              {
+                "left": {
+                  "id": "inspection_service--operations_service",
+                  "from": "inspection_service",
+                  "to": "operations_service",
+                  "label": "Valida asignación",
+                  "collectionIndex": 25,
+                  "artifactIndex": 26
+                },
+                "right": {
+                  "id": "operations_service--gis",
+                  "from": "operations_service",
+                  "to": "gis",
+                  "label": "HTTPS",
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
+                },
+                "point": [
+                  494,
+                  725.5
+                ],
+                "sharedNode": "operations_service"
               },
               {
                 "left": {
@@ -695,13 +630,36 @@
                   "from": "management_service",
                   "to": "mincetur",
                   "label": "HTTPS",
-                  "collectionIndex": 42,
-                  "artifactIndex": 43
+                  "collectionIndex": 41,
+                  "artifactIndex": 42
                 },
                 "point": [
                   386.95,
                   458.25
                 ]
+              },
+              {
+                "left": {
+                  "id": "management_repository--primary",
+                  "from": "management_repository",
+                  "to": "primary",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 28,
+                  "artifactIndex": 29
+                },
+                "right": {
+                  "id": "claims_repository--primary",
+                  "from": "claims_repository",
+                  "to": "primary",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 30,
+                  "artifactIndex": 31
+                },
+                "point": [
+                  244,
+                  953.0000000000001
+                ],
+                "sharedNode": "primary"
               },
               {
                 "left": {
@@ -713,21 +671,6 @@
                   "artifactIndex": 30
                 },
                 "right": {
-                  "id": "worker--primary",
-                  "from": "worker",
-                  "to": "primary",
-                  "label": "Outbox / T2",
-                  "collectionIndex": 35,
-                  "artifactIndex": 36
-                },
-                "point": [
-                  475.6,
-                  936
-                ],
-                "sharedNode": "primary"
-              },
-              {
-                "left": {
                   "id": "claims_repository--primary",
                   "from": "claims_repository",
                   "to": "primary",
@@ -735,17 +678,55 @@
                   "collectionIndex": 30,
                   "artifactIndex": 31
                 },
+                "point": [
+                  612,
+                  953.0000000000001
+                ],
+                "sharedNode": "primary"
+              },
+              {
+                "left": {
+                  "id": "inspection_repository--primary",
+                  "from": "inspection_repository",
+                  "to": "primary",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 29,
+                  "artifactIndex": 30
+                },
                 "right": {
-                  "id": "query_repository--redis",
+                  "id": "query_repository--primary",
                   "from": "query_repository",
-                  "to": "redis",
-                  "label": "RESP / TLS",
-                  "collectionIndex": 31,
-                  "artifactIndex": 32
+                  "to": "primary",
+                  "label": "Revalida",
+                  "collectionIndex": 32,
+                  "artifactIndex": 33
                 },
                 "point": [
-                  848,
-                  1009.5
+                  612,
+                  929
+                ],
+                "sharedNode": "primary"
+              },
+              {
+                "left": {
+                  "id": "inspection_repository--primary",
+                  "from": "inspection_repository",
+                  "to": "primary",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 29,
+                  "artifactIndex": 30
+                },
+                "right": {
+                  "id": "metrics_repository--replica",
+                  "from": "metrics_repository",
+                  "to": "replica",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 33,
+                  "artifactIndex": 34
+                },
+                "point": [
+                  612,
+                  1048
                 ]
               },
               {
@@ -767,7 +748,7 @@
                 },
                 "point": [
                   848,
-                  945
+                  929
                 ],
                 "sharedNode": "primary"
               },
@@ -781,17 +762,18 @@
                   "artifactIndex": 31
                 },
                 "right": {
-                  "id": "metrics_repository--replica",
-                  "from": "metrics_repository",
-                  "to": "replica",
-                  "label": "SQL / TLS",
-                  "collectionIndex": 33,
-                  "artifactIndex": 34
+                  "id": "worker--primary",
+                  "from": "worker",
+                  "to": "primary",
+                  "label": "Outbox / T2",
+                  "collectionIndex": 35,
+                  "artifactIndex": 36
                 },
                 "point": [
-                  848,
-                  1048
-                ]
+                  327,
+                  953.0000000000001
+                ],
+                "sharedNode": "primary"
               },
               {
                 "left": {
@@ -825,6 +807,29 @@
                   "artifactIndex": 32
                 },
                 "right": {
+                  "id": "query_repository--primary",
+                  "from": "query_repository",
+                  "to": "primary",
+                  "label": "Revalida",
+                  "collectionIndex": 32,
+                  "artifactIndex": 33
+                },
+                "point": [
+                  951,
+                  929
+                ],
+                "sharedNode": "query_repository"
+              },
+              {
+                "left": {
+                  "id": "query_repository--redis",
+                  "from": "query_repository",
+                  "to": "redis",
+                  "label": "RESP / TLS",
+                  "collectionIndex": 31,
+                  "artifactIndex": 32
+                },
+                "right": {
                   "id": "inspection_service--objects",
                   "from": "inspection_service",
                   "to": "objects",
@@ -847,28 +852,6 @@
                   "artifactIndex": 33
                 },
                 "right": {
-                  "id": "worker--redis",
-                  "from": "worker",
-                  "to": "redis",
-                  "label": "Proyección",
-                  "collectionIndex": 36,
-                  "artifactIndex": 37
-                },
-                "point": [
-                  730,
-                  945
-                ]
-              },
-              {
-                "left": {
-                  "id": "query_repository--primary",
-                  "from": "query_repository",
-                  "to": "primary",
-                  "label": "Revalida",
-                  "collectionIndex": 32,
-                  "artifactIndex": 33
-                },
-                "right": {
                   "id": "inspection_service--objects",
                   "from": "inspection_service",
                   "to": "objects",
@@ -878,7 +861,29 @@
                 },
                 "point": [
                   882,
-                  945
+                  929
+                ]
+              },
+              {
+                "left": {
+                  "id": "metrics_repository--replica",
+                  "from": "metrics_repository",
+                  "to": "replica",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 33,
+                  "artifactIndex": 34
+                },
+                "right": {
+                  "id": "worker--redis",
+                  "from": "worker",
+                  "to": "redis",
+                  "label": "Proyección",
+                  "collectionIndex": 36,
+                  "artifactIndex": 37
+                },
+                "point": [
+                  1187,
+                  929
                 ]
               },
               {
@@ -989,7 +994,7 @@
                   "artifactIndex": 38
                 },
                 "point": [
-                  1495.9999999999998,
+                  1496,
                   776
                 ],
                 "sharedNode": "worker"
@@ -1012,32 +1017,10 @@
                   "artifactIndex": 39
                 },
                 "point": [
-                  1470.0000000000002,
-                  776.0000000000001
+                  1470,
+                  776
                 ],
                 "sharedNode": "worker"
-              },
-              {
-                "left": {
-                  "id": "worker--redis",
-                  "from": "worker",
-                  "to": "redis",
-                  "label": "Proyección",
-                  "collectionIndex": 36,
-                  "artifactIndex": 37
-                },
-                "right": {
-                  "id": "inspection_service--objects",
-                  "from": "inspection_service",
-                  "to": "objects",
-                  "label": "Puerto S3",
-                  "collectionIndex": 40,
-                  "artifactIndex": 41
-                },
-                "point": [
-                  736,
-                  827.1538461538462
-                ]
               },
               {
                 "left": {
@@ -1053,8 +1036,8 @@
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "point": [
                   736,
@@ -1075,30 +1058,6 @@
             "detours": [
               {
                 "relationship": {
-                  "id": "management_service--operations_service",
-                  "from": "management_service",
-                  "to": "operations_service",
-                  "label": "Coordina",
-                  "collectionIndex": 23,
-                  "artifactIndex": 24
-                },
-                "bends": 3,
-                "stretch": 1.179,
-                "directCorridorBlockers": [
-                  {
-                    "id": "risk_service",
-                    "label": "RiskAssessmentEngine",
-                    "box": [
-                      276,
-                      600,
-                      200,
-                      65
-                    ]
-                  }
-                ]
-              },
-              {
-                "relationship": {
                   "id": "management_controller--claims_service",
                   "from": "management_controller",
                   "to": "claims_service",
@@ -1108,6 +1067,18 @@
                 },
                 "bends": 4,
                 "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "claims_repository--primary",
+                  "from": "claims_repository",
+                  "to": "primary",
+                  "label": "SQL / TLS",
+                  "collectionIndex": 30,
+                  "artifactIndex": 31
+                },
+                "bends": 4,
+                "stretch": 1.065
               },
               {
                 "relationship": {
@@ -1167,7 +1138,7 @@
                   "artifactIndex": 37
                 },
                 "bends": 3,
-                "stretch": 1
+                "stretch": 1.045
               },
               {
                 "relationship": {
@@ -1199,8 +1170,8 @@
                   "from": "operations_service",
                   "to": "gis",
                   "label": "HTTPS",
-                  "collectionIndex": 43,
-                  "artifactIndex": 44
+                  "collectionIndex": 42,
+                  "artifactIndex": 43
                 },
                 "bends": 4,
                 "stretch": 1
@@ -1236,27 +1207,27 @@
             },
             "minimumSourceTextPx": 8,
             "minimumProjectedTextPx": 6.049438202247191,
-            "semanticTextCount": 113
+            "semanticTextCount": 110
           },
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "1d20f65d-6458-4652-a7b1-cda45de6f167"
+        "deliveryReceiptId": "9638db11-2969-429a-b8e7-1f6ff99b958e"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 5836,
+      "durationMs": 5430,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-diagram-tools\\archify\\archify\\bin\\archify.mjs",
         "browser-check",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+        "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
         "--json",
         "--require-provenance",
         "--out-dir",
-        "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3"
+        "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur"
       ],
       "execution": "in-process",
       "receipt": {
@@ -1267,11 +1238,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "1d20f65d-6458-4652-a7b1-cda45de6f167",
+        "deliveryReceiptId": "9638db11-2969-429a-b8e7-1f6ff99b958e",
         "artifact": {
-          "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
-          "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-          "bytes": 969404
+          "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+          "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+          "bytes": 966026
         },
         "state": {
           "detail": "read",
@@ -1952,7 +1923,7 @@
           "contactSheet": null
         },
         "sidecars": {
-          "directory": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3",
+          "directory": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur",
           "receipt": "arquitectura-monolitica-sifitur.browser-check.json",
           "files": []
         }
@@ -1965,21 +1936,24 @@
   },
   "diagnostics": [],
   "evidence": {
-    "receipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.finalize.json",
-    "summaryReceipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.browser-check.json"
+    "receipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.finalize.json",
+    "summaryReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-11-07T02:15:48.236Z",
-  "durationMs": 10092,
+  "finishedAt": "2026-12-04T11:14:20.219Z",
+  "durationMs": 9258,
   "update": {
-    "status": "current",
+    "status": "update_available",
     "installedVersion": "3.2.0",
-    "availableVersion": "3.2.0",
-    "releaseNotes": null,
-    "checkedAt": "2026-11-06T18:25:06.732Z",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T11:13:39.805Z",
     "source": "cache",
-    "noticeRequired": false,
-    "noticeText": null
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T11:13:39.805Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   }
 }

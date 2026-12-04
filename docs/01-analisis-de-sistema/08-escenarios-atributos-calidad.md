@@ -131,7 +131,7 @@
 | Elemento | Descripción |
 |---|---|
 | Atributo de calidad | AC02, AC09; RC06; ADR-004 |
-| Fuente | SUNAT, MINCETUR o pasarela no disponible. |
+| Fuente | MINCETUR o pasarela no disponible. |
 | Estímulo | Timeout o respuesta temporal de error. |
 | Artefacto | Adaptadores, tareas de validación y notificación. |
 | Entorno | Inspecciones y consulta pública siguen operativas. |

@@ -17,6 +17,6 @@
 
 ## Cambio de alcance de las integraciones
 
-El plan institucional contempla el directorio de MINCETUR, cartografía GIS y
-notificaciones. Se conserva el RUC como dato del padrón. La documentación,
-los modelos y las exportaciones deben mostrar el mismo alcance.
+El plan institucional contempla el directorio sectorial, cartografía GIS y
+notificaciones. El RUC se conserva como dato declarativo del padrón. Sprint 01
+y el Sprint 02 vigente deben mostrar el mismo alcance de proveedores y puertos.

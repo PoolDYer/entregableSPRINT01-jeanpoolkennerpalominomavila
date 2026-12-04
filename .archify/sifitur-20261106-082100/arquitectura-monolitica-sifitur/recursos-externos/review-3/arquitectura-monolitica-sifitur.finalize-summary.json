@@ -6,14 +6,14 @@
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
-    "sha256": "6de15602ca7d08b573e5f07aac59f295e4bfd6b0d8a617f95cfcb331b3064e00",
-    "bytes": 30945
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\candidate.json",
+    "sha256": "c8d53e7e652d35a933840fb9802c0deb8d3c6c78d4c67ba46dde7716c3539447",
+    "bytes": 31491
   },
   "artifact": {
-    "path": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
-    "sha256": "8462d35f5e41a0b200e3a1e8e8c8ecfb4fb4b12762ae5d34e9d322167f1bfcdb",
-    "bytes": 969404
+    "path": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.html",
+    "sha256": "2acfa25864cd5cd6bcfef1c84826c5b9c131cc4197312971062dca6bc7458557",
+    "bytes": 966026
   },
   "gates": {
     "validate": "pass",
@@ -28,22 +28,25 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.finalize.json",
-    "summaryReceipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\tranp_3bhil36\\Desktop\\lab arquitectura de software\\entregable02-jeanpoolkennerpalominomavila\\.archify\\sifitur-20261106-082100\\arquitectura-monolitica-sifitur\\recursos-externos\\review-3\\arquitectura-monolitica-sifitur.browser-check.json"
+    "receipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.finalize.json",
+    "summaryReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\TRANP_~1\\AppData\\Local\\Temp\\sifitur-integraciones-7a99f80195db4c9cb4a507517469723c\\arquitectura-monolitica-sifitur\\arquitectura-monolitica-sifitur.browser-check.json"
   },
   "update": {
-    "status": "current",
+    "status": "update_available",
     "installedVersion": "3.2.0",
-    "availableVersion": "3.2.0",
-    "releaseNotes": null,
-    "checkedAt": "2026-11-06T18:25:06.732Z",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T11:13:39.805Z",
     "source": "cache",
-    "noticeRequired": false,
-    "noticeText": null
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T11:13:39.805Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   },
   "visualReview": "not-requested",
-  "durationMs": 10092,
+  "durationMs": 9258,
   "browserCheck": {
     "requested": true,
     "ran": true
@@ -51,7 +54,7 @@
   "visualReviewRecommendation": {
     "action": "inspect-route-readability",
     "signals": {
-      "resolvedCrossovers": 38,
+      "resolvedCrossovers": 37,
       "routesOverSuggestedBends": 10
     },
     "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
@@ -59,46 +62,68 @@
       "crossings": [
         {
           "left": {
-            "id": "transversales--management_controller",
-            "from": "transversales",
-            "to": "management_controller",
-            "label": "",
-            "collectionIndex": 7,
-            "artifactIndex": 8
+            "id": "management_service--management_repository",
+            "from": "management_service",
+            "to": "management_repository",
+            "label": "Por contrato",
+            "collectionIndex": 9,
+            "artifactIndex": 10
           },
           "right": {
-            "id": "management_service--sunat",
-            "from": "management_service",
-            "to": "sunat",
-            "label": "HTTPS",
-            "collectionIndex": 41,
-            "artifactIndex": 42
+            "id": "inspection_service--operations_service",
+            "from": "inspection_service",
+            "to": "operations_service",
+            "label": "Valida asignación",
+            "collectionIndex": 25,
+            "artifactIndex": 26
           },
           "point": [
-            460,
-            322.5
+            500,
+            632.6538461538462
           ]
         },
         {
           "left": {
-            "id": "transversales--inspection_controller",
-            "from": "transversales",
-            "to": "inspection_controller",
-            "label": "",
-            "collectionIndex": 10,
-            "artifactIndex": 11
+            "id": "management_service--management_repository",
+            "from": "management_service",
+            "to": "management_repository",
+            "label": "Por contrato",
+            "collectionIndex": 9,
+            "artifactIndex": 10
           },
           "right": {
-            "id": "management_service--sunat",
-            "from": "management_service",
-            "to": "sunat",
-            "label": "HTTPS",
-            "collectionIndex": 41,
-            "artifactIndex": 42
+            "id": "worker--primary",
+            "from": "worker",
+            "to": "primary",
+            "label": "Outbox / T2",
+            "collectionIndex": 35,
+            "artifactIndex": 36
           },
           "point": [
-            730,
-            322.5
+            500,
+            762
+          ]
+        },
+        {
+          "left": {
+            "id": "management_service--management_repository",
+            "from": "management_service",
+            "to": "management_repository",
+            "label": "Por contrato",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "operations_service--gis",
+            "from": "operations_service",
+            "to": "gis",
+            "label": "HTTPS",
+            "collectionIndex": 42,
+            "artifactIndex": 43
+          },
+          "point": [
+            500,
+            725.5
           ]
         },
         {
@@ -137,8 +162,8 @@
             "from": "management_service",
             "to": "mincetur",
             "label": "HTTPS",
-            "collectionIndex": 42,
-            "artifactIndex": 43
+            "collectionIndex": 41,
+            "artifactIndex": 42
           },
           "point": [
             612,
@@ -181,34 +206,12 @@
             "from": "operations_service",
             "to": "gis",
             "label": "HTTPS",
-            "collectionIndex": 43,
-            "artifactIndex": 44
+            "collectionIndex": 42,
+            "artifactIndex": 43
           },
           "point": [
             612,
             725.5
-          ]
-        },
-        {
-          "left": {
-            "id": "transversales--claims_controller",
-            "from": "transversales",
-            "to": "claims_controller",
-            "label": "",
-            "collectionIndex": 13,
-            "artifactIndex": 14
-          },
-          "right": {
-            "id": "management_service--sunat",
-            "from": "management_service",
-            "to": "sunat",
-            "label": "HTTPS",
-            "collectionIndex": 41,
-            "artifactIndex": 42
-          },
-          "point": [
-            744,
-            322.5
           ]
         },
         {
@@ -225,8 +228,8 @@
             "from": "management_service",
             "to": "mincetur",
             "label": "HTTPS",
-            "collectionIndex": 42,
-            "artifactIndex": 43
+            "collectionIndex": 41,
+            "artifactIndex": 42
           },
           "point": [
             856.05,
@@ -235,30 +238,6 @@
         }
       ],
       "detours": [
-        {
-          "relationship": {
-            "id": "management_service--operations_service",
-            "from": "management_service",
-            "to": "operations_service",
-            "label": "Coordina",
-            "collectionIndex": 23,
-            "artifactIndex": 24
-          },
-          "bends": 3,
-          "stretch": 1.179,
-          "directCorridorBlockers": [
-            {
-              "id": "risk_service",
-              "label": "RiskAssessmentEngine",
-              "box": [
-                276,
-                600,
-                200,
-                65
-              ]
-            }
-          ]
-        },
         {
           "relationship": {
             "id": "management_controller--claims_service",
@@ -270,6 +249,18 @@
           },
           "bends": 4,
           "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "claims_repository--primary",
+            "from": "claims_repository",
+            "to": "primary",
+            "label": "SQL / TLS",
+            "collectionIndex": 30,
+            "artifactIndex": 31
+          },
+          "bends": 4,
+          "stretch": 1.065
         },
         {
           "relationship": {
@@ -329,7 +320,7 @@
             "artifactIndex": 37
           },
           "bends": 3,
-          "stretch": 1
+          "stretch": 1.045
         },
         {
           "relationship": {
@@ -348,13 +339,13 @@
     },
     "hints": [
       "primary has 6 relationships facing its right side, which fits 4 ports: make that side at least 102px, or move some of those neighbours so they face another side of primary.",
-      "transversales → management_controller crosses management_service → sunat: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
-      "transversales → inspection_controller crosses management_service → sunat: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "management_service → management_repository crosses inspection_service → operations_service: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "management_service → management_repository crosses worker → primary: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "management_service → management_repository crosses operations_service → gis: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
       "inspection_controller → inspection_service crosses management_controller → claims_service: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
       "inspection_controller → inspection_service crosses management_service → mincetur: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
       "inspection_service → inspection_repository crosses worker → primary: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
-      "inspection_service → inspection_repository crosses operations_service → gis: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
-      "transversales → claims_controller crosses management_service → sunat: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+      "inspection_service → inspection_repository crosses operations_service → gis: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
     ],
     "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
   }
