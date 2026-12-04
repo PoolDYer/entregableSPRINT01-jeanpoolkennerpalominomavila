@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnModuleDestroy, Param, Patch, Post, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Auditoria, AuditoriaModule, Contexto, contexto } from '../auditoria/auditoria.module';
 import { Identidad, IdentidadModule } from '../identidad/identidad.module';
@@ -139,7 +139,9 @@ class PadronController {
   constructor(private s:Padron) {}
   @Get() @Roles('COORDINADOR','ADMIN_TI') listar(){return this.s.listar();}
   @Get('avisos') @Roles('COORDINADOR') avisos(@Req() r:Solicitud){return this.s.avisos(r.usuario.id);}
-  @Get(':id/riesgo') @Roles('COORDINADOR') riesgo(@Param('id',new Validar(uuid)) id:string){return this.s.evaluar(id);}
+  @Get(':id/riesgo') @Roles('COORDINADOR')
+  @ApiOkResponse({description:'Evaluación de riesgo o estado pendiente',schema:{type:'object', required:['nivel','datos','politica','fecha_evaluacion'], properties:{nivel:{type:'string',enum:['PENDIENTE','BAJO','MEDIO','ALTO','CRITICO']},datos:{type:'object',additionalProperties:{type:'number'}},politica:{type:'string',nullable:true},fecha_evaluacion:{type:'string',format:'date-time'},autoridad:{type:'string'},puntaje:{type:'number'},desglose:{type:'object',additionalProperties:{type:'number'}}}}})
+  riesgo(@Param('id',new Validar(uuid)) id:string){return this.s.evaluar(id);}
   @Patch(':id/antecedentes') @Roles('COORDINADOR') antecedentes(@Param('id',new Validar(uuid)) id:string,@Entrada(z.object({clausuras:z.number().int().nonnegative(),infracciones:z.number().int().nonnegative(),denuncias:z.number().int().nonnegative(),aforo:z.number().int().nonnegative()}).strict()) b:Record<string,number>,@Req() r:Solicitud){return this.s.antecedentes(id,b,contexto(r));}
   @Get(':id') @Roles('COORDINADOR','ADMIN_TI','PRESTADOR') detalle(@Param('id',new Validar(uuid)) id:string,@Req() r:Solicitud){return this.s.detalle(id,r.usuario);}
   @Post() @Roles('COORDINADOR') crear(@Entrada(local) b:Local,@Req() r:Solicitud){return this.s.guardar(b,contexto(r));}

@@ -18,9 +18,10 @@ describe('Reglas de vigencia y riesgo',()=>{
   });
   it('requiere versión y hechos completos para producir un nivel',()=>{
     const politica={version:'SIMULACION',autoridad:'Datos sintéticos',pesos:{vencidos:3,infracciones:5},limites:[5,10,20] as [number,number,number]};
-    expect(riesgo({vencidos:2}).nivel).toBe('PENDIENTE');
+    const fecha = new Date('2026-12-04T17:30:00.000Z');
+    expect(riesgo({vencidos:2},undefined,fecha)).toMatchObject({nivel:'PENDIENTE',fecha_evaluacion:fecha.toISOString()});
     expect(riesgo({vencidos:2},politica).nivel).toBe('PENDIENTE');
-    expect(riesgo({vencidos:2,infracciones:1},politica)).toMatchObject({nivel:'ALTO',puntaje:11,politica:'SIMULACION'});
+    expect(riesgo({vencidos:2,infracciones:1},politica,fecha)).toMatchObject({nivel:'ALTO',puntaje:11,politica:'SIMULACION',fecha_evaluacion:fecha.toISOString()});
   });
   it('maneja la indisponibilidad del verificador sin declarar formalidad',async()=>{
     const anterior=process.env.VERIFICACION_URL;

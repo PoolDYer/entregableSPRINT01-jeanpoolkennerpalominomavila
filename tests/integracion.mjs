@@ -64,7 +64,9 @@ try{
   const mod=await api('/prestadores/'+segundo.id,{metodo:'PATCH',datos:{...datos,nombre:'Actualizado '+caso},token:c});
   assert.equal(mod.dato.nombre,'Actualizado '+caso);
   assert.equal((await db.query('SELECT count(*)::int n FROM prestador_historial WHERE prestador_id=$1',[segundo.id])).rows[0].n,1);
-  assert.equal((await api('/prestadores/'+p.id+'/riesgo',{token:c})).dato.nivel,'PENDIENTE');
+  const riesgo = (await api('/prestadores/'+p.id+'/riesgo',{token:c})).dato;
+  assert.equal(riesgo.nivel,'PENDIENTE');
+  assert.equal(new Date(riesgo.fecha_evaluacion).toISOString(), riesgo.fecha_evaluacion);
   const titular=await cuenta('PRESTADOR',admin,p.id),otro=await cuenta('PRESTADOR',admin,segundo.id);
   await api('/prestadores/'+p.id,{token:otro.acceso,esperado:403});
   const rec=await post('/auth/recuperar',{email:titular.email});
