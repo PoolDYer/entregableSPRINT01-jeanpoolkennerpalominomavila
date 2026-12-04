@@ -93,7 +93,7 @@ conservó el mismo contenido.
 
 | Corrida | Resultado |
 |---|---|
-| Nominal, 5 min de calentamiento y 30 min medidos | 36 001 solicitudes durante la medición. P95 lectura 7,99 ms, escritura 21,95 ms. Error 0 % e iteraciones perdidas 0. Los cuatro umbrales pasaron. |
+| Nominal, 5 min de calentamiento y 30 min medidos | 36 001 solicitudes durante la medición. P95 lectura 7,99 ms, escritura 21,95 ms. Error 0 % e iteraciones perdidas 0. Los cuatro umbrales pasaron. En la ventana se programaron 34 201 lecturas QR y 1 800 escrituras de metadatos. En el total, incluido el calentamiento, k6 registró 39 902 lecturas y 2 100 escrituras aprobadas. |
 | Estrés progresivo, corrida separada | 2 000 usuarios virtuales, 103 699 solicitudes, P95 36,72 ms y error 0 %. Pasó el umbral de errores del estrés. |
 
 Se registraron 37 muestras de CPU y memoria de API, primaria, réplica y Redis.
