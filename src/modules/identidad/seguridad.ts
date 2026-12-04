@@ -5,9 +5,8 @@ import { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { BaseDatos } from '../../infra/db';
 
-export const roles = ['ADMIN_TI', 'COORDINADOR', 'INSPECTOR', 'PRESTADOR'] as const;
-export type Rol = typeof roles[number];
-export type Usuario = { id: string; email: string; nombre: string; rol: Rol; activo: boolean; prestador_id: string | null; revision: number };
+import { Rol,Usuario } from './dominio/usuario';
+export { roles, Rol, Usuario } from './dominio/usuario';
 export type Solicitud = Request & { usuario: Usuario; id: string };
 export const Publico = () => SetMetadata('publico', true);
 export const Roles = (...permitidos: Rol[]) => SetMetadata('roles', permitidos);

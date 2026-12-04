@@ -3,7 +3,7 @@ import { ApiBearerAuth,ApiTags } from '@nestjs/swagger';
 import { contexto } from '../../auditoria/auditoria.module';
 import { Roles,Solicitud } from '../../identidad/seguridad';
 import { Entrada,uuid,Validar } from '../../../infra/http';
-import { RepositorioOperativos } from '../infraestructura/repositorio-postgres';
+import { GestionRutas } from '../dominio/contratos';
 import { Operativos } from '../aplicacion/operativos';
 import { z } from 'zod';
 import { instante,texto } from '../../../infra/http';
@@ -16,7 +16,7 @@ const ruta = z.object({inspector:uuid,prestadores:z.array(uuid).min(1).max(500),
 @ApiTags('Operativos') @ApiBearerAuth()
 @Controller()
 export class OperativosController {
-  constructor(private s:RepositorioOperativos,private consultas:Operativos) {}
+  constructor(private s:GestionRutas,private consultas:Operativos) {}
   @Get('operativos') @Roles('COORDINADOR') listar(){return this.s.listar();}
   @Post('operativos') @Roles('COORDINADOR') crear(@Entrada(operativo) b:z.infer<typeof operativo>,@Req() r:Solicitud){return this.s.crear(b,contexto(r));}
   @Get('operativos/:id/rutas') @Roles('COORDINADOR') rutas(@Param('id',new Validar(uuid)) id:string){return this.s.rutas(id);}

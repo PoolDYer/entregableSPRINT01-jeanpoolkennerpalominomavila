@@ -4,7 +4,8 @@ import { Conexion } from '../../../infra/db';
 import { Solicitud } from '../../identidad/seguridad';
 
 
-export type Contexto = { actor: string | null; origen: string; correlacion: string };
+export type { Contexto } from '../dominio/contexto';
+import type { Contexto } from '../dominio/contexto';
 export function contexto(req: Solicitud): Contexto {
   return { actor: req.usuario.id, origen: req.ip ?? 'desconocido', correlacion: req.id };
 }

@@ -7,7 +7,7 @@ import { contexto } from '../../auditoria/auditoria.module';
 import { Roles,Solicitud } from '../../identidad/seguridad';
 import { Entrada,instante,texto,uuid,Validar } from '../../../infra/http';
 import { Ficha } from '../dominio/inspeccion';
-import { Inspecciones } from '../infraestructura/repositorio-postgres';
+import { Inspecciones } from '../dominio/contratos';
 
 const ficha=z.object({operacion:uuid,prestador_id:uuid,ruta_id:uuid,version:z.number().int().positive(),formulario:z.record(z.unknown()),foto:uuid,firma:uuid}).strict().refine(x=>x.foto!==x.firma);
 const carga=z.object({prestador_id:uuid,tipo:z.enum(['FOTO','FIRMA','DESCARGO']),sha256:z.string().regex(/^[a-f0-9]{64}$/)}).strict();

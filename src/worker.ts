@@ -3,7 +3,7 @@ import amqp from 'amqplib';
 import { NestFactory } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { InfraestructuraModule } from './infra/db';
-import { Inspecciones,InspeccionesModule,ProcesarActaCasoUso } from './modules/inspecciones';
+import { DespachoInspecciones,InspeccionesModule,ProcesarActaCasoUso } from './modules/inspecciones';
 
 @Module({imports:[InfraestructuraModule,InspeccionesModule]})
 class TrabajadorModule {}
@@ -11,7 +11,7 @@ const nombre='sifitur.trabajos';
 
 async function iniciar() {
   const app=await NestFactory.createApplicationContext(TrabajadorModule);
-  const inspecciones=app.get(Inspecciones),emision=app.get(ProcesarActaCasoUso);
+  const inspecciones=app.get(DespachoInspecciones),emision=app.get(ProcesarActaCasoUso);
   const conexion=await amqp.connect(process.env.AMQP_URL??'amqp://guest:guest@127.0.0.1:55672');
   const canal=await conexion.createConfirmChannel();
   await canal.assertQueue(nombre,{durable:true});

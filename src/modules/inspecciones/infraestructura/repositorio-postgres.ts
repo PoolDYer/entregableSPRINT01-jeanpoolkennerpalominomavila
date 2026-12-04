@@ -1,25 +1,22 @@
-import { ConflictException,ForbiddenException,Injectable,NotFoundException,UnprocessableEntityException } from '@nestjs/common';
+import { ConflictException,ForbiddenException,NotFoundException,UnprocessableEntityException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Auditoria,Contexto,interno } from '../../auditoria/auditoria.module';
 import { Usuario } from '../../identidad/seguridad';
 import { BaseDatos,Conexion } from '../../../infra/db';
-import { RepositorioOperativos } from '../../operativos/operativos.module';
+import { GestionRutas } from '../../operativos/operativos.module';
 import { Padron } from '../../padron/padron.module';
-import { RegistrarInspeccionCasoUso } from '../aplicacion/registrar-inspeccion.caso-uso';
-import { ActaPendiente,Evidencia,RepositorioActas,TareaActa,TransaccionActa } from '../dominio/contratos';
+import type { RegistrarInspeccionCasoUso } from '../aplicacion/registrar-inspeccion.caso-uso';
+import { ActaPendiente,ArchivoEvidencia,CargaEvidencia,DespachoInspecciones,Evidencia,Inspecciones,RepositorioActas,TareaActa,TransaccionActa } from '../dominio/contratos';
 import { EvidenciaInvalida } from '../dominio/errores';
 import { archivoValido } from '../dominio/evidencia';
 import { Ficha,huellaFicha,sha256 } from '../dominio/inspeccion';
 import { Objetos } from './almacen-s3';
 
-type Carga = {prestador_id:string;tipo:'FOTO'|'FIRMA'|'DESCARGO';sha256:string};
-type Archivo = {mimetype:string;buffer:Buffer};
 type Fila={id:string;operacion:string;prestador_id:string;inspector_id:string;estado:string;huella:string;acta_objeto:string|null;acta_hash:string|null;plazo:Date|null};
 
-@Injectable()
-export class Inspecciones implements RepositorioActas {
-  constructor(private db:BaseDatos,private rutas:RepositorioOperativos,private padron:Padron,private objetos:Objetos,private audit:Auditoria) {}
-  async subir(file:Archivo|undefined,b:Carga,u:Usuario){
+export class RepositorioInspeccionesPostgres implements Inspecciones,RepositorioActas,DespachoInspecciones {
+  constructor(private db:BaseDatos,private rutas:GestionRutas,private padron:Padron,private objetos:Objetos,private audit:Auditoria,private registro:RegistrarInspeccionCasoUso) {}
+  async subir(file:ArchivoEvidencia|undefined,b:CargaEvidencia,u:Usuario){
     const permite=b.tipo==='DESCARGO' ? u.rol==='PRESTADOR'&&u.prestador_id===b.prestador_id : u.rol==='INSPECTOR'&&await this.rutas.tienePrestador(u.id,b.prestador_id);
     if(!permite) throw new ForbiddenException('No tienes acceso a esa evidencia');
     await this.padron.uno(b.prestador_id);
@@ -50,7 +47,7 @@ export class Inspecciones implements RepositorioActas {
     }).catch(e=>{if(e.code==='23503')throw new UnprocessableEntityException('Referencias de evidencia inexistentes');throw e;});
   }
   async confirmar(f:Ficha,u:string,c:Contexto){
-    return this.db.transaccion(cx=>new RegistrarInspeccionCasoUso(this.objetos).ejecutar(f,u,{
+    return this.db.transaccion(cx=>this.registro.ejecutar(f,u,{
       operacion:(datos,inspector,huella)=>this.operacion(datos,inspector,huella,cx),
       comprobarRuta:(datos,inspector)=>this.ruta(datos,inspector,cx),
       vincular:async (datos,inspector,id)=>{

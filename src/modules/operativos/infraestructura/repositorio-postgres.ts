@@ -2,11 +2,11 @@ import { BadRequestException,ConflictException,Injectable } from '@nestjs/common
 import { Auditoria,Contexto } from '../../auditoria/auditoria.module';
 import { Identidad } from '../../identidad/identidad.module';
 import { BaseDatos,Conexion } from '../../../infra/db';
-import { Asignacion,Programacion,ConsultaRutas } from '../dominio/contratos';
+import { Asignacion,Programacion,GestionRutas } from '../dominio/contratos';
 
 
 @Injectable()
-export class RepositorioOperativos implements ConsultaRutas {
+export class RepositorioOperativos implements GestionRutas {
   constructor(private db:BaseDatos,private identidad:Identidad,private audit:Auditoria) {}
   listar(){return this.db.filas('SELECT * FROM operativos ORDER BY inicio DESC LIMIT 200');}
   async crear(datos:Programacion, c:Contexto){

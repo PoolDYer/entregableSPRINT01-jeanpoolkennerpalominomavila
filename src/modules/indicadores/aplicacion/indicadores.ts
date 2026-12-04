@@ -1,3 +1,4 @@
+import type { Writable } from 'node:stream';
 import { BadRequestException,Injectable } from '@nestjs/common';
 import { Inspecciones } from '../../inspecciones';
 import { Padron } from '../../padron/padron.module';
@@ -18,4 +19,11 @@ export class Indicadores {
     const geojson={type:'FeatureCollection',features:locales.map(l=>({type:'Feature',geometry:{type:'Point',coordinates:[l.longitud,l.latitud]},properties:{distrito:l.distrito,formal:l.formal,inspecciones:inspecciones.get(l.id)??0}}))};
     return {total:locales.length,visitados,informales,cobertura:locales.length?visitados/locales.length*100:0,corte:hasta,geojson};
   }
+}
+
+export type Resumen = Awaited<ReturnType<Indicadores['datos']>>;
+
+export abstract class ExportarIndicadores {
+  abstract excel(resumen:Resumen):Promise<Buffer>;
+  abstract pdf(resumen:Resumen,destino:Writable):void;
 }

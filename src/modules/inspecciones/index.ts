@@ -1,3 +1,3 @@
 export { InspeccionesModule } from './inspecciones.module';
-export { Inspecciones } from './infraestructura/repositorio-postgres';
+export { DespachoInspecciones, Inspecciones } from './dominio/contratos';
 export { ProcesarActaCasoUso } from './aplicacion/procesar-acta.caso-uso';

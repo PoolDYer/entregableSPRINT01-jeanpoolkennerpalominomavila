@@ -1,3 +1,6 @@
+import type { Contexto } from '../../auditoria/dominio/contexto';
+import type { Usuario } from '../../identidad/dominio/usuario';
+import type { Conexion } from '../../../infra/db';
 import { Ficha } from './inspeccion';
 
 export type Evidencia = {id:string; tipo:string; objeto:string; sha256:string};
@@ -39,4 +42,25 @@ export interface TransaccionActa {
   firma(acta:ActaPendiente):Promise<{objeto:string; sha256:string}>;
   emitir(acta:string,objeto:string,hash:string):Promise<void>;
   notificar(acta:string):Promise<void>;
+}
+
+export type CargaEvidencia = {prestador_id:string;tipo:'FOTO'|'FIRMA'|'DESCARGO';sha256:string};
+export type ArchivoEvidencia = {mimetype:string;buffer:Buffer};
+export type ExpedienteInspeccion = {id:string;prestador_id:string;estado:string;plazo:Date|null};
+
+export abstract class Inspecciones {
+  abstract subir(archivo:ArchivoEvidencia|undefined,carga:CargaEvidencia,actor:Usuario):Promise<unknown>;
+  abstract borrador(ficha:Ficha,inspector:string):Promise<unknown>;
+  abstract confirmar(ficha:Ficha,inspector:string,c:Contexto):Promise<unknown>;
+  abstract listar(actor:Usuario):Promise<unknown[]>;
+  abstract propia(operacion:string,actor:Usuario,cx?:Conexion):Promise<ExpedienteInspeccion>;
+  abstract pdf(operacion:string,actor:Usuario):Promise<Buffer>;
+  abstract actualizar(operacion:string,c:Contexto,datos:{motivo:string}|{plazo:string}):Promise<unknown>;
+  abstract vincularDescargo(inspeccion:string,prestador:string,actor:string,ids:string[],cx:Conexion):Promise<void>;
+  abstract metricas(desde:string,hasta:string):Promise<{prestador_id:string;total:number}[]>;
+}
+
+export abstract class DespachoInspecciones {
+  abstract reintentarTrabajo(id:string,error:unknown):Promise<unknown>;
+  abstract despacharTrabajos(publicar:(id:string)=>Promise<void>):Promise<void>;
 }

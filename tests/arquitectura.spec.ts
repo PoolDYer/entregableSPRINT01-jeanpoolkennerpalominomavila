@@ -34,6 +34,21 @@ describe('Arquitectura documentada en Sprint 01',()=>{
       expect(fuente).not.toMatch(/\b(?:SELECT|INSERT|UPDATE|DELETE)\b|@(Get|Post|Controller)\(/);
     }
   });
+  it('mantiene la presentación y las API públicas libres de adaptadores concretos',()=>{
+    for(const modulo of readdirSync(modulos)){
+      const base=join(modulos,modulo);
+      for(const archivo of archivos(base)){
+        const fuente=readFileSync(join(base,archivo),'utf8');
+        if(archivo.startsWith('presentacion/')||archivo==='index.ts'){
+          expect(fuente).not.toMatch(/from ['"][^'"]*\/infraestructura\//);
+        }
+        expect(fuente).not.toMatch(/from ['"]\.\.\/(?:\.\.\/)*[^/'"]+\/infraestructura\//);
+        if(archivo.endsWith('.module.ts')){
+          expect(fuente).not.toMatch(/export\s*\{[^}]+\}\s*from\s*['"][^'"]*\/infraestructura\//);
+        }
+      }
+    }
+  });
   it('mantiene SQL y repositorios concretos fuera de los casos de uso',()=>{
     for(const modulo of readdirSync(modulos)){
       const aplicacion=join(modulos,modulo,'aplicacion');
