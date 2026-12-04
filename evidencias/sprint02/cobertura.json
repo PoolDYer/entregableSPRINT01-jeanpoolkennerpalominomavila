@@ -1,30 +1,762 @@
-{"total": {"lines":{"total":769,"covered":629,"skipped":0,"pct":81.79},"statements":{"total":1049,"covered":813,"skipped":0,"pct":77.5},"functions":{"total":243,"covered":177,"skipped":0,"pct":72.83},"branches":{"total":294,"covered":193,"skipped":0,"pct":65.64},"branchesTrue":{"total":0,"covered":0,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\app.module.ts": {"lines":{"total":14,"covered":14,"skipped":0,"pct":100},"functions":{"total":1,"covered":0,"skipped":0,"pct":0},"statements":{"total":18,"covered":17,"skipped":0,"pct":94.44},"branches":{"total":0,"covered":0,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\main.ts": {"lines":{"total":18,"covered":18,"skipped":0,"pct":100},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":21,"covered":18,"skipped":0,"pct":85.71},"branches":{"total":9,"covered":7,"skipped":0,"pct":77.77}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\worker.ts": {"lines":{"total":40,"covered":0,"skipped":0,"pct":0},"functions":{"total":13,"covered":0,"skipped":0,"pct":0},"statements":{"total":58,"covered":0,"skipped":0,"pct":0},"branches":{"total":4,"covered":0,"skipped":0,"pct":0}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\auditoria\\auditoria.module.ts": {"lines":{"total":15,"covered":14,"skipped":0,"pct":93.33},"functions":{"total":6,"covered":4,"skipped":0,"pct":66.66},"statements":{"total":20,"covered":18,"skipped":0,"pct":90},"branches":{"total":3,"covered":2,"skipped":0,"pct":66.66}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\consulta\\cache.ts": {"lines":{"total":18,"covered":16,"skipped":0,"pct":88.88},"functions":{"total":5,"covered":4,"skipped":0,"pct":80},"statements":{"total":28,"covered":26,"skipped":0,"pct":92.85},"branches":{"total":6,"covered":6,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\consulta\\consulta.module.ts": {"lines":{"total":24,"covered":21,"skipped":0,"pct":87.5},"functions":{"total":6,"covered":4,"skipped":0,"pct":66.66},"statements":{"total":31,"covered":27,"skipped":0,"pct":87.09},"branches":{"total":5,"covered":3,"skipped":0,"pct":60}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\identidad\\identidad.module.ts": {"lines":{"total":89,"covered":78,"skipped":0,"pct":87.64},"functions":{"total":34,"covered":25,"skipped":0,"pct":73.52},"statements":{"total":118,"covered":97,"skipped":0,"pct":82.2},"branches":{"total":29,"covered":16,"skipped":0,"pct":55.17}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\identidad\\seguridad.ts": {"lines":{"total":24,"covered":23,"skipped":0,"pct":95.83},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":37,"covered":36,"skipped":0,"pct":97.29},"branches":{"total":12,"covered":12,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\indicadores\\indicadores.module.ts": {"lines":{"total":38,"covered":37,"skipped":0,"pct":97.36},"functions":{"total":9,"covered":9,"skipped":0,"pct":100},"statements":{"total":53,"covered":51,"skipped":0,"pct":96.22},"branches":{"total":15,"covered":13,"skipped":0,"pct":86.66}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\calendario.ts": {"lines":{"total":8,"covered":8,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":9,"covered":9,"skipped":0,"pct":100},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\correo.ts": {"lines":{"total":6,"covered":6,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":10,"covered":10,"skipped":0,"pct":100},"branches":{"total":8,"covered":6,"skipped":0,"pct":75}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\db.ts": {"lines":{"total":19,"covered":19,"skipped":0,"pct":100},"functions":{"total":5,"covered":5,"skipped":0,"pct":100},"statements":{"total":25,"covered":25,"skipped":0,"pct":100},"branches":{"total":6,"covered":5,"skipped":0,"pct":83.33}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\documentar.ts": {"lines":{"total":20,"covered":20,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":25,"covered":25,"skipped":0,"pct":100},"branches":{"total":21,"covered":20,"skipped":0,"pct":95.23}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\http.ts": {"lines":{"total":25,"covered":22,"skipped":0,"pct":88},"functions":{"total":5,"covered":4,"skipped":0,"pct":80},"statements":{"total":28,"covered":24,"skipped":0,"pct":85.71},"branches":{"total":8,"covered":0,"skipped":0,"pct":0}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\infra\\replica.ts": {"lines":{"total":12,"covered":8,"skipped":0,"pct":66.66},"functions":{"total":5,"covered":3,"skipped":0,"pct":60},"statements":{"total":20,"covered":13,"skipped":0,"pct":65},"branches":{"total":4,"covered":2,"skipped":0,"pct":50}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\inspecciones.module.ts": {"lines":{"total":9,"covered":9,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":12,"covered":12,"skipped":0,"pct":100},"branches":{"total":0,"covered":0,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\aplicacion\\confirmar.ts": {"lines":{"total":11,"covered":11,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":13,"covered":13,"skipped":0,"pct":100},"branches":{"total":2,"covered":2,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\dominio\\inspeccion.ts": {"lines":{"total":14,"covered":14,"skipped":0,"pct":100},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":25,"covered":24,"skipped":0,"pct":96},"branches":{"total":24,"covered":19,"skipped":0,"pct":79.16}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\infraestructura\\emision.ts": {"lines":{"total":44,"covered":0,"skipped":0,"pct":0},"functions":{"total":7,"covered":0,"skipped":0,"pct":0},"statements":{"total":60,"covered":0,"skipped":0,"pct":0},"branches":{"total":13,"covered":0,"skipped":0,"pct":0}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\infraestructura\\objetos.ts": {"lines":{"total":16,"covered":12,"skipped":0,"pct":75},"functions":{"total":6,"covered":3,"skipped":0,"pct":50},"statements":{"total":23,"covered":16,"skipped":0,"pct":69.56},"branches":{"total":13,"covered":10,"skipped":0,"pct":76.92}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\infraestructura\\repositorio.ts": {"lines":{"total":61,"covered":56,"skipped":0,"pct":91.8},"functions":{"total":22,"covered":19,"skipped":0,"pct":86.36},"statements":{"total":85,"covered":69,"skipped":0,"pct":81.17},"branches":{"total":45,"covered":27,"skipped":0,"pct":60}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\inspecciones\\presentacion\\http.ts": {"lines":{"total":24,"covered":24,"skipped":0,"pct":100},"functions":{"total":10,"covered":9,"skipped":0,"pct":90},"statements":{"total":34,"covered":32,"skipped":0,"pct":94.11},"branches":{"total":1,"covered":0,"skipped":0,"pct":0}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\operativos\\operativos.module.ts": {"lines":{"total":37,"covered":36,"skipped":0,"pct":97.29},"functions":{"total":16,"covered":14,"skipped":0,"pct":87.5},"statements":{"total":51,"covered":48,"skipped":0,"pct":94.11},"branches":{"total":7,"covered":4,"skipped":0,"pct":57.14}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\padron\\padron.module.ts": {"lines":{"total":100,"covered":88,"skipped":0,"pct":88},"functions":{"total":47,"covered":34,"skipped":0,"pct":72.34},"statements":{"total":136,"covered":110,"skipped":0,"pct":80.88},"branches":{"total":27,"covered":17,"skipped":0,"pct":62.96}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\padron\\validacion.ts": {"lines":{"total":28,"covered":21,"skipped":0,"pct":75},"functions":{"total":9,"covered":6,"skipped":0,"pct":66.66},"statements":{"total":35,"covered":25,"skipped":0,"pct":71.42},"branches":{"total":12,"covered":9,"skipped":0,"pct":75}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\padron\\verificador.ts": {"lines":{"total":10,"covered":10,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":14,"covered":12,"skipped":0,"pct":85.71},"branches":{"total":4,"covered":1,"skipped":0,"pct":25}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\padron\\vigencia.ts": {"lines":{"total":11,"covered":11,"skipped":0,"pct":100},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":16,"covered":16,"skipped":0,"pct":100},"branches":{"total":8,"covered":8,"skipped":0,"pct":100}}
-,"C:\\Users\\tranp_3bhil36\\sifitur-sdd\\src\\subsanaciones\\subsanaciones.module.ts": {"lines":{"total":34,"covered":33,"skipped":0,"pct":97.05},"functions":{"total":10,"covered":8,"skipped":0,"pct":80},"statements":{"total":44,"covered":40,"skipped":0,"pct":90.9},"branches":{"total":7,"covered":3,"skipped":0,"pct":42.85}}
+{
+  "total": {
+    "lines": {
+      "total": 769,
+      "covered": 629,
+      "skipped": 0,
+      "pct": 81.79
+    },
+    "statements": {
+      "total": 1049,
+      "covered": 813,
+      "skipped": 0,
+      "pct": 77.5
+    },
+    "functions": {
+      "total": 243,
+      "covered": 177,
+      "skipped": 0,
+      "pct": 72.83
+    },
+    "branches": {
+      "total": 294,
+      "covered": 193,
+      "skipped": 0,
+      "pct": 65.64
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/app.module.ts": {
+    "lines": {
+      "total": 14,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "statements": {
+      "total": 18,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 94.44
+    },
+    "branches": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/main.ts": {
+    "lines": {
+      "total": 18,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 21,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 85.71
+    },
+    "branches": {
+      "total": 9,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 77.77
+    }
+  },
+  "src/worker.ts": {
+    "lines": {
+      "total": 40,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "functions": {
+      "total": 13,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "statements": {
+      "total": 58,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "branches": {
+      "total": 4,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/auditoria/auditoria.module.ts": {
+    "lines": {
+      "total": 15,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 93.33
+    },
+    "functions": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 20,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 90
+    },
+    "branches": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    }
+  },
+  "src/consulta/cache.ts": {
+    "lines": {
+      "total": 18,
+      "covered": 16,
+      "skipped": 0,
+      "pct": 88.88
+    },
+    "functions": {
+      "total": 5,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 80
+    },
+    "statements": {
+      "total": 28,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 92.85
+    },
+    "branches": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/consulta/consulta.module.ts": {
+    "lines": {
+      "total": 24,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 87.5
+    },
+    "functions": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 31,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 87.09
+    },
+    "branches": {
+      "total": 5,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 60
+    }
+  },
+  "src/identidad/identidad.module.ts": {
+    "lines": {
+      "total": 89,
+      "covered": 78,
+      "skipped": 0,
+      "pct": 87.64
+    },
+    "functions": {
+      "total": 34,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 73.52
+    },
+    "statements": {
+      "total": 118,
+      "covered": 97,
+      "skipped": 0,
+      "pct": 82.2
+    },
+    "branches": {
+      "total": 29,
+      "covered": 16,
+      "skipped": 0,
+      "pct": 55.17
+    }
+  },
+  "src/identidad/seguridad.ts": {
+    "lines": {
+      "total": 24,
+      "covered": 23,
+      "skipped": 0,
+      "pct": 95.83
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 37,
+      "covered": 36,
+      "skipped": 0,
+      "pct": 97.29
+    },
+    "branches": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/indicadores/indicadores.module.ts": {
+    "lines": {
+      "total": 38,
+      "covered": 37,
+      "skipped": 0,
+      "pct": 97.36
+    },
+    "functions": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 53,
+      "covered": 51,
+      "skipped": 0,
+      "pct": 96.22
+    },
+    "branches": {
+      "total": 15,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 86.66
+    }
+  },
+  "src/infra/calendario.ts": {
+    "lines": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/infra/correo.ts": {
+    "lines": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 10,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 8,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 75
+    }
+  },
+  "src/infra/db.ts": {
+    "lines": {
+      "total": 19,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 5,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 25,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 6,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 83.33
+    }
+  },
+  "src/infra/documentar.ts": {
+    "lines": {
+      "total": 20,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 25,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 21,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 95.23
+    }
+  },
+  "src/infra/http.ts": {
+    "lines": {
+      "total": 25,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 88
+    },
+    "functions": {
+      "total": 5,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 80
+    },
+    "statements": {
+      "total": 28,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 85.71
+    },
+    "branches": {
+      "total": 8,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/infra/replica.ts": {
+    "lines": {
+      "total": 12,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "functions": {
+      "total": 5,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 60
+    },
+    "statements": {
+      "total": 20,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 65
+    },
+    "branches": {
+      "total": 4,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 50
+    }
+  },
+  "src/inspecciones/inspecciones.module.ts": {
+    "lines": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/inspecciones/aplicacion/confirmar.ts": {
+    "lines": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 13,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/inspecciones/dominio/inspeccion.ts": {
+    "lines": {
+      "total": 14,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 25,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 96
+    },
+    "branches": {
+      "total": 24,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 79.16
+    }
+  },
+  "src/inspecciones/infraestructura/emision.ts": {
+    "lines": {
+      "total": 44,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "functions": {
+      "total": 7,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "statements": {
+      "total": 60,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    },
+    "branches": {
+      "total": 13,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/inspecciones/infraestructura/objetos.ts": {
+    "lines": {
+      "total": 16,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 75
+    },
+    "functions": {
+      "total": 6,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 23,
+      "covered": 16,
+      "skipped": 0,
+      "pct": 69.56
+    },
+    "branches": {
+      "total": 13,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 76.92
+    }
+  },
+  "src/inspecciones/infraestructura/repositorio.ts": {
+    "lines": {
+      "total": 61,
+      "covered": 56,
+      "skipped": 0,
+      "pct": 91.8
+    },
+    "functions": {
+      "total": 22,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 86.36
+    },
+    "statements": {
+      "total": 85,
+      "covered": 69,
+      "skipped": 0,
+      "pct": 81.17
+    },
+    "branches": {
+      "total": 45,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 60
+    }
+  },
+  "src/inspecciones/presentacion/http.ts": {
+    "lines": {
+      "total": 24,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 10,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 90
+    },
+    "statements": {
+      "total": 34,
+      "covered": 32,
+      "skipped": 0,
+      "pct": 94.11
+    },
+    "branches": {
+      "total": 1,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 0
+    }
+  },
+  "src/operativos/operativos.module.ts": {
+    "lines": {
+      "total": 37,
+      "covered": 36,
+      "skipped": 0,
+      "pct": 97.29
+    },
+    "functions": {
+      "total": 16,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 87.5
+    },
+    "statements": {
+      "total": 51,
+      "covered": 48,
+      "skipped": 0,
+      "pct": 94.11
+    },
+    "branches": {
+      "total": 7,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 57.14
+    }
+  },
+  "src/padron/padron.module.ts": {
+    "lines": {
+      "total": 100,
+      "covered": 88,
+      "skipped": 0,
+      "pct": 88
+    },
+    "functions": {
+      "total": 47,
+      "covered": 34,
+      "skipped": 0,
+      "pct": 72.34
+    },
+    "statements": {
+      "total": 136,
+      "covered": 110,
+      "skipped": 0,
+      "pct": 80.88
+    },
+    "branches": {
+      "total": 27,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 62.96
+    }
+  },
+  "src/padron/validacion.ts": {
+    "lines": {
+      "total": 28,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 75
+    },
+    "functions": {
+      "total": 9,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 35,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 71.42
+    },
+    "branches": {
+      "total": 12,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 75
+    }
+  },
+  "src/padron/verificador.ts": {
+    "lines": {
+      "total": 10,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 14,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 85.71
+    },
+    "branches": {
+      "total": 4,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 25
+    }
+  },
+  "src/padron/vigencia.ts": {
+    "lines": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 16,
+      "covered": 16,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "src/subsanaciones/subsanaciones.module.ts": {
+    "lines": {
+      "total": 34,
+      "covered": 33,
+      "skipped": 0,
+      "pct": 97.05
+    },
+    "functions": {
+      "total": 10,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 80
+    },
+    "statements": {
+      "total": 44,
+      "covered": 40,
+      "skipped": 0,
+      "pct": 90.9
+    },
+    "branches": {
+      "total": 7,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 42.85
+    }
+  }
 }

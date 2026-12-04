@@ -43,8 +43,8 @@
 
 - [x] T016 Ejecutar Jest, cobertura, integración/compilación y configurar CI en `tests/` y `.github/workflows/ci.yml`. SC-002, SC-003, SC-004, SC-005.
 - [x] T017 Generar OpenAPI y mapa de trazabilidad del Sprint en `evidencias/sprint02/`. SC-005.
-- [ ] T018 Medir carga mixta 1 200 rpm y estrés hasta 2 000 VUs desde `tests/carga/`. Registrar consumo y resultados en `evidencias/sprint02/`. SC-001, SC-004.
-- [ ] T019 Ejecutar convergencia y registrar verificaciones y pendientes de entorno en `evidencias/sprint02/`. SC-001, SC-002, SC-003, SC-004, SC-005.
+- [x] T018 Medir carga mixta 1 200 rpm y estrés hasta 2 000 VUs desde `tests/carga/`. Registrar consumo y resultados en `evidencias/sprint02/`. SC-001, SC-004.
+- [x] T019 Ejecutar convergencia y registrar verificaciones y pendientes de entorno en `evidencias/sprint02/`. SC-001, SC-002, SC-003, SC-004, SC-005.
 
 **Orden lógico:** fundamentos → identidad y padrón → operativos → fiscalización →
 descargos → portales y reportes → validación. Publicación y validación pueden

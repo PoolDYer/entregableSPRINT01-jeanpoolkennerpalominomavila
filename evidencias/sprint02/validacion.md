@@ -8,7 +8,7 @@ loopback, datos sintéticos. API y generador k6 en el mismo equipo.
 
 | Escenario | Ensayo observado | Evidencia |
 |---|---|---|
-| EQ-01 y EQ-03 | Medición nominal a 1 200 solicitudes/minuto durante 30 minutos y cinco minutos de calentamiento. El estrés progresivo se mide por separado. | [Estrés a 2 000 VU](carga-2000-vus.json), [muestreo](recursos-carga.jsonl) |
+| EQ-01 y EQ-03 | Medición nominal a 1 200 solicitudes/minuto durante 30 minutos y cinco minutos de calentamiento. El estrés progresivo se mide por separado. | [Medición nominal](carga-nominal.json), [estrés](carga-2000-vus.json), [muestreo](recursos-carga.jsonl) |
 | EQ-02 | Dos instancias por turnos. Al quitar una, 12 de 12 consultas obtuvieron 200 de la superviviente. Una operación de sesión posterior obtuvo 201. | [Continuidad](calidad-local.json) |
 | EQ-04 | Una confirmación creó un trabajo durable con el consumidor detenido. Al iniciar el trabajador se emitió el acta. La copia restaurada de PostgreSQL conservó los vínculos y coincidieron los hashes de 4 objetos. | [Trabajador](recuperacion-trabajador.json), [Restauración](recuperacion.json) |
 | EQ-05 | Rechazo de sesión ausente, rol incorrecto y expediente ajeno. La ficha pública omitió campos privados. El proxy local aceptó TLS 1.3 y rechazó 1.2. El S3 emulado devolvió el metadato de solicitud AES-256. | [HTTP](integracion.json), [TLS](tls-local.json), [Objetos](recuperacion.json) |
@@ -26,6 +26,19 @@ Se repitió la aceptación con una base vacía y cuatro migraciones. Swagger pub
 33 rutas con esquemas de entrada para POST y PATCH. La prueba en navegador confirmó
 la ficha móvil con JavaScript desactivado y la bitácora desde la consola.
 [OpenAPI](openapi.json) · [Cobertura](cobertura.json) · [Navegador](navegador.json)
+
+## Carga nominal de 30 minutos
+
+La medición completó **36 001 solicitudes** después de cinco minutos de
+calentamiento, a una tasa objetivo de 20 solicitudes/s, con mezcla 95/5.
+El P95 de lectura fue **11,28 ms**, el P95 de escritura fue **30,44 ms**,
+con **0 % de errores** y **0 iteraciones perdidas**. Se cumplieron los
+umbrales del Sprint 01 en este entorno. [Resultado k6](carga-nominal.json)
+
+La API de las dos corridas de carga se inició antes de las correcciones de
+convergencia. Usó la primaria y Redis. La revisión final se verificó por
+compilación, Jest, integración, recuperación y pruebas de réplica. El informe
+de carga acredita la revisión inicial en esa topología.
 
 ## Estrés progresivo
 
