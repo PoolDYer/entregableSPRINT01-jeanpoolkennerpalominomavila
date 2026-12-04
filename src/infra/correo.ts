@@ -4,6 +4,10 @@ import nodemailer from 'nodemailer';
 @Injectable()
 export class Correo {
   async enviar(destino: string, asunto: string, texto: string, archivo?: Buffer, identificador?: string) {
+    if (process.env.SIFITUR_DEMO_SINK === 'true') {
+      console.log('Correo simulado en modo demo; no se envió a un proveedor externo');
+      return { messageId: identificador ?? 'demo-sink' };
+    }
     const remitente = process.env.EMAIL_FROM?.trim() || 'SIFITUR <avisos@sifitur.local>';
     const resendKey = process.env.RESEND_API_KEY?.trim();
 

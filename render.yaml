@@ -1,74 +1,74 @@
 envVarGroups:
-  - name: sifitur-secrets
+  - name: sifitur-demo-secrets
     envVars:
       - key: JWT_SECRET
         generateValue: true
-      - key: RABBITMQ_DEFAULT_USER
-        value: sifitur
-      - key: RABBITMQ_DEFAULT_PASS
-        generateValue: true
 
 services:
-  # Clientes web: la consola React se distribuye como sitio estático/CDN.
+  # Frontend estático de consola (Render Free).
   - type: web
-    name: sifitur-consola
+    name: sifitur-sprint03-consola
     runtime: static
     buildCommand: npm ci && npm run build --workspace web
     staticPublishPath: ./web/dist
     envVars:
       - key: VITE_API_URL
-        value: https://sifitur-gateway.onrender.com
+        value: https://sifitur-sprint03-api.onrender.com
       - key: VITE_PUBLIC_URL
-        value: https://sifitur-publico.onrender.com
+        value: https://sifitur-sprint03-publico.onrender.com
+      - key: VITE_GIS_TILE_URL
+        value: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+      - key: VITE_GIS_ATRIBUCION
+        value: © OpenStreetMap contributors
 
-  # Portal ciudadano Next.js con renderizado en servidor.
+  # Portal ciudadano Next.js (Free; puede dormir por inactividad).
   - type: web
-    name: sifitur-publico
+    name: sifitur-sprint03-publico
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
+    region: ohio
     buildCommand: npm ci && npm run build --workspace publico
     startCommand: npm run start:render --workspace publico
     envVars:
       - key: API_URL
-        value: https://sifitur-gateway.onrender.com
+        value: https://sifitur-sprint03-api.onrender.com
       - key: WEB_URL
-        value: https://sifitur-consola.onrender.com
+        value: https://sifitur-sprint03-consola.onrender.com
 
-  # API institucional privada; dos instancias sin estado detrás del gateway.
-  - type: pserv
-    name: sifitur-api
+  # API pública para demo: no usa gateway/WAF de pago ni múltiples instancias.
+  # Migraciones y seed idempotente se ejecutan al iniciar porque Free no admite pre-deploy jobs.
+  - type: web
+    name: sifitur-sprint03-api
     runtime: node
-    plan: 1c-2g
-    numInstances: 2
+    plan: free
+    region: ohio
     buildCommand: npm ci && npm run build
-    preDeployCommand: npm run migrate:render
-    initialDeployHook: npm run seed:render
-    startCommand: npm run start
+    startCommand: npm run migrate:render && npm run seed:render && npm start
     envVars:
-      - fromGroup: sifitur-secrets
+      - fromGroup: sifitur-demo-secrets
       - key: HOST
         value: 0.0.0.0
       - key: PORT
         value: "10000"
       - key: DATABASE_URL
         fromDatabase:
-          name: sifitur-postgres
-          property: connectionString
-      - key: DB_LECTURA_URL
-        fromDatabase:
-          name: sifitur-postgres-replica
+          name: sifitur-sprint03-postgres
           property: connectionString
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: sifitur-redis
+          name: sifitur-sprint03-redis
           property: connectionString
       - key: WEB_URL
-        value: https://sifitur-consola.onrender.com
+        value: https://sifitur-sprint03-consola.onrender.com
       - key: PUBLIC_URL
-        value: https://sifitur-publico.onrender.com
+        value: https://sifitur-sprint03-publico.onrender.com
       - key: ADMIN_PASSWORD
         sync: false
+      - key: SIFITUR_INLINE_WORKER
+        value: "true"
+      - key: SIFITUR_DEMO_SINK
+        value: "true"
       - key: S3_ENDPOINT
         value: https://s3.us-east-005.backblazeb2.com
       - key: S3_REGION
@@ -81,101 +81,20 @@ services:
         sync: false
       - key: S3_SECRET_KEY
         sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: EMAIL_FROM
-        sync: false
-      - key: VERIFICACION_URL
-        value: ""
 
-  # Gateway público NGINX + ModSecurity CRS; TLS público lo termina Render.
-  - type: web
-    name: sifitur-gateway
-    runtime: docker
-    plan: 1c-2g
-    numInstances: 2
-    dockerfilePath: ./deploy/Dockerfile.gateway
-    dockerContext: .
-    healthCheckPath: /api/v1/salud
-    envVars:
-      - key: PORT
-        value: "10000"
-      - key: BACKEND
-        value: http://sifitur-api:10000
-
-  # Mensajería AMQP durable solo en la red privada de Render.
-  - type: pserv
-    name: sifitur-rabbitmq
-    runtime: docker
-    plan: 0.5c-512mb
-    dockerfilePath: ./deploy/Dockerfile.rabbitmq
-    dockerContext: .
-    disk:
-      name: sifitur-rabbitmq-data
-      mountPath: /var/lib/rabbitmq
-      sizeGB: 10
-    envVars:
-      - fromGroup: sifitur-secrets
-
-  # Trabajador desacoplado: emite actas y procesa notificaciones/outbox.
-  - type: worker
-    name: sifitur-worker
-    runtime: node
-    plan: 0.5c-512mb
-    buildCommand: npm ci && npm run build
-    startCommand: npm run start:worker
-    envVars:
-      - fromGroup: sifitur-secrets
-      - key: DATABASE_URL
-        fromDatabase:
-          name: sifitur-postgres
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: sifitur-redis
-          property: connectionString
-      - key: RABBITMQ_HOST
-        fromService:
-          type: pserv
-          name: sifitur-rabbitmq
-          property: host
-      - key: RABBITMQ_PORT
-        value: "5672"
-      - key: S3_ENDPOINT
-        value: https://s3.us-east-005.backblazeb2.com
-      - key: S3_REGION
-        value: us-east-005
-      - key: S3_BUCKET
-        value: sifitur-render
-      - key: S3_AUTO_CREATE_BUCKET
-        value: "false"
-      - key: S3_ACCESS_KEY
-        sync: false
-      - key: S3_SECRET_KEY
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: EMAIL_FROM
-        sync: false
-
-  # Caché de consultas públicas/QR, reconstruible desde PostgreSQL.
+  # Cache gratuito en memoria; puede vaciarse cuando Render reinicia el servicio.
   - type: keyvalue
-    name: sifitur-redis
-    plan: 256mb
+    name: sifitur-sprint03-redis
+    plan: free
+    region: ohio
     ipAllowList: []
     maxmemoryPolicy: allkeys-lru
     persistenceMode: off
 
 databases:
-  - name: sifitur-postgres
-    plan: 1c-2g
+  - name: sifitur-sprint03-postgres
+    plan: free
+    region: ohio
     postgresMajorVersion: "16"
     databaseName: sifitur
     user: sifitur
-    ipAllowList: []
-    diskSizeGB: 20
-    highAvailability:
-      enabled: true
-    readReplicas:
-      - name: sifitur-postgres-replica

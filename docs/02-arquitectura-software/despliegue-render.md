@@ -1,5 +1,30 @@
 # Perfil de despliegue de SIFITUR en Render
 
+## Perfil gratuito de demostración
+
+La raíz del repositorio usa `render.yaml` para la demostración gratuita: consola
+estática, portal Next.js, API NestJS, PostgreSQL Free y Key Value Free. La API
+es pública y ejecuta migraciones/seed al iniciar. Para las tareas del outbox,
+activa un procesador dentro de la API; el correo se simula y no se envía. La
+consola usa teselas públicas de OpenStreetMap.
+
+Este perfil omite el gateway/WAF, RabbitMQ y el trabajador separado. Las tareas
+de actas se procesan en la misma instancia gratuita de API. Configura las claves
+de Backblaze B2 para poder guardar y consultar evidencias. Es solo para pruebas:
+los servicios gratuitos pueden dormir o reiniciarse, Redis puede perder su
+caché y PostgreSQL Free expira a los 30 días con el límite vigente de 1 GB.
+
+En Render, crea un Blueprint desde la rama `sprint03-completo`, usando el
+`render.yaml` de la raíz. El grupo de secretos genera `JWT_SECRET`; completa
+`ADMIN_PASSWORD`, `S3_ACCESS_KEY` y `S3_SECRET_KEY` en el formulario de Render.
+No añadas claves al repositorio. El usuario inicial es `admin@sifitur.test`.
+
+La topología institucional completa, de pago, se conserva en
+[`render-production.yaml`](../../render-production.yaml); solo úsala cuando
+quieras desplegar esa arquitectura y hayas revisado sus costos.
+
+## Perfil completo de pago
+
 Este perfil lleva a Render la arquitectura cliente-servidor descrita en
 [estilo-arquitectonico.md](estilo-arquitectonico.md) y
 [arquitectura-inicial.md](arquitectura-inicial.md). No convierte los módulos
@@ -23,7 +48,7 @@ desplegándose juntos.
 
 ## Configuración incluida
 
-El archivo raíz [render.yaml](../../render.yaml) define los servicios,
+El archivo [render-production.yaml](../../render-production.yaml) define los servicios,
 variables, migraciones, réplica de lectura, standby de alta disponibilidad y
 almacenamiento persistente de RabbitMQ. `Dockerfile.gateway` usa la imagen
 NGINX + OWASP CRS y `Dockerfile.rabbitmq` conserva la versión mayor de RabbitMQ
