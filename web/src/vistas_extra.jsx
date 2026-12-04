@@ -1,0 +1,782 @@
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+
+const fecha = valor =>
+  valor
+    ? new Intl.DateTimeFormat('es-PE', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'America/Lima',
+      }).format(new Date(valor))
+    : 'Sin fecha';
+
+const selloEstado = (estado, clase = '') => (
+  <span className={`sello ${clase}`}>{estado}</span>
+);
+
+export function ExpedientesSanciones({
+  json,
+  descargar,
+  tabInicial = 'expedientes',
+}) {
+  const [tab, setTab] = useState(tabInicial);
+  const [actas, setActas] = useState([]);
+  const [descargos, setDescargos] = useState([]);
+  const [seleccion, setSeleccion] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+
+  async function cargar() {
+    setCargando(true);
+    setError('');
+    try {
+      const [listaActas, listaDescargos] = await Promise.all([
+        json('/inspecciones'),
+        json('/subsanaciones'),
+      ]);
+      setActas(listaActas ?? []);
+      setDescargos(listaDescargos ?? []);
+      if (!seleccion && listaActas?.length) {
+        setSeleccion(listaActas[0]);
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  useEffect(() => {
+    cargar();
+  }, []);
+
+  useEffect(() => {
+    setTab(tabInicial);
+  }, [tabInicial]);
+
+  async function ejecutar(fn, textoOk) {
+    setOcupado(true);
+    setError('');
+    setMensaje('');
+    try {
+      await fn();
+      setMensaje(textoOk);
+      await cargar();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const emitidas = actas.filter(a => a.estado === 'EMITIDA').length;
+  const conPlazo = actas.filter(a => a.plazo).length;
+  const pendientesEval = descargos.filter(d => !d.decision).length;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <div className="cabecera-vista">
+        <div>
+          <p className="ceja">
+            Subdirección de Instrucción y Sanciones · Ley N° 27444
+          </p>
+          <h1>Expedientes y Sanciones Administrativas</h1>
+        </div>
+        <div className="acciones">
+          <button type="button" className="secundario" onClick={cargar}>
+            <span className="icono-ms" aria-hidden="true">sync</span>
+            Actualizar expedientes
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="error" role="alert">{error}</p>}
+      {mensaje && <p className="bien" role="status">{mensaje}</p>}
+
+      <div className="metricas">
+        <article>
+          <strong>{actas.length}</strong>
+          Actas / Expedientes registrados
+        </article>
+        <article>
+          <strong>{emitidas}</strong>
+          Actas emitidas
+        </article>
+        <article>
+          <strong>{conPlazo}</strong>
+          Con plazo de subsanación
+        </article>
+        <article>
+          <strong>{pendientesEval}</strong>
+          Descargos por evaluar
+        </article>
+      </div>
+
+      <div className="segmento" style={{ maxWidth: '420px' }}>
+        <button
+          type="button"
+          className={tab === 'expedientes' ? 'activo' : ''}
+          aria-pressed={tab === 'expedientes'}
+          onClick={() => setTab('expedientes')}
+        >
+          Expedientes e Inspecciones ({actas.length})
+        </button>
+        <button
+          type="button"
+          className={tab === 'subsanaciones' ? 'activo' : ''}
+          aria-pressed={tab === 'subsanaciones'}
+          onClick={() => setTab('subsanaciones')}
+        >
+          Subsanaciones ({descargos.length})
+        </button>
+      </div>
+
+      {tab === 'expedientes' ? (
+        <div className="panel-12">
+          <section className="panel">
+            <h2>Registro de Expedientes Instructivos</h2>
+            {cargando && !actas.length ? (
+              <p role="status">Cargando expedientes…</p>
+            ) : !actas.length ? (
+              <p>Sin inspecciones ni expedientes registrados.</p>
+            ) : (
+              <div className="tabla">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Operación</th>
+                      <th>Observación</th>
+                      <th>Fecha</th>
+                      <th>Plazo</th>
+                      <th>Estado</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {actas.map(a => (
+                      <tr
+                        key={a.id}
+                        className={seleccion?.id === a.id ? 'seleccionado' : ''}
+                      >
+                        <td><code>{String(a.operacion).slice(0, 8)}…</code></td>
+                        <td>{a.formulario?.observacion ?? 'Sin observación'}</td>
+                        <td>{fecha(a.fecha)}</td>
+                        <td>{a.plazo ? fecha(a.plazo) : 'Sin plazo'}</td>
+                        <td>
+                          {selloEstado(
+                            a.estado,
+                            a.estado === 'ANULADA'
+                              ? 'sello-alerta'
+                              : a.estado === 'EMITIDA'
+                                ? ''
+                                : 'sello-bronce',
+                          )}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="secundario"
+                            onClick={() => setSeleccion(a)}
+                          >
+                            Seleccionar
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <aside className="tarjeta" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {seleccion ? (
+              <>
+                <div className="cabecera-vista">
+                  <div>
+                    <span className="ceja">Expediente Seleccionado</span>
+                    <h3>{seleccion.operacion}</h3>
+                  </div>
+                  {selloEstado(seleccion.estado)}
+                </div>
+
+                <ul className="cronologia">
+                  <li>
+                    <strong>Registro de inspección</strong>
+                    <div>{fecha(seleccion.fecha)}</div>
+                  </li>
+                  <li>
+                    <strong>Observación en acta</strong>
+                    <div>{seleccion.formulario?.observacion ?? 'Sin detalles'}</div>
+                  </li>
+                  <li>
+                    <strong>Plazo administrativo</strong>
+                    <div>{seleccion.plazo ? fecha(seleccion.plazo) : 'No fijado'}</div>
+                  </li>
+                </ul>
+
+                {seleccion.estado === 'EMITIDA' && (
+                  <button
+                    type="button"
+                    className="secundario"
+                    disabled={ocupado}
+                    onClick={() =>
+                      ejecutar(
+                        () => descargar('/inspecciones/' + seleccion.operacion + '/acta', 'acta.pdf'),
+                        'Acta descargada.',
+                      )
+                    }
+                  >
+                    <span className="icono-ms" aria-hidden="true">download</span>
+                    Descargar acta PDF
+                  </button>
+                )}
+
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const plazoIso = new Date(new FormData(e.currentTarget).get('plazo')).toISOString();
+                    ejecutar(
+                      () => json('/inspecciones/' + seleccion.operacion + '/plazo', 'POST', { plazo: plazoIso }),
+                      'Plazo administrativo fijado.',
+                    );
+                  }}
+                >
+                  <label>
+                    Fijar plazo de subsanación
+                    <input name="plazo" type="datetime-local" required />
+                  </label>
+                  <button disabled={ocupado}>Fijar plazo</button>
+                </form>
+
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const motivo = new FormData(e.currentTarget).get('motivo');
+                    ejecutar(
+                      () => json('/inspecciones/' + seleccion.operacion + '/anular', 'POST', { motivo }),
+                      'Acta anulada en expediente.',
+                    );
+                  }}
+                >
+                  <label>
+                    Motivo de anulación
+                    <input name="motivo" required placeholder="Sustento técnico o legal" />
+                  </label>
+                  <button className="boton-peligro" disabled={ocupado}>Anular acta</button>
+                </form>
+              </>
+            ) : (
+              <p>Selecciona un expediente de la tabla para ver sus hitos y acciones.</p>
+            )}
+          </aside>
+        </div>
+      ) : (
+        <div className="panel-12">
+          <section className="panel">
+            <h2>Descargos y Subsanaciones Presentadas</h2>
+            {!descargos.length ? (
+              <p>No hay descargos registrados.</p>
+            ) : (
+              <ul className="lista-visitas">
+                {descargos.map(d => (
+                  <li key={d.id}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                        {selloEstado(
+                          d.decision ?? 'En revisión',
+                          d.decision === 'RECHAZADO' ? 'sello-alerta' : d.decision ? '' : 'sello-bronce',
+                        )}
+                        {d.tardio && selloEstado('Fuera de plazo', 'sello-alerta')}
+                        <code>{d.id}</code>
+                      </div>
+                      <p style={{ marginTop: '0.45rem' }}>{d.texto}</p>
+                      {d.motivo && <p style={{ fontSize: '0.84rem', color: 'var(--on-surface-variant)' }}>Resolución: {d.motivo}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="panel">
+            <h2>Evaluar Descargo</h2>
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                ejecutar(
+                  () =>
+                    json('/subsanaciones/' + fd.get('id') + '/evaluar', 'POST', {
+                      decision: fd.get('decision'),
+                      motivo: fd.get('motivo'),
+                    }),
+                  'Evaluación registrada.',
+                );
+              }}
+            >
+              <label>
+                ID de descargo
+                <input name="id" required defaultValue={descargos[0]?.id ?? ''} />
+              </label>
+              <label>
+                Decisión administrativa
+                <select name="decision" required>
+                  <option value="SUBSANADO">SUBSANADO</option>
+                  <option value="RECHAZADO">RECHAZADO</option>
+                </select>
+              </label>
+              <label>
+                Motivo o sustento
+                <textarea name="motivo" required placeholder="Evaluación técnica de las evidencias presentadas" />
+              </label>
+              <button disabled={ocupado}>Evaluar descargo</button>
+            </form>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' }) {
+  const esCoordinador = rol === 'COORDINADOR';
+  const [prestadores, setPrestadores] = useState([]);
+  const [seleccion, setSeleccion] = useState(null);
+  const [qrUrl, setQrUrl] = useState('');
+  const [avisos, setAvisos] = useState(null);
+  const [filtro, setFiltro] = useState('');
+  const [panelCrud, setPanelCrud] = useState('ninguno');
+  const [mensaje, setMensaje] = useState('');
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+
+  async function cargar() {
+    setError('');
+    try {
+      const lista = await json('/prestadores');
+      setPrestadores(lista ?? []);
+      if (!seleccion && lista?.length) setSeleccion(lista[0]);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  useEffect(() => {
+    cargar();
+  }, []);
+
+  useEffect(() => {
+    if (!seleccion?.id) {
+      setQrUrl('');
+      return;
+    }
+    QRCode.toDataURL(`${portal}/qr/${seleccion.id}`, { width: 180, margin: 1 })
+      .then(setQrUrl)
+      .catch(() => setQrUrl(''));
+  }, [seleccion?.id, seleccion?.formal, portal]);
+
+  async function ejecutar(fn, texto) {
+    setOcupado(true);
+    setError('');
+    setMensaje('');
+    try {
+      const res = await fn();
+      setMensaje(texto);
+      await cargar();
+      if (res?.id) setSeleccion(res);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const filtrados = prestadores.filter(p =>
+    [p.nombre, p.ruc, p.distrito, p.categoria].some(v =>
+      String(v ?? '').toLowerCase().includes(filtro.toLowerCase()),
+    ),
+  );
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <div className="cabecera-vista">
+        <div>
+          <p className="ceja">Registro Oficial de Distintivos QR · Acreditación Pública</p>
+          <h1>Emisión de Credenciales y Códigos QR</h1>
+        </div>
+        <div className="acciones">
+          {esCoordinador && (
+            <>
+              <button
+                type="button"
+                className="secundario"
+                onClick={() => ejecutar(async () => setAvisos(await json('/prestadores/avisos')), 'Avisos de vencimiento consultados.')}
+              >
+                <span className="icono-ms" aria-hidden="true">notifications_active</span>
+                Avisos de vencimiento
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelCrud(panelCrud === 'crear' ? 'ninguno' : 'crear')}
+              >
+                <span className="icono-ms" aria-hidden="true">add_card</span>
+                {panelCrud === 'crear' ? 'Cerrar alta' : 'Registrar establecimiento'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {error && <p className="error" role="alert">{error}</p>}
+      {mensaje && <p className="bien" role="status">{mensaje}</p>}
+
+      {panelCrud === 'crear' && (
+        <section className="panel">
+          <h2>Registrar nuevo establecimiento en padrón</h2>
+          <form
+            className="rejilla"
+            onSubmit={e => {
+              e.preventDefault();
+              const d = Object.fromEntries(new FormData(e.currentTarget));
+              d.latitud = Number(d.latitud);
+              d.longitud = Number(d.longitud);
+              ejecutar(async () => {
+                const r = await json('/prestadores', 'POST', d);
+                setPanelCrud('ninguno');
+                return r;
+              }, 'Prestador registrado.');
+            }}
+          >
+            {localCampos.map(c => (
+              <label key={c.id}>
+                {c.etiqueta}
+                <input name={c.id} type={c.tipo} step={c.tipo === 'number' ? 'any' : undefined} required />
+              </label>
+            ))}
+            <div style={{ gridColumn: '1 / -1' }}>
+              <button disabled={ocupado}>Guardar establecimiento</button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {avisos && (
+        <section className="panel">
+          <h3>Avisos de documentos próximos a vencer ({avisos.length})</h3>
+          {avisos.length === 0 ? (
+            <p>No hay documentos próximos a vencer.</p>
+          ) : (
+            <ul className="lista-visitas">
+              {avisos.map((a, i) => (
+                <li key={i}>
+                  <strong>{a.nombre ?? a.prestador_id}</strong>
+                  <span>{a.tipo} · Vence: {fecha(a.vence)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <div className="panel-12">
+        <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <div className="cabecera-vista">
+            <h2>Padrón de Distintivos Emitidos</h2>
+            <span className="sello">{prestadores.filter(p => p.formal).length} vigentes</span>
+          </div>
+          <input
+            type="search"
+            value={filtro}
+            onChange={e => setFiltro(e.target.value)}
+            placeholder="Filtrar por nombre, RUC, distrito o categoría"
+            aria-label="Filtrar padrón"
+          />
+          <div className="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Establecimiento</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtrados.map(p => (
+                  <tr key={p.id} className={seleccion?.id === p.id ? 'seleccionado' : ''}>
+                    <td>
+                      <strong>{p.nombre}</strong>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        RUC {p.ruc} · {p.distrito}
+                      </div>
+                    </td>
+                    <td>{p.categoria}</td>
+                    <td>{selloEstado(p.formal ? 'Vigente' : 'Sin formalidad', p.formal ? '' : 'sello-neutro')}</td>
+                    <td>
+                      <button type="button" className="secundario" onClick={() => setSeleccion(p)}>
+                        Ver placa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {seleccion ? (
+            <>
+              <div className="placa-qr">
+                <span className="sello sello-bronce">DIRCETUR Ayacucho · Oficial</span>
+                <h3 style={{ color: '#fff', fontSize: '1.15rem' }}>{seleccion.nombre}</h3>
+                <p style={{ color: 'var(--on-primary-container)', fontSize: '0.84rem' }}>
+                  RUC: {seleccion.ruc} · {seleccion.categoria}
+                </p>
+                {qrUrl && (
+                  <div className="placa-qr-marco">
+                    <img src={qrUrl} width="160" height="160" alt={`Código QR de ${seleccion.nombre}`} />
+                  </div>
+                )}
+                <p style={{ color: 'var(--secondary-container)', fontSize: '0.8rem' }}>
+                  {seleccion.formal ? 'Escanea para verificar vigencia en tiempo real' : 'Formalidad pendiente o revocada'}
+                </p>
+                {esCoordinador && (
+                  <div className="acciones" style={{ justifyContent: 'center' }}>
+                    <button
+                      type="button"
+                      className="boton-dorado"
+                      disabled={ocupado}
+                      onClick={() =>
+                        ejecutar(
+                          () => json(`/prestadores/${seleccion.id}/formalidad`, 'POST', { formal: true }),
+                          'Formalidad publicada y placa QR habilitada.',
+                        )
+                      }
+                    >
+                      <span className="icono-ms" aria-hidden="true">verified</span>
+                      Publicar QR
+                    </button>
+                    <button
+                      type="button"
+                      className="boton-peligro"
+                      disabled={ocupado}
+                      onClick={() =>
+                        ejecutar(
+                          () => json(`/prestadores/${seleccion.id}/formalidad`, 'POST', { formal: false }),
+                          'Formalidad revocada.',
+                        )
+                      }
+                    >
+                      <span className="icono-ms" aria-hidden="true">block</span>
+                      Revocar QR
+                    </button>
+                  </div>
+                )}
+                {seleccion.formal && (
+                  <a href={`${portal}/qr/${seleccion.id}`} style={{ color: '#BCECE4', fontSize: '0.82rem' }}>
+                    Abrir ficha pública ciudadana →
+                  </a>
+                )}
+              </div>
+
+              {esCoordinador && (
+                <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <h3>Documentos, Riesgo y Antecedentes</h3>
+                <div className="acciones">
+                  <button type="button" className="secundario" onClick={() => setPanelCrud(panelCrud === 'doc' ? 'ninguno' : 'doc')}>
+                    Registrar documento
+                  </button>
+                  <button
+                    type="button"
+                    className="secundario"
+                    onClick={() =>
+                      ejecutar(() => json(`/prestadores/${seleccion.id}/riesgo`), 'Riesgo evaluado.')
+                    }
+                  >
+                    Evaluar riesgo
+                  </button>
+                </div>
+                {panelCrud === 'doc' && (
+                  <form
+                    onSubmit={e => {
+                      e.preventDefault();
+                      const d = Object.fromEntries(new FormData(e.currentTarget));
+                      ejecutar(() => json(`/prestadores/${seleccion.id}/documentos`, 'POST', d), 'Documento registrado.');
+                    }}
+                  >
+                    <label>
+                      Tipo de documento
+                      <select name="tipo" required>
+                        <option value="LICENCIA">LICENCIA</option>
+                        <option value="ITSE">ITSE</option>
+                        <option value="REGISTRO">REGISTRO</option>
+                      </select>
+                    </label>
+                    <label>Número<input name="numero" required /></label>
+                    <label>Vencimiento<input name="vence" type="date" required /></label>
+                    <button disabled={ocupado}>Guardar documento</button>
+                  </form>
+                )}
+              </section>
+              )}
+            </>
+          ) : (
+            <section className="panel"><p>Selecciona un prestador para emitir o consultar su placa QR.</p></section>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export function HistorialActas({ json, descargar }) {
+  const [actas, setActas] = useState([]);
+  const [filtro, setFiltro] = useState('TODAS');
+  const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    json('/inspecciones')
+      .then(datos => setActas(datos ?? []))
+      .catch(e => setError(e.message))
+      .finally(() => setCargando(false));
+  }, []);
+
+  const filtradas = actas.filter(a => {
+    if (filtro === 'TODAS') return true;
+    return a.estado === filtro;
+  });
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="cabecera-vista">
+        <div>
+          <p className="ceja">Jornada de Fiscalización</p>
+          <h1>Actas Firmadas Digitalmente</h1>
+        </div>
+        <span className="sello">{actas.length} registradas</span>
+      </div>
+
+      <div className="acciones">
+        {[
+          ['TODAS', `Todas (${actas.length})`],
+          ['EMITIDA', `Emitidas (${actas.filter(a => a.estado === 'EMITIDA').length})`],
+          ['BORRADOR', `Borradores (${actas.filter(a => a.estado === 'BORRADOR').length})`],
+          ['ANULADA', `Anuladas (${actas.filter(a => a.estado === 'ANULADA').length})`],
+        ].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            className={filtro === k ? '' : 'secundario'}
+            onClick={() => setFiltro(k)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {error && <p className="error" role="alert">{error}</p>}
+      {cargando ? (
+        <p role="status">Cargando actas…</p>
+      ) : !filtradas.length ? (
+        <section className="panel"><p>No hay actas en esta categoría.</p></section>
+      ) : (
+        <ul className="lista-visitas">
+          {filtradas.map(a => (
+            <li key={a.id}>
+              <div>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <strong>{a.formulario?.observacion ?? 'Acta de inspección'}</strong>
+                  {selloEstado(a.estado, a.estado === 'ANULADA' ? 'sello-alerta' : a.estado === 'EMITIDA' ? '' : 'sello-bronce')}
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                  Operación: <code>{a.operacion}</code> · {fecha(a.fecha)}
+                </div>
+              </div>
+              {a.estado === 'EMITIDA' && (
+                <button
+                  type="button"
+                  className="secundario"
+                  onClick={() => descargar(`/inspecciones/${a.operacion}/acta`, 'acta.pdf')}
+                >
+                  <span className="icono-ms" aria-hidden="true">picture_as_pdf</span>
+                  Ver Acta PDF
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function SoportePoltur() {
+  const [solicitado, setSolicitado] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="destacado">
+        <span className="ceja" style={{ color: 'var(--primary-fixed)' }}>Coordinación Interinstitucional</span>
+        <h1 style={{ color: '#fff' }}>Asistencia Policial en Operativo</h1>
+        <p style={{ marginTop: '0.35rem' }}>
+          Comparte tu ubicación operativa con la Comisaría de Turismo (POLTUR) ante negativa de acceso o presunto hospedaje clandestino.
+        </p>
+        <div style={{ marginTop: '1rem' }}>
+          <button
+            type="button"
+            className="boton-dorado"
+            onClick={() => setSolicitado(true)}
+          >
+            <span className="icono-ms" aria-hidden="true">emergency_share</span>
+            Solicitar Apoyo POLTUR Inmediato
+          </button>
+        </div>
+        {solicitado && (
+          <p className="bien" role="status" style={{ marginTop: '0.75rem' }}>
+            Protocolo de enlace activado. Comunícate directamente con Central POLTUR Ayacucho: (066) 31-2480.
+          </p>
+        )}
+      </div>
+
+      <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <h2>Canales Directos Verificados</h2>
+        <ul className="lista-visitas">
+          <li>
+            <div>
+              <strong>Comisaría de Turismo Ayacucho (POLTUR)</strong>
+              <p style={{ fontSize: '0.84rem', color: 'var(--on-surface-variant)' }}>Jr. 28 de Julio N° 410 · Guardia 24h</p>
+            </div>
+            <a className="boton" href="tel:066312480">
+              <span className="icono-ms" aria-hidden="true">call</span>
+              (066) 31-2480
+            </a>
+          </li>
+          <li>
+            <div>
+              <strong>Central DIRCETUR Ayacucho</strong>
+              <p style={{ fontSize: '0.84rem', color: 'var(--on-surface-variant)' }}>Operativos conjuntos y coordinación de campo</p>
+            </div>
+            <a className="boton secundario" href="tel:066312548">
+              <span className="icono-ms" aria-hidden="true">call</span>
+              (066) 31-2548
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <h2>Protocolo ante Obstrucción</h2>
+        <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.45rem' }}>
+          <li>Mantener registro fotográfico desde la vía pública sin ingresar sin autorización.</li>
+          <li>Levantar Acta de Constatación de Impedimento conforme a la Ley N° 29408.</li>
+          <li>Notificar a la Subdirección de Fiscalización para inicio de procedimiento administrativo sancionador (PAS).</li>
+        </ol>
+      </section>
+    </div>
+  );
+}

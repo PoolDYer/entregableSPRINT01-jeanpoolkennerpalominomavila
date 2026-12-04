@@ -55,7 +55,7 @@ Las posiciones y los recorridos se conservan en el [workspace JSON de Structuriz
 | Publicador outbox del trabajador | RabbitMQ | Publicar tareas confirmadas. | AMQPS / TLS 5671 |
 | Trabajador | RabbitMQ | Suscribirse, consumir y confirmar tareas. | AMQPS / TLS 5671 |
 | API | MINCETUR / GIS | Consultas institucionales y cartografía. | HTTPS |
-| Trabajador | Pasarela SMS / correo | Remitir actas y avisos. | HTTPS |
+| Trabajador | Servicio de correo (Resend) | Remitir actas y avisos. | HTTPS |
 | Primaria | Réplica | Replicación. | Protocolo PostgreSQL |
 
 ## 5. Decisiones arquitectónicas

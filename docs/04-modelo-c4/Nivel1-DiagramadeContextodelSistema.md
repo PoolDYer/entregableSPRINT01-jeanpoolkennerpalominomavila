@@ -29,7 +29,7 @@ Exportación SVG: [nivel1-contexto.svg](../../img/fuentes-svg/nivel1-contexto.sv
 | SIFITUR Huamanga | Sistema en alcance. | Fiscalización integral y verificación pública de servicios turísticos. |
 | MINCETUR | Externo. | Consulta de registros y constancias sectoriales. |
 | OpenStreetMap / GIS | Externo. | Provisión de cartografía base. |
-| Pasarela SMS / correo | Externo. | Entrega de actas, avisos y recuperación de acceso. |
+| Servicio de correo (Resend) | Externo. | Entrega de actas, avisos y recuperación de acceso. |
 
 ## 5. Relaciones
 
@@ -42,7 +42,7 @@ Exportación SVG: [nivel1-contexto.svg](../../img/fuentes-svg/nivel1-contexto.sv
 | Ciudadano | SIFITUR | Verifica la formalidad del servicio. |
 | SIFITUR | MINCETUR | Consulta información sectorial. |
 | SIFITUR | OpenStreetMap | Obtiene cartografía. |
-| SIFITUR | Pasarela SMS / correo | Remite documentos y alertas. |
+| SIFITUR | Servicio de correo (Resend) | Remite documentos y alertas. |
 
 ## 6. Decisiones y supuestos
 

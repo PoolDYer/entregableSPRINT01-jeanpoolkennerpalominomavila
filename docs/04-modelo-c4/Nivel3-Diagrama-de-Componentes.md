@@ -23,7 +23,7 @@ La figura mantiene los dieciséis grupos de componentes del backend y los ordena
 | Columna central de la API | Guardas y políticas de acceso, validadores, evaluación de riesgo y coordinación de operativos. |
 | Columna derecha de la API | Repositorios y adaptadores de inspección, evidencias, gestión, consulta pública e indicadores; clientes de integraciones en la parte inferior. |
 | Derecha, fuera de la API | PostgreSQL primaria, objetos, trabajador, Redis, réplica y cola. El trabajador conserva conexiones propias con los recursos. |
-| Borde exterior derecho | Pasarela SMS/correo, MINCETUR y GIS, fuera del sistema SIFITUR. |
+| Borde exterior derecho | Servicio de correo (Resend), MINCETUR y GIS, fuera del sistema SIFITUR. |
 
 Se conservan los 29 elementos y las 43 relaciones de la vista. La posición del trabajador no lo convierte en un componente de la API. Los recorridos largos utilizan carriles separados y los nombres de los componentes disponen de mayor ancho.
 
@@ -76,7 +76,7 @@ El [workspace JSON de Structurizr](../../diagrams/structurizr/modelo/workspace.j
 | StorageAdapter | S3 | HTTPS; originales y metadatos de custodia. |
 | MinceturClient / GisClient | MINCETUR / OpenStreetMap | HTTPS; integración prevista con límites y tiempos de espera. |
 | Trabajador (otro contenedor) | PostgreSQL / RabbitMQ / S3 / Redis | Publicador outbox, consumidores de actas y proyecciones; persistencia y confirmación de tareas. |
-| NotificationClient (dentro del trabajador) | SMS / correo | HTTPS; entrega de actas, avisos y recuperación de acceso. |
+| NotificationClient (dentro del trabajador) | Servicio de correo (Resend) | HTTPS; entrega de actas, avisos y recuperación de acceso. |
 
 `QueuePublisher`, `ProcesarActaCasoUso` y `NotificationClient` se ejecutan en el trabajador. La API escribe la tarea durable; no depende de que el broker o el correo estén disponibles para confirmar una recepción ya persistida.
 
@@ -95,7 +95,7 @@ Cada módulo expone su API pública y posee sus tablas. Los módulos colaboran m
 | Ciudadano | Portal Next.js | PublicQueryController |
 | MINCETUR | Backend API | MinceturClient |
 | OpenStreetMap | Backend API | GisClient |
-| SMS / correo | Trabajador | NotificationClient |
+| Servicio de correo (Resend) | Trabajador | NotificationClient |
 
 Los componentes del módulo Inspecciones se amplían en el nivel 4. Referencia de notación y alcance: [componentes C4](https://c4model.com/diagrams/component) y [leyenda y relaciones C4](https://c4model.com/diagrams/notation).
 

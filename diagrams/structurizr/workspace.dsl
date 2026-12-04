@@ -8,7 +8,7 @@ workspace "SIFITUR Huamanga" "Arquitectura propuesta de fiscalización turístic
         ciudadano = person "Turista / ciudadano" "Verifica formalidad y QR sin sesión."
         mincetur = softwareSystem "MINCETUR" "Consulta sectorial prevista; acceso por confirmar." "Externo"
         gis = softwareSystem "OpenStreetMap / GIS" "Cartografía de referencia." "Externo"
-        pasarela = softwareSystem "Pasarela SMS / correo" "Aceptación y confirmación de avisos." "Externo"
+        pasarela = softwareSystem "Servicio de correo (Resend)" "Aceptación y confirmación de avisos." "Externo"
         sifitur = softwareSystem "SIFITUR Huamanga" "Padrón, riesgo, operativos, inspecciones, subsanaciones y consulta pública." {
             consola = container "Consola institucional" "Inspecciones, evidencias, padrón, usuarios, rutas, evaluación y métricas privadas." "React SPA" "Web"
             portal = container "Portal del administrado" "Expediente propio y descargos." "React SPA" "Web"

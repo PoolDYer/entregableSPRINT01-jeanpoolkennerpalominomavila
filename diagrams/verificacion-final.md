@@ -52,6 +52,6 @@ Se verificaron la propiedad de repositorios, la colaboración mediante APIs púb
 
 ## Almacenes y servicios externos del estilo arquitectónico
 
-La figura sustituye la barra agregada de persistencia por PostgreSQL primaria, PostgreSQL réplica, Redis, S3 y RabbitMQ. Añade MINCETUR, GIS y pasarela SMS/correo como sistemas externos y muestra el trabajador fuera de la API. Los 34 elementos y las 44 relaciones distinguen escrituras, reportes, revalidación pública, custodia de objetos, replicación y procesamiento durable.
+La figura sustituye la barra agregada de persistencia por PostgreSQL primaria, PostgreSQL réplica, Redis, S3 y RabbitMQ. Añade MINCETUR, GIS y servicio de correo institucional (Resend) como sistemas externos y muestra el trabajador fuera de la API. Los 34 elementos y las 44 relaciones distinguen escrituras, reportes, revalidación pública, custodia de objetos, replicación y procesamiento durable.
 
 Las conexiones de negocio con terceros representan llamadas mediante los adaptadores documentados; solo el trabajador se conecta a la pasarela y a RabbitMQ. El Markdown identifica cada recurso, su responsable y su protocolo. La exportación JPG se revisó visualmente y Archify superó las cuatro puertas automáticas. El control final registra 174 comprobaciones y 186 enlaces, sin errores.

@@ -6,11 +6,18 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
+    "allowJs": true,
+    "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
     "types": [
       "node",
       "jest"
     ]
-  }
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx"
+  ]
 }

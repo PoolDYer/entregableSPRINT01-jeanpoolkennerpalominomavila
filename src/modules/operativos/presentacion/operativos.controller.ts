@@ -9,9 +9,9 @@ import { z } from 'zod';
 import { instante,texto } from '../../../infra/http';
 
 const punto = z.tuple([z.number().min(-180).max(180),z.number().min(-90).max(90)]);
-const anillo = z.array(punto).min(4).refine(a=>a[0][0]===a.at(-1)![0]&&a[0][1]===a.at(-1)![1],'El anillo debe cerrarse');
-const operativo = z.object({nombre:texto,inicio:instante,fin:instante,poligono:z.object({type:z.literal('Polygon'),coordinates:z.array(anillo).min(1)})}).strict().refine(o=>Date.parse(o.fin)>Date.parse(o.inicio),'El fin debe ser posterior al inicio');
-const ruta = z.object({inspector:uuid,prestadores:z.array(uuid).min(1).max(500),version:z.number().int().min(0)}).strict();
+export const anillo = z.array(punto).min(4).refine(a=>a[0][0]===a.at(-1)![0]&&a[0][1]===a.at(-1)![1],'El anillo debe cerrarse');
+export const operativo = z.object({nombre:texto,inicio:instante,fin:instante,poligono:z.object({type:z.literal('Polygon'),coordinates:z.array(anillo).min(1)})}).strict().refine(o=>Date.parse(o.fin)>Date.parse(o.inicio),'El fin debe ser posterior al inicio');
+export const ruta = z.object({inspector:uuid,prestadores:z.array(uuid).min(1).max(500),version:z.number().int().min(0)}).strict();
 
 @ApiTags('Operativos') @ApiBearerAuth()
 @Controller()

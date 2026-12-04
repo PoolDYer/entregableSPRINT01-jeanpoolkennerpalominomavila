@@ -1,17 +1,14 @@
 {
   "schemaVersion": 1,
-  "receiptId": "f37a2da7-54e4-471c-ac1e-4d655bd5f4fe",
-  "status": "current",
+  "receiptId": "9133f210-42ae-4520-8833-49da0c2396b4",
+  "status": "failed",
   "command": "deliver",
-  "type": "architecture",
-  "input": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\candidate.json",
-  "output": "C:\\Users\\tranp_3bhil36\\sifitur-sdd\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
-  "specification": {
-    "sha256": "d61458ab6d6921d4e1be09de191d335f322b3292d5b457fac7838f511e702c59",
-    "bytes": 8913
-  },
+  "stage": "render",
+  "input": "C:\\Users\\tranp_3bhil36\\Desktop\\entregableSPRINT01-jeanpoolkennerpalominomavila-sprint02-arreglado\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\candidate.json",
+  "output": "C:\\Users\\tranp_3bhil36\\Desktop\\entregableSPRINT01-jeanpoolkennerpalominomavila-sprint02-arreglado\\.archify\\sifitur-20261106-082100\\arquitectura-alto-nivel\\arquitectura-alto-nivel.html",
   "artifact": {
     "sha256": "d377856b27c809512773376b56706c4ab75fe310ab5e09783912d909132e7cf6",
     "bytes": 868264
-  }
+  },
+  "error": "Evidence root must be the Git top-level directory: C:/Users/tranp_3bhil36/Desktop"
 }

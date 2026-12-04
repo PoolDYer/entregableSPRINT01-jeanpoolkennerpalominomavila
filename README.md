@@ -46,7 +46,9 @@ img/
 
 ## Arquitectura
 
-Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola institucional y portal del administrado React, portal público Next.js, PostgreSQL primaria y réplica, Redis, S3 y RabbitMQ. El inspector, el coordinador y TI utilizan la consola institucional desde el navegador; los borradores se guardan en PostgreSQL y las operaciones requieren conexión con el servidor. Las integraciones externas son MINCETUR, OpenStreetMap y pasarela SMS/correo.
+Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola institucional y portal del administrado React, portal público Next.js, PostgreSQL primaria y réplica, Redis, S3 y RabbitMQ. El inspector, el coordinador y TI utilizan la consola institucional desde el navegador; los borradores se guardan en PostgreSQL y las operaciones requieren conexión con el servidor. Las integraciones externas son MINCETUR, OpenStreetMap y servicio de correo institucional (Resend).
+
+El perfil de despliegue en Render y la correspondencia de servicios se detallan en [despliegue-render.md](docs/02-arquitectura-software/despliegue-render.md). El laboratorio local de Docker Compose sigue siendo independiente de ese perfil.
 
 ![Contexto de SIFITUR Huamanga](img/nivel1-contexto.jpg)
 
@@ -62,4 +64,4 @@ Base documental: alcance web de SIFITUR Huamanga actualizado por solicitud del a
 
 ## Sprint 02 · Primera versión funcional
 
-Esta rama parte del diseño del Sprint 01. Consulta la [especificación](specs/001-sifitur-sprint02/spec.md), el [plan](specs/001-sifitur-sprint02/plan.md), las [tareas](specs/001-sifitur-sprint02/tasks.md) y la [guía de ejecución](specs/001-sifitur-sprint02/quickstart.md). La [trazabilidad](evidencias/sprint02/trazabilidad.md) relaciona los commits y resultados con cada actividad de la consigna.
+Esta rama parte del diseño del Sprint 01. Consulta la [especificación](specs/001-plataforma-base-padron-inspecciones-qr/spec.md), el [plan](specs/001-plataforma-base-padron-inspecciones-qr/plan.md), las [tareas](specs/001-plataforma-base-padron-inspecciones-qr/tasks.md) y la [guía de ejecución](specs/001-plataforma-base-padron-inspecciones-qr/quickstart.md). La [trazabilidad](evidencias/sprint02/trazabilidad.md) relaciona los commits y resultados con cada actividad de la consigna.

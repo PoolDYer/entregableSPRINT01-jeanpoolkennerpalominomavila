@@ -53,7 +53,7 @@ latencia bajo estrés y se compara por separado con el escenario nominal.
 Las pruebas verificaron comportamiento en laboratorio. La acreditación de
 disponibilidad anual de 99,5 %, 99,9 % en festividades, durabilidad contractual
 de S3, cifrado de almacenamiento productivo, autoscaling al 70 % y conexiones
-reales con MINCETUR/SMS requiere infraestructura y autorización
+reales con MINCETUR/Resend requiere infraestructura y autorización
 institucional. Para la estimación de costos se conservaron las magnitudes
 medidas y el presupuesto sigue pendiente. La política oficial de riesgo es una
 dependencia institucional y se probó con una política sintética declarada.

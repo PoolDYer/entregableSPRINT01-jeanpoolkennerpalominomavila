@@ -9,7 +9,7 @@
 | **Humano (No Autenticado / Público)** | **Turista / Ciudadano** | Visitante local, nacional, extranjero o residente que accede libremente sin requerir inicio de sesión. | Acceder al portal web ciudadano público, consultar el directorio de hospedajes y agencias verificadas, consultar códigos QR oficiales de los locales para validar su acreditación en tiempo real y consultar la información pública de establecimientos. |
 | **Sistema externo** | **Directorio Nacional MINCETUR** | Repositorio ministerial centralizado de prestadores turísticos formales a nivel nacional. | Validar de forma automatizada las categorizaciones oficiales, registros sectoriales y constancias de inscripción. |
 | **Sistema externo** | **Servidor OpenStreetMap (GIS)** | Servicio de cartografía e información geoespacial. | Proporcionar capas cartográficas base, referencia cartográfica y soporte para visualización de polígonos territoriales. |
-| **Sistema externo** | **Pasarela SMS / Correo Institucional** | Servicio telemático de despacho masivo de notificaciones oficiales. | Despachar copias de actas de fiscalización digitales con hash criptográfico, notificar resoluciones administrativas, emitir alertas por caducidad de certificados y remitir enlaces seguros de recuperación de cuentas. |
+| **Sistema externo** | **Servicio de Correo Institucional (Resend)** | Servicio telemático de despacho masivo de notificaciones oficiales. | Despachar copias de actas de fiscalización digitales con hash criptográfico, notificar resoluciones administrativas, emitir alertas por caducidad de certificados y remitir enlaces seguros de recuperación de cuentas. |
 
 ## Autorización por operación y ámbito
 

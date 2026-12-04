@@ -9,7 +9,7 @@ import { Entrada,instante,texto,uuid,Validar } from '../../../infra/http';
 import { Ficha } from '../dominio/inspeccion';
 import { Inspecciones } from '../dominio/contratos';
 
-const ficha=z.object({operacion:uuid,prestador_id:uuid,ruta_id:uuid,version:z.number().int().positive(),formulario:z.record(z.unknown()),foto:uuid,firma:uuid}).strict().refine(x=>x.foto!==x.firma);
+export const esquemaFicha=z.object({operacion:uuid,prestador_id:uuid,ruta_id:uuid,version:z.number().int().positive(),formulario:z.record(z.unknown()),foto:uuid,firma:uuid}).strict().refine(x=>x.foto!==x.firma);
 const carga=z.object({prestador_id:uuid,tipo:z.enum(['FOTO','FIRMA','DESCARGO']),sha256:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
 type Archivo={mimetype:string;buffer:Buffer};
 
@@ -23,9 +23,9 @@ export class InspeccionesController {
   @ApiBody({schema:{type:'object',required:['archivo','prestador_id','tipo','sha256'],properties:{archivo:{type:'string',format:'binary'},prestador_id:{type:'string',format:'uuid'},tipo:{type:'string'},sha256:{type:'string'}}}})
   subir(@UploadedFile() f:Archivo,@Body(new Validar(carga)) b:z.infer<typeof carga>,@Req() r:Solicitud){return this.s.subir(f,b,r.usuario);}
   @Post('inspecciones') @Roles('INSPECTOR')
-  guardar(@Entrada(ficha) f:Ficha,@Req() r:Solicitud){return this.s.borrador(f,r.usuario.id);}
+  guardar(@Entrada(esquemaFicha) f:Ficha,@Req() r:Solicitud){return this.s.borrador(f,r.usuario.id);}
   @Post('inspecciones/:operacion/confirmar') @Roles('INSPECTOR')
-  confirmar(@Param('operacion',new Validar(uuid)) id:string,@Entrada(ficha) f:Ficha,@Req() r:Solicitud){
+  confirmar(@Param('operacion',new Validar(uuid)) id:string,@Entrada(esquemaFicha) f:Ficha,@Req() r:Solicitud){
     if(id!==f.operacion)throw new ConflictException('El identificador de operación no coincide');
     return this.s.confirmar(f,r.usuario.id,contexto(r));
   }

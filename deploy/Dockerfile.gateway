@@ -1,0 +1,6 @@
+FROM owasp/modsecurity-crs:4.25-lts-nginx
+
+# Render termina TLS en su borde. Este gateway aplica NGINX + OWASP CRS y
+# reenvía las rutas de API/Swagger al servicio privado de NestJS.
+ENV PORT=10000
+ENV BACKEND=http://sifitur-api:10000

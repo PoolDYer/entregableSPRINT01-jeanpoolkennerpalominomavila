@@ -9,10 +9,20 @@ import { DespachoInspecciones,InspeccionesModule,ProcesarActaCasoUso } from './m
 class TrabajadorModule {}
 const nombre='sifitur.trabajos';
 
-async function iniciar() {
+function urlRabbit():string {
+  if(process.env.AMQP_URL)return process.env.AMQP_URL;
+  const host=process.env.RABBITMQ_HOST??'127.0.0.1:55672';
+  const puerto=process.env.RABBITMQ_PORT;
+  const destino=puerto&&!host.includes(':')?`${host}:${puerto}`:host;
+  const usuario=encodeURIComponent(process.env.RABBITMQ_DEFAULT_USER??'guest');
+  const clave=encodeURIComponent(process.env.RABBITMQ_DEFAULT_PASS??'guest');
+  return `amqp://${usuario}:${clave}@${destino}`;
+}
+
+export async function iniciar() {
   const app=await NestFactory.createApplicationContext(TrabajadorModule);
   const inspecciones=app.get(DespachoInspecciones),emision=app.get(ProcesarActaCasoUso);
-  const conexion=await amqp.connect(process.env.AMQP_URL??'amqp://guest:guest@127.0.0.1:55672');
+  const conexion=await amqp.connect(urlRabbit());
   const canal=await conexion.createConfirmChannel();
   await canal.assertQueue(nombre,{durable:true});
   await canal.prefetch(1);
@@ -44,4 +54,4 @@ async function iniciar() {
   conexion.on('close',()=>{clearInterval(reloj);void app.close().finally(()=>{process.exitCode=1;});});
   console.log('Trabajador listo para emitir y notificar actas');
 }
-iniciar().catch(e=>{console.error('No se pudo iniciar el trabajador',e.message);process.exitCode=1;});
+if(require.main===module) iniciar().catch(e=>{console.error('No se pudo iniciar el trabajador',e.message);process.exitCode=1;});

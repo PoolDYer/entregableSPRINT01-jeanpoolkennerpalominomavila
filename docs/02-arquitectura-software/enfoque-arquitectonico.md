@@ -45,7 +45,7 @@ La llamada en ejecución y la dependencia de código son conceptos distintos: `R
 | Modelos y reglas | `Inspeccion`, `Evidencia`, `Acta` e invariantes RN-01 a RN-03. | Conserva el comportamiento del negocio, sin importar NestJS ni bibliotecas de persistencia. |
 | Contratos / puertos | `RepositorioInspecciones`, `AlmacenEvidencias`, `GeneradorActas` y `Notificador`. | Declara las operaciones requeridas sin seleccionar el proveedor. |
 | Infraestructura | Adaptadores Postgres, S3, PDF y notificador institucional. | Implementa los puertos y encapsula sus dependencias técnicas. |
-| Recursos técnicos | PostgreSQL, S3, biblioteca PDF y pasarela SMS/correo. | Permanecen fuera del núcleo. La biblioteca PDF es local; no representa otro servicio desplegado. |
+| Recursos técnicos | PostgreSQL, S3, biblioteca PDF y servicio de correo institucional (Resend). | Permanecen fuera del núcleo. La biblioteca PDF es local; no representa otro servicio desplegado. |
 | Raíz de composición | `InspeccionesModule`. | Registra los cuatro adaptadores y entrega las implementaciones a los consumidores. |
 
 ## 3. Capas y dependencias
@@ -124,7 +124,7 @@ RN-04 a RN-07 también forman parte del comportamiento del módulo, pero requier
 | `RepositorioInspecciones` | `buscarOperacion(clave)`, `registrarAtomico(inspeccion, huella)` y `confirmarActa(id, acta)`. | `RepositorioInspeccionesPostgres` en `infraestructura/repositorio-postgres.ts`: PostgreSQL, restricción única y transacciones T1/T2. |
 | `AlmacenEvidencias` | `verificar(objetoId, hash)` y `guardarActa(id, bytes)`. | `AlmacenEvidenciasS3` en `infraestructura/almacen-s3.ts`: originales, firma, PDF, referencias estables y verificación del hash. |
 | `GeneradorActas` | `generar(inspeccion): Promise<Uint8Array>`. | `GeneradorActasPdf` en `infraestructura/generador-actas-pdf.ts`: transforma la inspección en bytes usando una biblioteca PDF. |
-| `Notificador` | `enviar(tarea): Promise<ResultadoEnvio>`. | `NotificadorInstitucional` en `infraestructura/notificador-institucional.ts`: pasarela SMS/correo y resultado verificable del envío. |
+| `Notificador` | `enviar(tarea): Promise<ResultadoEnvio>`. | `NotificadorInstitucional` en `infraestructura/notificador-institucional.ts`: servicio de correo institucional (Resend) y resultado verificable del envío. |
 
 Las firmas resumen los contratos previstos del [diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md). `Registro`, `Objeto`, `Acta`, `Notificacion` y los errores tipados permiten comunicar resultados sin exponer detalles del proveedor al caso de uso.
 
@@ -145,7 +145,7 @@ Cambiar PostgreSQL, el proveedor de objetos, la biblioteca PDF o la pasarela req
 | `RegistrarInspeccionCasoUso` y `ProcesarActaCasoUso` | `RepositorioInspecciones` | `RepositorioInspeccionesPostgres` | PostgreSQL: datos, auditoría y outbox en T1/T2. |
 | `RegistrarInspeccionCasoUso` y `ProcesarActaCasoUso` | `AlmacenEvidencias` | `AlmacenEvidenciasS3` | Verificación de objetos y custodia de originales, firma y PDF. |
 | `ProcesarActaCasoUso` | `GeneradorActas` | `GeneradorActasPdf` | Biblioteca de generación del PDF. |
-| Consumidor de avisos del trabajador | `Notificador` | `NotificadorInstitucional` | Pasarela institucional SMS/correo y resultado verificable. |
+| Consumidor de avisos del trabajador | `Notificador` | `NotificadorInstitucional` | Servicio de correo institucional (Resend) y resultado verificable. |
 
 La raíz conoce las implementaciones de esta tabla. Los consumidores reciben los contratos; no seleccionan el motor de datos ni el proveedor durante la ejecución del caso de uso. El caso de uso de emisión confirma la tarea posterior de notificación; el consumidor de avisos realiza el envío.
 

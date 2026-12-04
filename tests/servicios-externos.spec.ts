@@ -1,0 +1,119 @@
+import nodemailer from 'nodemailer';
+import { Correo } from '../src/infra/correo';
+import { CachePublica } from '../src/modules/consulta/infraestructura/cache';
+import { GeneradorActasPdf } from '../src/modules/inspecciones/infraestructura/generador-actas-pdf';
+import { Objetos } from '../src/modules/inspecciones/infraestructura/almacen-s3';
+import { NotificadorInstitucional } from '../src/modules/inspecciones/infraestructura/notificador-institucional';
+
+describe('Servicios externos', () => {
+  it('envía correo por Resend y presenta fallos de respuesta', async () => {
+    const env = { key: process.env.RESEND_API_KEY, endpoint: process.env.RESEND_API_URL, from: process.env.EMAIL_FROM };
+    process.env.RESEND_API_KEY = 'test-key';
+    process.env.RESEND_API_URL = 'http://mail.test/send';
+    process.env.EMAIL_FROM = ' Test <test@example.test> ';
+    const anteriorFetch = global.fetch;
+    const fetchMock = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'mail-1' }) })
+      .mockResolvedValueOnce({ ok: false, status: 503, text: async () => 'temporal' })
+      .mockResolvedValueOnce({ ok: true, json: async () => { throw new Error('sin json'); } })
+      .mockResolvedValueOnce({ ok: false, status: 502, text: async () => { throw new Error('sin cuerpo'); } })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+    global.fetch = fetchMock as never;
+    const correo = new Correo();
+    await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo', Buffer.from('pdf'), 'id-1')).resolves.toEqual({ messageId: 'mail-1' });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.headers['X-Entity-Ref-ID']).toBe('id-1');
+    expect(body.attachments[0].filename).toBe('acta.pdf');
+    await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo')).rejects.toThrow('Resend HTTP 503: temporal');
+    await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo', undefined, 'ref')).resolves.toEqual({ messageId: 'ref' });
+    await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo')).rejects.toThrow('Resend HTTP 502');
+    await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo')).resolves.toEqual({ messageId: 'resend-ok' });
+    global.fetch = anteriorFetch;
+    if (env.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = env.key;
+    if (env.endpoint === undefined) delete process.env.RESEND_API_URL; else process.env.RESEND_API_URL = env.endpoint;
+    if (env.from === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = env.from;
+  });
+
+  it('envía correo por SMTP con y sin autenticación', async () => {
+    const env = { key: process.env.RESEND_API_KEY, host: process.env.SMTP_HOST, port: process.env.SMTP_PORT, user: process.env.SMTP_USER, pass: process.env.SMTP_PASS, secure: process.env.SMTP_SECURE };
+    delete process.env.RESEND_API_KEY;
+    process.env.SMTP_HOST = 'smtp.test';
+    process.env.SMTP_PORT = '465';
+    process.env.SMTP_USER = 'usuario';
+    process.env.SMTP_PASS = 'clave';
+    process.env.SMTP_SECURE = 'false';
+    const sendMail = jest.fn(async () => ({ messageId: 'smtp-1' }));
+    const transporte = { sendMail } as any;
+    const crear = jest.spyOn(nodemailer, 'createTransport').mockReturnValue(transporte);
+    await expect(new Correo().enviar('destino@test.test', 'asunto', 'cuerpo', Buffer.from('pdf'), 'ref')).resolves.toEqual({ messageId: 'smtp-1' });
+    const opciones = crear.mock.calls[0][0] as any;
+    expect(opciones.secure).toBe(true);
+    expect(opciones.auth).toEqual({ user: 'usuario', pass: 'clave' });
+    expect((sendMail.mock.calls[0] as any)[0].messageId).toContain('ref');
+    delete process.env.SMTP_USER;
+    await new Correo().enviar('destino@test.test', 'asunto', 'cuerpo');
+    expect((crear.mock.calls[1][0] as any).auth).toBeUndefined();
+    crear.mockRestore();
+    for (const [name, value] of Object.entries({ RESEND_API_KEY: env.key, SMTP_HOST: env.host, SMTP_PORT: env.port, SMTP_USER: env.user, SMTP_PASS: env.pass, SMTP_SECURE: env.secure })) {
+      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
+  });
+
+  it('devuelve aciertos, fallos, valores cacheados y degrada si Redis falla', async () => {
+    const cache = new CachePublica() as any;
+    const cliente = cache.cliente;
+    const carga = jest.fn(async () => ({ nombre: 'Hotel' }));
+    Object.defineProperty(cliente, 'isReady', { configurable: true, value: true });
+    jest.spyOn(cliente, 'get').mockResolvedValue(JSON.stringify({ guardado: true }));
+    await expect(cache.leer('c1', carga)).resolves.toMatchObject({ cache: 'ACIERTO', datos: { guardado: true } });
+    (cliente.get as jest.Mock).mockResolvedValueOnce(null);
+    jest.spyOn(cliente, 'set').mockResolvedValue('OK');
+    await expect(cache.leer('c2', carga)).resolves.toMatchObject({ cache: 'FALLO', datos: { nombre: 'Hotel' } });
+    (cliente.get as jest.Mock).mockResolvedValueOnce(null);
+    (cliente.set as jest.Mock).mockRejectedValueOnce(new Error('Redis sin espacio'));
+    await expect(cache.leer('c3', carga)).resolves.toMatchObject({ cache: 'SIN_REDIS' });
+    Object.defineProperty(cliente, 'isReady', { configurable: true, value: false });
+    jest.spyOn(cliente, 'connect').mockRejectedValueOnce(new Error('sin Redis'));
+    await expect(cache.leer('c4', carga)).resolves.toMatchObject({ cache: 'SIN_REDIS' });
+    Object.defineProperty(cliente, 'isOpen', { configurable: true, value: true });
+    jest.spyOn(cliente, 'destroy').mockImplementation(() => undefined);
+    cache.onModuleDestroy();
+  });
+
+  it('prepara bucket, guarda, lee y borra objetos S3 con fallbacks', async () => {
+    const objetos = new Objetos() as any;
+    const send = jest.spyOn(objetos.s3, 'send');
+    send.mockResolvedValueOnce({});
+    await objetos.preparar();
+    send.mockResolvedValue({});
+    await objetos.guardar('doc', Buffer.from('pdf'), 'application/pdf');
+    send.mockResolvedValueOnce({ Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) } });
+    await expect(objetos.obtener('doc')).resolves.toEqual(Buffer.from([1, 2, 3]));
+    await objetos.borrar('doc');
+
+    const fallback = new Objetos() as any;
+    const sendFallback = jest.spyOn(fallback.s3, 'send');
+    sendFallback.mockRejectedValueOnce(new Error('bucket ausente')).mockResolvedValueOnce({});
+    await fallback.preparar();
+    const existente = new Objetos() as any;
+    const sendExistente = jest.spyOn(existente.s3, 'send');
+    const yaCreado = new Error('ya creado'); yaCreado.name = 'BucketAlreadyOwnedByYou';
+    sendExistente.mockRejectedValueOnce(new Error('head falló')).mockRejectedValueOnce(yaCreado);
+    await existente.preparar();
+    const falla = new Objetos() as any;
+    jest.spyOn(falla.s3, 'send').mockRejectedValueOnce(new Error('head falló')).mockRejectedValueOnce(new Error('create falló')).mockResolvedValue({});
+    await expect(falla.preparar()).rejects.toThrow('create falló');
+    await expect(falla.preparar()).resolves.toEqual({});
+  });
+
+  it('genera actas PDF y notifica por correo', async () => {
+    const pdf = new GeneradorActasPdf();
+    await expect(pdf.generar('i1', 'Hotel', { respuesta: 'Sí' }, Buffer.from('no es imagen'))).rejects.toBeDefined();
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j6XcAAAAASUVORK5CYII=', 'base64');
+    const resultado = await pdf.generar('i1', 'Hotel', { respuesta: 'Sí', cantidad: 2 }, png);
+    expect(resultado.subarray(0, 4).toString()).toBe('%PDF');
+    const correo = { enviar: jest.fn(async () => undefined) };
+    await new NotificadorInstitucional(correo as never).enviar('h@test.test', 'i1', resultado, 't1');
+    expect(correo.enviar).toHaveBeenCalledWith('h@test.test', 'Acta de fiscalización SIFITUR', expect.stringContaining('i1'), resultado, 't1');
+  });
+});

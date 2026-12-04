@@ -1,18 +1,82 @@
 import './estilos.css';
-
-export const metadata={title:'SIFITUR Huamanga',description:'Consulta del padrón de prestadores turísticos de Huamanga'};
 import {consola} from './directorio.js';
 
+export const metadata={
+  title:'SIFITUR Huamanga - DIRCETUR Ayacucho',
+  description:'Consulta oficial de prestadores turísticos autorizados y verificación QR en la provincia de Huamanga.',
+};
+
 export default function Layout({children}){
-  return <html lang="es"><body>
-    <a className="salto" href="#contenido">Ir al contenido</a>
-    <header className="cabecera"><div className="marco barra">
-      <a className="marca" href="/">SIFITUR <small>DIRCETUR AYACUCHO</small></a>
-      <nav aria-label="Navegación principal"><a href="/directorio">Consulta pública</a><a href="/#verificar">Verificar QR</a><a href={consola}>Portal del prestador</a></nav>
-      <a className="boton" href={consola}>Iniciar sesión</a>
-    </div></header>
-    <div className="franja"><div className="marco">Registro provincial de prestadores turísticos · Huamanga</div></div>
-    <main id="contenido" className="marco">{children}</main>
-    <footer><div className="marco pie"><div><strong>DIRCETUR Ayacucho</strong><p>Consulta pública de prestadores turísticos de Huamanga.</p></div><nav aria-label="Enlaces de interés"><a href="/directorio">Directorio</a><a href="/#verificar">Verificar QR</a><a href={consola}>Acceso institucional</a></nav></div></footer>
-  </body></html>;
+  return <html lang="es">
+    <body>
+      <a className="salto" href="#contenido">Ir al contenido</a>
+      <header className="cabecera">
+        <div className="marco barra">
+          <a className="marca" href="/">
+            <span className="marca-sello" aria-hidden="true">S</span>
+            <span className="marca-texto">
+              <strong>SIFITUR</strong>
+              <small>DIRCETUR Ayacucho</small>
+            </span>
+          </a>
+          <nav className="nav-pildoras" aria-label="Navegación principal">
+            <a href="/directorio">Consulta pública</a>
+            <a href="/#verificar">Verificar QR</a>
+            <a href={consola}>Portal del prestador</a>
+            <a href={consola}>Acceso institucional</a>
+          </nav>
+          <a className="boton-dorado" href={consola}>Iniciar sesión</a>
+        </div>
+      </header>
+      <div className="franja-garantia">
+        <div className="marco franja-garantia-inner">
+          <div className="franja-garantia-msg">
+            <span className="icono-ms" aria-hidden="true">verified_user</span>
+            <p><strong>Garantía DIRCETUR:</strong> Registro Oficial Provincial y Control Operativo Ley N° 29408.</p>
+          </div>
+          <a href="/directorio">Estado del Padrón Huamanga</a>
+        </div>
+      </div>
+      <main id="contenido">{children}</main>
+      <footer className="pie-oscuro">
+        <div className="marco">
+          <div className="pie-grid">
+            <div>
+              <h3>DIRCETUR Ayacucho</h3>
+              <p>Dirección Regional de Comercio Exterior y Turismo de Ayacucho. Sistema Integrado de Fiscalización y Registro de Prestadores Turísticos de Huamanga.</p>
+            </div>
+            <div>
+              <h3>Atención al Ciudadano</h3>
+              <ul>
+                <li>Lun - Vie: 08:00 - 16:30 hrs</li>
+                <li>Jr. Asamblea 138, Plaza Mayor de Ayacucho</li>
+                <li>Central: (066) 31-2548</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Canal Ético y Transparencia</h3>
+              <ul>
+                <li>Denuncias sobre servicios irregulares o clandestinos.</li>
+                <li><a href="mailto:anticorrupcion@dirceturayacucho.gob.pe">anticorrupcion@dirceturayacucho.gob.pe</a></li>
+                <li>POLTUR Ayacucho: (066) 31-2480</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Marco Legal y Enlaces</h3>
+              <ul>
+                <li><a href="/directorio">Directorio provincial</a></li>
+                <li><a href="/#verificar">Verificar código QR</a></li>
+                <li><a href={consola}>Acceso institucional</a></li>
+                <li>Ley N° 29408 y Ley N° 29733</li>
+              </ul>
+            </div>
+          </div>
+          <div className="pie-base">
+            <span>© 2025 Gobierno Regional de Ayacucho - DIRCETUR. Todos los derechos reservados.</span>
+            <span>Padrón público sujeto a auditoría institucional</span>
+          </div>
+        </div>
+      </footer>
+    </body>
+  </html>;
 }

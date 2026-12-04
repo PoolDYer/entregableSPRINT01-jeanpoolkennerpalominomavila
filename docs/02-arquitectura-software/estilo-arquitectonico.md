@@ -2,6 +2,8 @@
 
 SIFITUR Huamanga utiliza un estilo **cliente-servidor web con backend monolítico modular organizado en capas**. El backend Node.js/NestJS se despliega como una aplicación con módulos institucionales; sus instancias son sin estado y se replican detrás del balanceador.
 
+El mapeo de esta arquitectura a Render está en el [perfil de despliegue](despliegue-render.md); este conserva los límites lógicos y documenta las diferencias de terminación TLS y servicios gestionados del proveedor.
+
 ![Arquitectura modular en capas de SIFITUR](../../img/arquitectura-monolitica-sifitur.jpg)
 
 **Exportaciones:** [JPG](../../img/arquitectura-monolitica-sifitur.jpg) · [PNG](../../img/arquitectura-monolitica-sifitur.png) · [SVG ampliable](../../img/fuentes-svg/arquitectura-monolitica-sifitur.svg).
@@ -83,7 +85,7 @@ Las flechas describen **colaboración en ejecución**. Las dependencias de códi
 | RabbitMQ | El trabajador publica y consume tareas con confirmación y acuse posterior a persistir. | AMQPS / TLS; cola durable, separada de las bases de datos. |
 | MINCETUR | ProviderService solicita consulta sectorial mediante MinceturClient. | HTTPS; integración prevista, con acceso por confirmar. |
 | OpenStreetMap / GIS | OperativoService e IndicadoresService solicitan cartografía mediante GisClient. | HTTPS; cartografía de referencia. |
-| Pasarela SMS / correo | NotificationClient, dentro del trabajador, envía actas y avisos y registra el resultado. | HTTPS; aceptación y entrega verificable se distinguen. |
+| Servicio de correo (Resend) | NotificationClient, dentro del trabajador, envía actas y avisos y registra el resultado. | HTTPS; aceptación y entrega verificable se distinguen. |
 
 La flecha de primaria a réplica expresa replicación; la réplica analítica no es una copia de seguridad. El standby síncrono y las réplicas físicas de infraestructura se detallan en el HLD. La figura conserva el alcance lógico de los módulos y sus recursos.
 
@@ -94,7 +96,7 @@ La flecha de primaria a réplica expresa replicación; la réplica analítica no
 | Instancia Backend API | Un proceso Node.js/NestJS contiene los módulos institucionales desplegados juntos. Las instancias son sin estado y se replican detrás del gateway. |
 | Trabajador independiente | `QueuePublisher`, `ProcesarActaCasoUso` y `NotificationClient` procesan outbox, emisión PDF, proyecciones y avisos. Escala por separado de la API. |
 | RabbitMQ | El trabajador publica con confirmación, consume las tareas durables y acusa después de persistir el resultado. La API confirma su outbox en PostgreSQL. |
-| Pasarela SMS / correo | El trabajador solicita el envío y conserva su resultado; aceptación y entrega verificable son estados distintos. |
+| Servicio de correo (Resend) | El trabajador solicita el envío y conserva su resultado; aceptación y entrega verificable son estados distintos. |
 
 T1 confirma inspección, auditoría y outbox después de verificar los objetos. El trabajador conserva PDF y hash antes de confirmar T2 y registrar el aviso posterior. Fallar al notificar conserva el acta emitida y la tarea recuperable. Son transacciones locales de PostgreSQL; la coordinación con S3 y RabbitMQ utiliza outbox, confirmaciones e idempotencia.
 

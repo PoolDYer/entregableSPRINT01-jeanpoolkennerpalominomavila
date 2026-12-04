@@ -9,6 +9,9 @@ export class Objetos {
   private listo?:Promise<unknown>;
   preparar(){
     this.listo ??= this.s3.send(new HeadBucketCommand({Bucket:this.bucket})).catch(async ()=>{
+      if(process.env.S3_AUTO_CREATE_BUCKET==='false'){
+        throw new Error(`No se pudo acceder al bucket S3 "${this.bucket}". Verifica endpoint, región, bucket y permisos de la clave.`);
+      }
       try { await this.s3.send(new CreateBucketCommand({Bucket:this.bucket})); }
       catch(e){if(!(e instanceof Error)||e.name!=='BucketAlreadyOwnedByYou') throw e;}
     }).catch(error=>{this.listo=undefined;throw error;});
