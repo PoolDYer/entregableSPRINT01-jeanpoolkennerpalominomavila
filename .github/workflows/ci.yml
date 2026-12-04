@@ -1,0 +1,53 @@
+name: Verificación SIFITUR
+
+on:
+  push:
+    branches: [sprint02-arreglado]
+  pull_request:
+    branches: [main, sprint02-arreglado]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      JWT_SECRET: solo-pruebas-integracion-ci-sifitur
+      ADMIN_PASSWORD: Sifitur-Pruebas-CI-42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:web
+      - run: npm run test:cov -- --coverageReporters=text-summary --coverageReporters=lcov
+      - run: docker compose up -d --wait
+      - run: npm run migrate
+      - run: npm run seed
+      - name: Ejecutar API y trabajador, y validar el flujo integral
+        shell: bash
+        run: |
+          node dist/main.js > api-ci.log 2>&1 &
+          node dist/worker.js > trabajador-ci.log 2>&1 &
+          for intento in {1..45}; do
+            if curl --fail --silent http://127.0.0.1:3400/api/v1/salud >/dev/null; then break; fi
+            sleep 1
+          done
+          GUARDAR_EVIDENCIA=1 node tests/integracion.mjs
+      - name: Guardar cobertura, OpenAPI y evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verificaciones-sifitur
+          path: |
+            coverage/
+            evidencias/sprint02/integracion.json
+            evidencias/sprint02/openapi.json
+            api-ci.log
+            trabajador-ci.log
+      - name: Detener infraestructura temporal
+        if: always()
+        run: docker compose down

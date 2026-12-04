@@ -7,3 +7,13 @@ Thumbs.db
 
 # Salida de consola local; los recibos JSON de validación sí se conservan.
 .archify/**/*.log
+
+# Salidas de desarrollo de SIFITUR
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
