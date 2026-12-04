@@ -588,7 +588,58 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación completada"
+            "description": "Evaluación de riesgo o estado pendiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "nivel",
+                    "datos",
+                    "politica",
+                    "fecha_evaluacion"
+                  ],
+                  "properties": {
+                    "nivel": {
+                      "type": "string",
+                      "enum": [
+                        "PENDIENTE",
+                        "BAJO",
+                        "MEDIO",
+                        "ALTO",
+                        "CRITICO"
+                      ]
+                    },
+                    "datos": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "politica": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "fecha_evaluacion": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "autoridad": {
+                      "type": "string"
+                    },
+                    "puntaje": {
+                      "type": "number"
+                    },
+                    "desglose": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Sesión ausente, inválida o revocada"

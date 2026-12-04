@@ -62,6 +62,6 @@ comenzar sobre cada incremento y se repiten de extremo a extremo antes de cerrar
 
 ## Fase 11 — Convergencia de la entrega definitiva
 
-- [ ] T026 [US3] Incorporar la fecha de evaluación requerida por RF07 al resultado de riesgo, incluso si queda pendiente. Verificar cálculo y fecha en `src/padron/vigencia.ts`, el contrato generado y `tests/reglas.spec.ts` y `tests/integracion.mjs`. FR-006, SC-005.
+- [x] T026 [US3] Incorporar la fecha de evaluación requerida por RF07 al resultado de riesgo, incluso si queda pendiente. Verificar cálculo y fecha en `src/padron/vigencia.ts`, el contrato generado y `tests/reglas.spec.ts` y `tests/integracion.mjs`. FR-006, SC-005.
 - [ ] T027 Ejecutar de nuevo la medición de 30 minutos a 1 200 rpm, con 5 minutos de calentamiento, y el estrés de 2 000 VU en corridas separadas contra la revisión final con réplica y Redis. Registrar revisión Git, umbrales y consumo en `evidencias/sprint02/`. SC-001, SC-004.
 - [ ] T028 Verificar el cierre de T026 y T027 con los artefactos de Spec Kit y declarar cualquier condición institucional pendiente en `specs/001-sifitur-sprint02/convergencia.md`. SC-002, SC-003, SC-004, SC-005.

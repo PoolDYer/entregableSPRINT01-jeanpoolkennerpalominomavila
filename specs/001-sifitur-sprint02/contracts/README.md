@@ -16,3 +16,7 @@ La API publica Swagger en `/docs` y la instantánea generable en `/docs-json`.
 Las operaciones privadas usan bearer JWT. Respuestas 401/403 distinguen ausencia
 de autenticación y permiso insuficiente. Se esperan 409 en conflictos de versión
 o reutilización con otro contenido y 422 para evidencia inválida.
+
+## Resultado de la evaluación de riesgo
+
+`GET /api/v1/prestadores/{id}/riesgo` devuelve `fecha_evaluacion` como fecha y hora ISO 8601 en UTC, tanto para una evaluación calculada como para un resultado pendiente. La política puede ser nula si no hay una configurada. El puntaje y el desglose aparecen cuando existen política y datos suficientes. [OpenAPI verificado](../../../evidencias/sprint02/openapi.json).
