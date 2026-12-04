@@ -1,11 +1,11 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, Injectable, Module, Param, Post, Req } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, Get, Injectable, Module, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Auditoria, AuditoriaModule, Contexto, contexto } from '../auditoria/auditoria.module';
 import { Identidad, IdentidadModule } from '../identidad/identidad.module';
 import { Roles, Solicitud } from '../identidad/seguridad';
 import { BaseDatos, Conexion } from '../infra/db';
-import { instante, texto, uuid, Validar } from '../infra/http';
+import { Entrada, instante, texto, uuid, Validar } from '../infra/http';
 
 const punto = z.tuple([z.number().min(-180).max(180),z.number().min(-90).max(90)]);
 const anillo = z.array(punto).min(4).refine(a=>a[0][0]===a.at(-1)![0]&&a[0][1]===a.at(-1)![1],'El anillo debe cerrarse');
@@ -49,8 +49,8 @@ export class Operativos {
 class OperativosController {
   constructor(private s:Operativos) {}
   @Get('operativos') @Roles('COORDINADOR') listar(){return this.s.listar();}
-  @Post('operativos') @Roles('COORDINADOR') crear(@Body(new Validar(operativo)) b:z.infer<typeof operativo>,@Req() r:Solicitud){return this.s.crear(b,contexto(r));}
-  @Post('operativos/:id/rutas') @Roles('COORDINADOR') asignar(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(ruta)) b:z.infer<typeof ruta>,@Req() r:Solicitud){return this.s.asignar(id,b,contexto(r));}
+  @Post('operativos') @Roles('COORDINADOR') crear(@Entrada(operativo) b:z.infer<typeof operativo>,@Req() r:Solicitud){return this.s.crear(b,contexto(r));}
+  @Post('operativos/:id/rutas') @Roles('COORDINADOR') asignar(@Param('id',new Validar(uuid)) id:string,@Entrada(ruta) b:z.infer<typeof ruta>,@Req() r:Solicitud){return this.s.asignar(id,b,contexto(r));}
   @Get('rutas/mias') @Roles('INSPECTOR') propias(@Req() r:Solicitud){return this.s.propias(r.usuario.id);}
 }
 @Module({imports:[IdentidadModule,AuditoriaModule],providers:[Operativos],exports:[Operativos],controllers:[OperativosController]})

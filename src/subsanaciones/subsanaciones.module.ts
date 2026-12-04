@@ -1,10 +1,10 @@
-import { Body, ConflictException, Controller, Get, Injectable, Module, Param, Post, Req } from '@nestjs/common';
+import { ConflictException, Controller, Get, Injectable, Module, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth,ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Auditoria,AuditoriaModule,contexto } from '../auditoria/auditoria.module';
 import { Roles,Solicitud } from '../identidad/seguridad';
 import { BaseDatos } from '../infra/db';
-import { texto,uuid,Validar } from '../infra/http';
+import { Entrada, texto,uuid,Validar } from '../infra/http';
 import { Inspecciones,InspeccionesModule } from '../inspecciones/inspecciones.module';
 
 const escrito=z.object({operacion:uuid,texto:z.string().trim().min(1).max(4000),pruebas:z.array(uuid).min(1).max(12)}).strict();
@@ -42,8 +42,8 @@ class Subsanaciones {
 class SubsanacionesController {
   constructor(private s:Subsanaciones){}
   @Get() @Roles('COORDINADOR','PRESTADOR') listar(@Req() r:Solicitud){return this.s.listar(r);}
-  @Post() @Roles('PRESTADOR') enviar(@Body(new Validar(escrito)) b:z.infer<typeof escrito>,@Req() r:Solicitud){return this.s.enviar(b,r);}
-  @Post(':id/evaluar') @Roles('COORDINADOR') evaluar(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(decision)) b:z.infer<typeof decision>,@Req() r:Solicitud){return this.s.evaluar(id,b,r);}
+  @Post() @Roles('PRESTADOR') enviar(@Entrada(escrito) b:z.infer<typeof escrito>,@Req() r:Solicitud){return this.s.enviar(b,r);}
+  @Post(':id/evaluar') @Roles('COORDINADOR') evaluar(@Param('id',new Validar(uuid)) id:string,@Entrada(decision) b:z.infer<typeof decision>,@Req() r:Solicitud){return this.s.evaluar(id,b,r);}
 }
 @Module({imports:[InspeccionesModule,AuditoriaModule],providers:[Subsanaciones],controllers:[SubsanacionesController]})
 export class SubsanacionesModule {}

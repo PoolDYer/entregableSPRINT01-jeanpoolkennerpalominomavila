@@ -27,7 +27,8 @@ integrar('SIFITUR con servicios de laboratorio',()=>{
 
   it('registra alertas idempotentes dentro del plazo y excluye el día 30',async()=>{
     const db=app.get(BaseDatos),padron=app.get(Padron);
-    const dia=sumarDias(diaLima(),10);
+    const siguiente=await db.una<{dia:string}>('SELECT (GREATEST(COALESCE(max(dia),$1::date),$1::date)+1)::text AS dia FROM revisiones',[diaLima()]);
+    const dia=siguiente!.dia;
     const coord=await db.una<{id:string}>("SELECT id FROM usuarios WHERE activo AND rol='COORDINADOR' LIMIT 1");
     const local=await db.una<{id:string}>('SELECT id FROM prestadores ORDER BY actualizado DESC LIMIT 1');
     const lotes=await db.filas<{id:string}>(`

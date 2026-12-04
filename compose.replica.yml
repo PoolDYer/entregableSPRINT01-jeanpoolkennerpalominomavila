@@ -1,0 +1,22 @@
+services:
+  replica:
+    image: postgres:16-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGDATA: /var/lib/postgresql/data/standby
+      PGUSER: replicador
+      PGPASSWORD: replica_laboratorio
+    ports: ["127.0.0.1:55434:5432"]
+    volumes:
+      - sifitur_replica:/var/lib/postgresql/data
+      - ./scripts/replica-iniciar.sh:/opt/sifitur/replica-iniciar.sh:ro
+    entrypoint: ["/bin/sh", "/opt/sifitur/replica-iniciar.sh"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U sifitur -d sifitur"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+volumes:
+  sifitur_replica:

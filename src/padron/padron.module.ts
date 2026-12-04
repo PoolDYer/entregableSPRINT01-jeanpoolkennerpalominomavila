@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnModuleDestroy, Param, Patch, Post, Req } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, OnApplicationBootstrap, OnModuleDestroy, Param, Patch, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Auditoria, AuditoriaModule, Contexto, contexto } from '../auditoria/auditoria.module';
@@ -6,9 +6,12 @@ import { Identidad, IdentidadModule } from '../identidad/identidad.module';
 import { Roles, Solicitud, Usuario } from '../identidad/seguridad';
 import { diaLima, sumarDias } from '../infra/calendario';
 import { BaseDatos, Conexion } from '../infra/db';
-import { fecha, texto, uuid, Validar } from '../infra/http';
+import { Entrada, fecha, texto, uuid, Validar } from '../infra/http';
 import { estadoDocumento, Politica, riesgo } from './vigencia';
 import { VerificadorInstitucional } from './verificador';
+import { ValidacionPadron } from './validacion';
+
+type LocalGuardado = {id:string;ruc:string;generacion_verificacion:string};
 
 const local = z.object({ ruc: z.string().regex(/^\d{11}$/), razon: texto, nombre: texto, correo: z.string().email(), categoria: texto,
   direccion: texto, distrito: texto, latitud: z.number().min(-90).max(90), longitud: z.number().min(-180).max(180) }).strict();
@@ -22,7 +25,7 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
   private reloj?: ReturnType<typeof setInterval>;
   private diaRevisado?: string;
   private ejecutando?: Promise<void>;
-  constructor(private db: BaseDatos, private identidad: Identidad, private audit: Auditoria, private verificador: VerificadorInstitucional) {}
+  constructor(private db: BaseDatos, private identidad: Identidad, private audit: Auditoria, private validacion: ValidacionPadron) {}
 
   onApplicationBootstrap() {
     this.reloj = setInterval(() => this.comprobar(), 60_000);
@@ -65,18 +68,19 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
     return { ...datos, documentos: docs.map(doc=>({ ...doc, estado: estadoDocumento(doc.vence,diaLima()) })) };
   }
   async guardar(datos:Local,c:Contexto,id?:string) {
-    const verificacion = await this.verificador.estado(datos.ruc);
+    const verificacion = 'PENDIENTE';
     const valores = columnas.split(',').map(campo=>datos[campo as keyof Local]);
     return this.db.transaccion(async cx=>{
-      let fila: {id:string} | undefined;
+      let fila: LocalGuardado | undefined;
       if (id) {
         const anterior = await this.db.una('SELECT * FROM prestadores WHERE id=$1 FOR UPDATE',[id],cx);
         if (!anterior) throw new NotFoundException('Establecimiento inexistente');
         await cx.query('INSERT INTO prestador_historial(prestador_id,datos) VALUES($1,$2)',[id,JSON.stringify(anterior)]);
-        fila = await this.db.una('UPDATE prestadores SET ('+columnas+',verificacion)=('+Array.from({length:10},(_,i)=>'$'+(i+1)).join(',')+'),formal=false,actualizado=now() WHERE id=$11 RETURNING *',[...valores,verificacion,id],cx);
+        fila = await this.db.una<LocalGuardado>('UPDATE prestadores SET ('+columnas+',verificacion)=('+Array.from({length:10},(_,i)=>'$'+(i+1)).join(',')+'),formal=false,generacion_verificacion=gen_random_uuid(),actualizado=now() WHERE id=$11 RETURNING *',[...valores,verificacion,id],cx);
       } else {
-        fila = await this.db.una('INSERT INTO prestadores('+columnas+',verificacion) VALUES('+Array.from({length:10},(_,i)=>'$'+(i+1)).join(',')+') RETURNING *',[...valores,verificacion],cx);
+        fila = await this.db.una<LocalGuardado>('INSERT INTO prestadores('+columnas+',verificacion) VALUES('+Array.from({length:10},(_,i)=>'$'+(i+1)).join(',')+') RETURNING *',[...valores,verificacion],cx);
       }
+      await this.validacion.encolar(cx,fila!);
       await this.audit.registrar(cx,c,id ? 'PADRON_ACTUALIZADO' : 'PADRON_CREADO',fila!.id);
       await this.cambiarRevision(cx);
       return fila;
@@ -124,8 +128,8 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
       return { actualizado:true };
     });
   }
-  publico(q:string,id?:string) {
-    return this.db.filas('SELECT p.id,p.nombre,p.categoria,p.direccion,p.distrito,p.latitud,p.longitud,p.actualizado AS fecha_actualizacion,true AS formal FROM prestadores p WHERE p.formal AND ($1::uuid IS NULL OR p.id=$1) AND (($2::text=\'\') OR p.nombre ILIKE \'%\' || $2 || \'%\') AND NOT EXISTS(SELECT 1 FROM documentos d WHERE d.prestador_id=p.id AND d.vence<$3) ORDER BY p.nombre LIMIT 40',[id ?? null,q,diaLima()]);
+  publico(q:string,id?:string,cx:Conexion=this.db.pool) {
+    return this.db.filas('SELECT p.id,p.nombre,p.categoria,p.direccion,p.distrito,p.latitud,p.longitud,p.actualizado AS fecha_actualizacion,true AS formal FROM prestadores p WHERE p.formal AND ($1::uuid IS NULL OR p.id=$1) AND (($2::text=\'\') OR p.nombre ILIKE \'%\' || $2 || \'%\') AND NOT EXISTS(SELECT 1 FROM documentos d WHERE d.prestador_id=p.id AND d.vence<$3) ORDER BY p.nombre LIMIT 40',[id ?? null,q,diaLima()],cx);
   }
 }
 
@@ -136,12 +140,12 @@ class PadronController {
   @Get() @Roles('COORDINADOR','ADMIN_TI') listar(){return this.s.listar();}
   @Get('avisos') @Roles('COORDINADOR') avisos(@Req() r:Solicitud){return this.s.avisos(r.usuario.id);}
   @Get(':id/riesgo') @Roles('COORDINADOR') riesgo(@Param('id',new Validar(uuid)) id:string){return this.s.evaluar(id);}
-  @Patch(':id/antecedentes') @Roles('COORDINADOR') antecedentes(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(z.object({clausuras:z.number().int().nonnegative(),infracciones:z.number().int().nonnegative(),denuncias:z.number().int().nonnegative(),aforo:z.number().int().nonnegative()}).strict())) b:Record<string,number>,@Req() r:Solicitud){return this.s.antecedentes(id,b,contexto(r));}
+  @Patch(':id/antecedentes') @Roles('COORDINADOR') antecedentes(@Param('id',new Validar(uuid)) id:string,@Entrada(z.object({clausuras:z.number().int().nonnegative(),infracciones:z.number().int().nonnegative(),denuncias:z.number().int().nonnegative(),aforo:z.number().int().nonnegative()}).strict()) b:Record<string,number>,@Req() r:Solicitud){return this.s.antecedentes(id,b,contexto(r));}
   @Get(':id') @Roles('COORDINADOR','ADMIN_TI','PRESTADOR') detalle(@Param('id',new Validar(uuid)) id:string,@Req() r:Solicitud){return this.s.detalle(id,r.usuario);}
-  @Post() @Roles('COORDINADOR') crear(@Body(new Validar(local)) b:Local,@Req() r:Solicitud){return this.s.guardar(b,contexto(r));}
-  @Patch(':id') @Roles('COORDINADOR') actualizar(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(local)) b:Local,@Req() r:Solicitud){return this.s.guardar(b,contexto(r),id);}
-  @Post(':id/documentos') @Roles('COORDINADOR') doc(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(documento)) b:z.infer<typeof documento>,@Req() r:Solicitud){return this.s.guardarDocumento(id,b,contexto(r));}
-  @Post(':id/formalidad') @Roles('COORDINADOR') formal(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(z.object({formal:z.boolean()}).strict())) b:{formal:boolean},@Req() r:Solicitud){return this.s.formalidad(id,b.formal,contexto(r));}
+  @Post() @Roles('COORDINADOR') crear(@Entrada(local) b:Local,@Req() r:Solicitud){return this.s.guardar(b,contexto(r));}
+  @Patch(':id') @Roles('COORDINADOR') actualizar(@Param('id',new Validar(uuid)) id:string,@Entrada(local) b:Local,@Req() r:Solicitud){return this.s.guardar(b,contexto(r),id);}
+  @Post(':id/documentos') @Roles('COORDINADOR') doc(@Param('id',new Validar(uuid)) id:string,@Entrada(documento) b:z.infer<typeof documento>,@Req() r:Solicitud){return this.s.guardarDocumento(id,b,contexto(r));}
+  @Post(':id/formalidad') @Roles('COORDINADOR') formal(@Param('id',new Validar(uuid)) id:string,@Entrada(z.object({formal:z.boolean()}).strict()) b:{formal:boolean},@Req() r:Solicitud){return this.s.formalidad(id,b.formal,contexto(r));}
 }
-@Module({imports:[IdentidadModule,AuditoriaModule],providers:[Padron,VerificadorInstitucional],exports:[Padron],controllers:[PadronController]})
+@Module({imports:[IdentidadModule,AuditoriaModule],providers:[Padron,VerificadorInstitucional,ValidacionPadron],exports:[Padron],controllers:[PadronController]})
 export class PadronModule {}

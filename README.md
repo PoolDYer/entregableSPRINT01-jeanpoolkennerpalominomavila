@@ -59,3 +59,7 @@ Los diagramas generales se elaboran con **Archify** y los cuatro niveles C4 se g
 El proceso se desarrolla en el análisis; C4 permite navegar de personas y sistemas a contenedores, componentes y clases; el diseño interno detalla registro web, emisión y estados del expediente.
 
 Base documental: alcance web de SIFITUR Huamanga actualizado por solicitud del autor; GUIA-004-ASF, laboratorio IS-488; estructura del [repositorio modelo](https://github.com/devlizbethjaico/Marketplace-arquitSoft-02). El alcance de esta entrega comprende documentación y diagramas.
+
+## Sprint 02 · Primera versión funcional
+
+Esta rama parte del diseño del Sprint 01. Consulta la [especificación](specs/001-sifitur-sprint02/spec.md), el [plan](specs/001-sifitur-sprint02/plan.md), las [tareas](specs/001-sifitur-sprint02/tasks.md) y la [guía de ejecución](specs/001-sifitur-sprint02/quickstart.md). La [trazabilidad](evidencias/sprint02/trazabilidad.md) relaciona los commits y resultados con cada actividad de la consigna.

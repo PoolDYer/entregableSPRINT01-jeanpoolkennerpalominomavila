@@ -30,7 +30,7 @@ export class Emision {
   constructor(private db:BaseDatos,private objetos:Objetos,private correo:Correo,private audit:Auditoria,private padron:Padron) {}
   async procesar(id:string) {
     return this.db.transaccion(async cx=>{
-      const tarea=await this.db.una<Trabajo>('SELECT id,tipo,recurso FROM outbox WHERE id=$1 AND procesada IS NULL FOR UPDATE',[id],cx);
+      const tarea=await this.db.una<Trabajo>('SELECT id,tipo,recurso FROM outbox WHERE id=$1 AND procesada IS NULL AND agota IS NULL FOR UPDATE',[id],cx);
       if(!tarea) return;
       const acta=await this.db.una<Acta>('SELECT * FROM inspecciones WHERE id=$1 FOR UPDATE',[tarea.recurso],cx);
       if(!acta)throw new Error('Inspección no registrada');

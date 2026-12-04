@@ -1,10 +1,10 @@
 schema_version: "1.0"
 workflow:
   id: "speckit"
-  name: "Full SDD Cycle"
+  name: "Ciclo SDD"
   version: "1.0.2"
   author: "GitHub"
-  description: "Runs specify → plan → tasks → implement with review gates"
+  description: "Genera especificación, plan y tareas e implementa tras las revisiones"
 
 requires:
   # Gate verdict inputs require CLI 0.15.1 or later.
@@ -28,11 +28,11 @@ inputs:
   spec:
     type: string
     required: true
-    prompt: "Describe what you want to build"
+    prompt: "Describe lo que quieres construir"
   integration:
     type: string
     default: "auto"
-    prompt: "Integration to use (e.g. claude, copilot, gemini; 'auto' uses the project's initialized integration)"
+    prompt: "Integración de agente. El valor 'auto' usa la integración inicializada del proyecto."
   speckit_review_spec_verdict:
     type: string
     default: ""
@@ -50,7 +50,7 @@ steps:
   - id: review-spec
     type: gate
     verdict_input: speckit_review_spec_verdict
-    message: "Review the generated spec before planning."
+    message: "Revisa la especificación generada antes de planificar."
     options: [approve, reject]
     on_reject: abort
 
@@ -63,7 +63,7 @@ steps:
   - id: review-plan
     type: gate
     verdict_input: speckit_review_plan_verdict
-    message: "Review the plan before generating tasks."
+    message: "Revisa el plan antes de generar tareas."
     options: [approve, reject]
     on_reject: abort
 

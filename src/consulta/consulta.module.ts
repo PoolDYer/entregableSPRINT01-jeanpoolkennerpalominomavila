@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { Publico } from '../identidad/seguridad';
 import { diaLima } from '../infra/calendario';
+import { ReplicaLectura, ReplicaLecturaModule } from '../infra/replica';
 import { uuid, Validar } from '../infra/http';
 import { Padron, PadronModule } from '../padron/padron.module';
 import { CachePublica, CachePublicaModule } from './cache';
@@ -10,10 +11,11 @@ import { CachePublica, CachePublicaModule } from './cache';
 @ApiTags('Consulta ciudadana') @Publico()
 @Controller('publico')
 class ConsultaController {
-  constructor(private padron:Padron,private redis:CachePublica) {}
+  constructor(private padron:Padron,private redis:CachePublica,private replica:ReplicaLectura) {}
   private async consulta(q:string,id?:string) {
     const revision=await this.padron.revision();
-    return this.redis.leer('publico:'+revision!.revision+':'+diaLima()+':'+JSON.stringify([q,id]),()=>this.padron.publico(q,id));
+    const version=revision!.revision;
+    return this.redis.leer('publico:'+revision!.revision+':'+diaLima()+':'+JSON.stringify([q,id]),async()=>await this.replica.leer(version,pool=>this.padron.publico(q,id,pool))??this.padron.publico(q,id));
   }
   @Get('directorio') @Header('Cache-Control','no-store')
   async directorio(@Query('q') q:unknown,@Res({passthrough:true}) res:Response) {
@@ -29,5 +31,5 @@ class ConsultaController {
     return datos[0];
   }
 }
-@Module({imports:[PadronModule,CachePublicaModule],controllers:[ConsultaController]})
+@Module({imports:[PadronModule,CachePublicaModule,ReplicaLecturaModule],controllers:[ConsultaController]})
 export class ConsultaModule {}

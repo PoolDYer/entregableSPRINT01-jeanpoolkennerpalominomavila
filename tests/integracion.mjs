@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash,randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
 import pg from 'pg';
 
 const origen=process.env.API_URL??'http://127.0.0.1:3400';
@@ -9,6 +10,8 @@ const clave=process.env.ADMIN_PASSWORD;
 if(!clave)throw new Error('Configura ADMIN_PASSWORD');
 const caso=randomUUID().slice(0,8);
 const informe=[];
+const falloEntrega=process.env.PRUEBA_RECUPERACION==='1';
+let trabajador;
 const db=new pg.Client({connectionString:process.env.DATABASE_URL??'postgres://sifitur:desarrollo@127.0.0.1:55433/sifitur'});
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const gif=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWioAAAAASUVORK5CYII=','base64');
@@ -80,8 +83,7 @@ try{
   await post('/prestadores/'+p.id+'/formalidad',{formal:true},c);
   const qr='/publico/qr/'+p.id;
   assert.equal((await api(qr)).dato.nombre,datos.nombre);
-  const caliente=await api(qr);
-  assert.equal(caliente.r.headers.get('x-sifitur-cache'),'ACIERTO');
+  const caliente=await esperar(async()=>{const lectura=await api(qr);return lectura.r.headers.get('x-sifitur-cache')==='ACIERTO'&&lectura;});
   assert.ok(!('correo' in caliente.dato));
   await post('/prestadores/'+p.id+'/formalidad',{formal:false},c);
   await api(qr,{esperado:404});
@@ -101,12 +103,24 @@ try{
   const pares=await Promise.all([post(consulta+'/confirmar',ficha,insp.acceso),post(consulta+'/confirmar',ficha,insp.acceso)]);
   assert.deepEqual(pares.map(i=>i.id),[borrador.id,borrador.id]);
   await post(consulta+'/confirmar',{...ficha,formulario:{observacion:'distinta'}},insp.acceso,409);
+  if(falloEntrega){
+    const pendiente=await db.query("SELECT publicada,procesada FROM outbox WHERE recurso=$1 AND tipo='EMITIR'",[borrador.id]);
+    assert.deepEqual(pendiente.rows,[{publicada:null,procesada:null}]);
+    trabajador=spawn(process.execPath,['dist/worker.js'],{env:{...process.env,SMTP_PORT:'1'},stdio:'ignore',windowsHide:true});
+  }
   const emitida=await esperar(async()=>{const {dato}=await api(consulta,{token:t});return dato.estado==='EMITIDA'&&dato;},80);
   const pdf=(await api(consulta+'/acta',{token:t,binario:true})).dato;
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
   assert.equal(sha(pdf),emitida.acta_hash);
-  await esperar(()=>mensajes(mailTitular,'Acta de fiscalización SIFITUR'),80);
-  escenario('EQ-04','Confirmación concurrente, emisión asíncrona, hash y entrega comprobados');
+  if(falloEntrega){
+    const agotado=await esperar(async()=> (await db.query("SELECT intentos FROM outbox WHERE recurso=$1 AND tipo='AVISAR' AND agota IS NOT NULL",[borrador.id])).rows[0],100);
+    assert.equal(agotado.intentos,3);
+    assert.equal((await api(consulta,{token:t})).dato.estado,'EMITIDA');
+    escenario('EQ-04/EQ-11','T1 duradero sin trabajador; recuperación, tres intentos SMTP y acta conservada');
+  }else{
+    await esperar(()=>mensajes(mailTitular,'Acta de fiscalización SIFITUR'),80);
+    escenario('EQ-04','Confirmación concurrente, emisión asíncrona, hash y entrega comprobados');
+  }
   await post(consulta+'/plazo',{plazo:new Date(minutos-60_000).toISOString()},c);
   const prueba=await subir(t,p.id,'DESCARGO');
   await post('/subsanaciones',{operacion:ficha.operacion,texto:'Motivo del descargo',pruebas:[prueba.id]},otro.acceso,403);
@@ -126,10 +140,18 @@ try{
   const openapi=await (await fetch(origen+'/docs-json')).json();
   assert.ok(openapi.paths['/api/v1/inspecciones/{operacion}/confirmar']);
   assert.ok(openapi.paths['/api/v1/publico/qr/{id}']);
+  for(const [ruta,operaciones] of Object.entries(openapi.paths)){
+    for(const [metodo,detalle] of Object.entries(operaciones)){
+      if(['post','patch','put'].includes(metodo))assert.ok(detalle.requestBody?.content, 'Contrato de entrada ausente: '+metodo+' '+ruta);
+    }
+  }
   const rutas=Object.keys(openapi.paths).length;
   if(process.env.GUARDAR_EVIDENCIA==='1'){
-    await writeFile('evidencias/sprint02/integracion.json',JSON.stringify({fecha:new Date().toISOString(),caso,escenarios:informe,rutas,estado:'aprobado'},null,2)+'\n');
+    await writeFile(falloEntrega?'evidencias/sprint02/recuperacion-trabajador.json':'evidencias/sprint02/integracion.json',JSON.stringify({fecha:new Date().toISOString(),caso,escenarios:informe,rutas,estado:'aprobado'},null,2)+'\n');
     await writeFile('evidencias/sprint02/openapi.json',JSON.stringify(openapi,null,2)+'\n');
   }
   console.log(JSON.stringify({estado:'aprobado',rutas,escenarios:informe},null,2));
-}finally{await db.end();}
+}finally{
+  if(trabajador&&trabajador.exitCode===null){const salida=new Promise(resolve=>trabajador.once('exit',resolve));trabajador.kill();await salida;}
+  await db.end();
+}

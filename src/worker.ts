@@ -24,7 +24,7 @@ async function iniciar() {
       canal.ack(m);
     } catch(e) {
       try {
-        await db.pool.query("UPDATE outbox SET intentos=intentos+1,publicada=NULL,proxima=now()+interval '5 seconds',error=$1 WHERE id=$2 AND procesada IS NULL",[String(e).slice(0,1000),id]);
+        await db.pool.query("UPDATE outbox SET intentos=intentos+1,publicada=NULL,proxima=now()+interval '5 seconds',error=$1,agota=CASE WHEN tipo='AVISAR' AND intentos+1>=3 THEN now() ELSE NULL END WHERE id=$2 AND procesada IS NULL",[String(e).slice(0,1000),id]);
         canal.ack(m);
       } catch { canal.nack(m,false,true); }
     }
@@ -33,7 +33,7 @@ async function iniciar() {
   const reloj=setInterval(()=>{
     if(turno)return;
     turno=db.transaccion(async cx=>{
-      const pendientes=await db.filas<{id:string}>("SELECT id FROM outbox WHERE procesada IS NULL AND proxima<=now() AND(publicada IS NULL OR publicada<now()-interval '2 minutes') ORDER BY proxima LIMIT 30 FOR UPDATE SKIP LOCKED",[],cx);
+      const pendientes=await db.filas<{id:string}>("SELECT id FROM outbox WHERE procesada IS NULL AND agota IS NULL AND proxima<=now() AND(publicada IS NULL OR publicada<now()-interval '2 minutes') ORDER BY proxima LIMIT 30 FOR UPDATE SKIP LOCKED",[],cx);
       for(const item of pendientes) {
         canal.sendToQueue(nombre,Buffer.from(item.id),{persistent:true,messageId:item.id});
         await canal.waitForConfirms();

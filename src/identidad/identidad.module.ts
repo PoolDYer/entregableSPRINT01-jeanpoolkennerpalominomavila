@@ -1,14 +1,14 @@
-import { BadRequestException, Body, Controller, Get, Injectable, Module, NotFoundException, Param, Patch, Post, Req, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, Get, Injectable, Module, NotFoundException, Param, Patch, Post, Req, UnauthorizedException } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule, JwtService } from '@nestjs/jwt';
-import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { Auditoria, AuditoriaModule, contexto, Contexto } from '../auditoria/auditoria.module';
 import { BaseDatos, Conexion } from '../infra/db';
 import { Correo, CorreoModule } from '../infra/correo';
-import { texto, uuid, Validar } from '../infra/http';
+import { Entrada, texto, uuid, Validar } from '../infra/http';
 import { Autorizacion, Publico, roles, Roles, Solicitud, Usuario } from './seguridad';
 
 const credenciales = z.object({ email: z.string().email(), clave: z.string().min(8).max(72) }).strict();
@@ -85,8 +85,9 @@ export class Identidad {
     if ((datos.rol === 'PRESTADOR') !== Boolean(datos.prestador_id)) throw new BadRequestException('Solo el rol prestador debe vincularse a un expediente');
     const clave = await hash(datos.clave, 12);
     return this.db.transaccion(async cx => {
-      const u = await this.db.una<Usuario>('INSERT INTO usuarios(email,nombre,clave,rol,prestador_id) VALUES($1,$2,$3,$4,$5) RETURNING id,email,nombre,rol,activo,prestador_id', [datos.email.toLowerCase(), datos.nombre, clave, datos.rol, datos.prestador_id ?? null], cx);
-      await this.auditoria.registrar(cx, contexto, 'USUARIO_CREADO', u!.id);
+      const u = await this.db.una<Usuario>('INSERT INTO usuarios(email,nombre,clave,rol,prestador_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO NOTHING RETURNING id,email,nombre,rol,activo,prestador_id', [datos.email.toLowerCase(), datos.nombre, clave, datos.rol, datos.prestador_id ?? null], cx);
+      if (!u) throw new ConflictException('Ya existe una cuenta con ese correo');
+      await this.auditoria.registrar(cx, contexto, 'USUARIO_CREADO', u.id);
       return u;
     });
   }
@@ -108,14 +109,13 @@ export class Identidad {
 class AuthController {
   constructor(private s: Identidad) {}
   @Post('login') @Publico()
-  @ApiBody({ schema: { type: 'object', required: ['email','clave'], properties: { email: { type: 'string', format: 'email' }, clave: { type: 'string', format: 'password' } } } })
-  login(@Body(new Validar(credenciales)) b: z.infer<typeof credenciales>) { return this.s.login(b); }
+  login(@Entrada(credenciales) b: z.infer<typeof credenciales>) { return this.s.login(b); }
   @Post('refresh') @Publico()
-  refresh(@Body(new Validar(z.object({ renovacion: secreto }).strict())) b: { renovacion: string }) { return this.s.renovar(b.renovacion); }
+  refresh(@Entrada(z.object({ renovacion: secreto }).strict()) b: { renovacion: string }) { return this.s.renovar(b.renovacion); }
   @Post('recuperar') @Publico()
-  recuperar(@Body(new Validar(credenciales.pick({ email: true }))) b: { email: string }) { return this.s.recuperar(b.email); }
+  recuperar(@Entrada(credenciales.pick({ email: true })) b: { email: string }) { return this.s.recuperar(b.email); }
   @Post('restablecer') @Publico()
-  restablecer(@Body(new Validar(credenciales.pick({ clave: true }).extend({ token: secreto }))) b: { token: string; clave: string }) { return this.s.restablecer(b.token,b.clave); }
+  restablecer(@Entrada(credenciales.pick({ clave: true }).extend({ token: secreto })) b: { token: string; clave: string }) { return this.s.restablecer(b.token,b.clave); }
   @Get('perfil') @ApiBearerAuth()
   perfil(@Req() r: Solicitud) { return r.usuario; }
 }
@@ -127,9 +127,9 @@ class UsuariosController {
   @Get() @Roles('ADMIN_TI') listar() { return this.s.listar(); }
   @Get('inspectores') @Roles('ADMIN_TI','COORDINADOR') inspectores() { return this.s.inspectores(); }
   @Post() @Roles('ADMIN_TI')
-  crear(@Body(new Validar(nuevaCuenta)) b: z.infer<typeof nuevaCuenta>, @Req() r: Solicitud) { return this.s.crear(b,contexto(r)); }
+  crear(@Entrada(nuevaCuenta) b: z.infer<typeof nuevaCuenta>, @Req() r: Solicitud) { return this.s.crear(b,contexto(r)); }
   @Patch(':id') @Roles('ADMIN_TI')
-  cambiar(@Param('id',new Validar(uuid)) id:string,@Body(new Validar(cuentaCambio)) b:z.infer<typeof cuentaCambio>,@Req() r:Solicitud) { return this.s.cambiar(id,b,contexto(r)); }
+  cambiar(@Param('id',new Validar(uuid)) id:string,@Entrada(cuentaCambio) b:z.infer<typeof cuentaCambio>,@Req() r:Solicitud) { return this.s.cambiar(id,b,contexto(r)); }
 }
 @Module({ imports: [JwtModule.registerAsync({ useFactory: () => ({ secret: secretoJwt() }) }), AuditoriaModule, CorreoModule],
   providers: [Identidad,{provide: APP_GUARD,useClass: Autorizacion}], exports: [Identidad], controllers: [AuthController,UsuariosController] })
