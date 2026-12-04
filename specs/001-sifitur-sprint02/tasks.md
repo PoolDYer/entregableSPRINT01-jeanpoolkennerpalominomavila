@@ -70,3 +70,7 @@ comenzar sobre cada incremento y se repiten de extremo a extremo antes de cerrar
 - [x] T030 Acreditar en `tests/integracion.spec.ts` que un fallo de auditoría deshace los cambios de cuenta y que una clave de caché vence, pierde su proyección y se reconstruye. FR-002, FR-003, FR-012, SC-003.
 
 - [x] T031 Cerrar la segunda revisión de Spec Kit. Precisar códigos de QR y evidencia, plazo de descargo, resultado de riesgo y umbrales por corrida en `spec.md`, `plan.md` y `contracts/README.md`. Añadir casos de cardinalidad de auditoría de cuenta en `tests/integracion.spec.ts` y verificar antes de T028. FR-002, FR-003, FR-006, FR-009, FR-011, FR-012, SC-001, SC-003, SC-004.
+
+## Fase 12 — Convergencia de la verificación local
+
+- [ ] T032 Reproducir SC-002 en la instancia local arrancada desde `.env`: adaptar `tests/recuperacion.mjs` para recuperar desde la base PostgreSQL y el depósito S3 configurados en ese laboratorio, conservar los valores predeterminados y limitar el ensayo al Compose local. Verificar que la restauración en una copia temporal conserva las huellas SHA-256 de foto, firma y acta. Registrar el comando en `quickstart.md` y el resultado en `convergencia.md`. SC-002, principio V (cumplimiento parcial).
