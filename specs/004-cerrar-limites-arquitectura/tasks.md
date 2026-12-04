@@ -7,3 +7,7 @@
 
 T001 y T002 se implementan juntas. T003 puede completarse de forma independiente.
 T004 valida el código y el cierre.
+
+## Convergencia documental
+
+- [ ] T005 Alinear el alcance de proveedores del Sprint 01 y del plan vigente. Regenerar fuentes, visores, imágenes y validación documental. FR-004.

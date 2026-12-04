@@ -14,3 +14,9 @@
 - **FR-004** Documentar una implementación futura y sus criterios verificables para ADR-004 y ADR-008.
 - **SC-001** La prueba arquitectónica detecta accesos directos desde controladores y entre módulos a adaptadores de otro módulo.
 - **SC-002** El OpenAPI completo coincide con la versión anterior y pasan compilación, Jest y el recorrido local de Stitch.
+
+## Cambio de alcance de las integraciones
+
+El plan institucional contempla el directorio de MINCETUR, cartografía GIS y
+notificaciones. Se conserva el RUC como dato del padrón. La documentación,
+los modelos y las exportaciones deben mostrar el mismo alcance.

@@ -8,3 +8,8 @@ outbox. Los informes reciben un puerto para generar Excel y PDF.
 La constitución exige preservar autorización, transacciones y custodia.
 La propuesta de ADR-004 y ADR-008 especifica etapas y pruebas sin ejecutar
 cambios de infraestructura.
+
+## Actualización documental
+
+Modificar las fuentes del Sprint 01 y el plan técnico vigente, regenerar
+los diagramas afectados desde Archify y Structurizr y ejecutar el verificador.
