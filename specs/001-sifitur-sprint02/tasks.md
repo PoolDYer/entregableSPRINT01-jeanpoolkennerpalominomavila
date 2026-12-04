@@ -68,3 +68,5 @@ comenzar sobre cada incremento y se repiten de extremo a extremo antes de cerrar
 
 - [x] T029 Alinear `spec.md`, `plan.md` y el contrato con la auditoría independiente de Spec Kit. Explicitar TTL, campos públicos, ventana de medición, verificación asíncrona y regla de réplica, fecha de RF07 y custodia SHA-256 para foto, firma y acta. Vincular las pruebas de reglas, HTTP, recuperación y costos a cada criterio. FR-006, FR-008, FR-009, FR-010, FR-012, SC-001, SC-003, SC-004.
 - [x] T030 Acreditar en `tests/integracion.spec.ts` que un fallo de auditoría deshace los cambios de cuenta y que una clave de caché vence, pierde su proyección y se reconstruye. FR-002, FR-003, FR-012, SC-003.
+
+- [ ] T031 Cerrar la segunda revisión de Spec Kit. Precisar códigos de QR y evidencia, plazo de descargo, resultado de riesgo y umbrales por corrida en `spec.md`, `plan.md` y `contracts/README.md`. Añadir casos de cardinalidad de auditoría de cuenta en `tests/integracion.spec.ts` y verificar antes de T028. FR-002, FR-003, FR-006, FR-009, FR-011, FR-012, SC-001, SC-003, SC-004.
