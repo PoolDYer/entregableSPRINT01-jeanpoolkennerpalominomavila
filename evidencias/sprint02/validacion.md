@@ -82,3 +82,28 @@ Remove-Item Env:TOKEN_COORDINADOR
 El token sintético permite completar ambos períodos de medición sin cambiar el
 tiempo de vigencia de las sesiones que emite la aplicación. La medición nominal
 combina lecturas QR y escrituras de metadatos con una proporción 95/5.
+
+
+## Revalidación de la versión final — 2026-12-04
+
+La API medida se compiló en `ad60eed`, con Redis y réplica PostgreSQL de lectura
+habilitados. Los commits posteriores de esta revisión cambiaron documentación,
+pruebas y evidencias. Git confirmó que el código de API, portales y migraciones
+conservó el mismo contenido.
+
+| Corrida | Resultado |
+|---|---|
+| Nominal, 5 min de calentamiento y 30 min medidos | 36 001 solicitudes durante la medición. P95 lectura 7,99 ms, escritura 21,95 ms. Error 0 % e iteraciones perdidas 0. Los cuatro umbrales pasaron. |
+| Estrés progresivo, corrida separada | 2 000 usuarios virtuales, 103 699 solicitudes, P95 36,72 ms y error 0 %. Pasó el umbral de errores del estrés. |
+
+Se registraron 37 muestras de CPU y memoria de API, primaria, réplica y Redis.
+El generador y los servicios se ejecutaron en el mismo host. Se realizaron también
+regresiones puntuales con el mismo entorno local durante la ventana nominal.
+Jest aprobó 18 pruebas en cuatro suites y obtuvo 82,85 % de cobertura de líneas.
+El contrato de riesgo incluye fecha de evaluación y la regresión HTTP verifica
+su formato. Las pruebas añadidas verifican cardinalidad de auditoría, rollback
+del alta y expiración y reconstrucción de caché.
+
+[Nominal final](carga-final-nominal.json) · [Estrés final](carga-final-2000-vus.json) ·
+[Recursos finales](recursos-carga-final.jsonl) · [Cobertura](cobertura.json) ·
+[OpenAPI](openapi.json)
