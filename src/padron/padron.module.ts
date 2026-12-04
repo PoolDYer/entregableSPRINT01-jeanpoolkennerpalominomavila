@@ -128,8 +128,19 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
       return { actualizado:true };
     });
   }
-  publico(q:string,id?:string,cx:Conexion=this.db.pool) {
-    return this.db.filas('SELECT p.id,p.nombre,p.categoria,p.direccion,p.distrito,p.latitud,p.longitud,p.actualizado AS fecha_actualizacion,true AS formal FROM prestadores p WHERE p.formal AND ($1::uuid IS NULL OR p.id=$1) AND (($2::text=\'\') OR p.nombre ILIKE \'%\' || $2 || \'%\') AND NOT EXISTS(SELECT 1 FROM documentos d WHERE d.prestador_id=p.id AND d.vence<$3) ORDER BY p.nombre LIMIT 40',[id ?? null,q,diaLima()],cx);
+  publico(q:string,id?:string,cx:Conexion=this.db.pool,filtros={categoria:'',distrito:''}) {
+    return this.db.filas(`
+      SELECT p.id,p.nombre,p.categoria,p.direccion,p.distrito,p.latitud,p.longitud,
+        p.actualizado AS fecha_actualizacion,true AS formal
+      FROM prestadores p
+      WHERE p.formal AND ($1::uuid IS NULL OR p.id=$1)
+        AND ($2='' OR CASE WHEN $2 ~ '^[0-9]{11}$' THEN p.ruc=$2
+          ELSE position(lower($2) in lower(p.nombre))>0 OR position(lower($2) in lower(p.razon))>0 END)
+        AND ($4='' OR lower(p.categoria)=lower($4))
+        AND ($5='' OR lower(p.distrito)=lower($5))
+        AND NOT EXISTS(SELECT 1 FROM documentos d WHERE d.prestador_id=p.id AND d.vence<$3)
+      ORDER BY p.nombre LIMIT 40
+    `,[id??null,q,diaLima(),filtros.categoria,filtros.distrito],cx);
   }
 }
 

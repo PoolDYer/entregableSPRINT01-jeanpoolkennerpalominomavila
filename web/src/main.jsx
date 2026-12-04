@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import QRCode from 'qrcode';
 import './estilos.css';
+import {Administracion,Coordinacion,Expediente,InspeccionGuiada,MisRutas} from './vistas.jsx';
 
 const base=(import.meta.env.VITE_API_URL??'http://localhost:3400')+'/api/v1';
 const portal=import.meta.env.VITE_PUBLIC_URL??'http://localhost:3200';
@@ -51,6 +52,7 @@ function Mapa({geojson}){
 function App(){
   const [sesion,setSesion]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('sifitur')??'null');}catch{return null;}});
   const [vista,setVista]=useState('');
+  const [visita,setVisita]=useState(null);
   const [resultado,setResultado]=useState(null);
   const [mensaje,setMensaje]=useState(null);
   const [ocupado,setOcupado]=useState(false);
@@ -60,9 +62,9 @@ function App(){
   const guardar=s=>{setSesion(s);if(s)sessionStorage.setItem('sifitur',JSON.stringify(s));else sessionStorage.removeItem('sifitur');};
   const tabs={
     ADMIN_TI:[['usuarios','Usuarios'],['padron','Padrón'],['auditoria','Auditoría'],['indicadores','Indicadores']],
-    COORDINADOR:[['padron','Padrón y vigencias'],['rutas','Operativos y rutas'],['actas','Actas'],['descargos','Subsanaciones'],['indicadores','Indicadores']],
+    COORDINADOR:[['rutas','Operativos y rutas'],['padron','Padrón y vigencias'],['actas','Actas'],['descargos','Subsanaciones'],['indicadores','Indicadores']],
     INSPECTOR:[['rutas','Mis rutas'],['inspeccion','Fiscalización']],
-    PRESTADOR:[['padron','Mi expediente'],['actas','Mis actas'],['descargos','Mis descargos']],
+    PRESTADOR:[['padron','Mi expediente']],
   }[rol]??[];
   async function api(ruta,metodo='GET',datos){
     const op={method:metodo,body:datos instanceof FormData?datos:datos===undefined?undefined:JSON.stringify(datos)};
@@ -92,16 +94,23 @@ function App(){
     return {archivo};
   }
 
-  return <><header><div><strong>SIFITUR</strong> Huamanga</div><a href={portal}>Portal ciudadano</a>{sesion&&<button type="button" onClick={()=>{guardar(null);cambiar('');}}>Salir</button>}</header><main>
+  const integrada=vista==='usuarios'||vista==='auditoria'||vista==='rutas'||(vista==='padron'&&rol==='PRESTADOR')||(vista==='inspeccion'&&visita);
+  return <><a className="salto" href="#contenido">Ir al contenido</a>
+  <header className="cabecera"><a className="marca" href="/"><strong>SIFITUR</strong><small>DIRCETUR AYACUCHO</small></a><span className="area">Dirección de Fiscalización Turística</span><a href={portal}>Portal ciudadano</a>{sesion&&<button type="button" onClick={()=>{guardar(null);cambiar('');setVisita(null);}}>Salir</button>}</header>
+  <div className={sesion?'distribucion':'acceso'}>
+  {sesion&&<aside className="lateral"><p className="ceja">GESTIÓN INSTITUCIONAL</p><nav aria-label="Secciones">{tabs.map(([id,t])=><button type="button" key={id} aria-current={vista===id?'page':undefined} onClick={()=>cambiar(id)}>{t}</button>)}</nav><div className="perfil"><strong>{sesion.usuario.nombre}</strong><small>{rol.replace('_',' ')}</small></div></aside>}
+  <main id="contenido">
     {!sesion?<><h1>{token?'Cambiar contraseña':'Consola de fiscalización'}</h1><div className="rejilla">{token?ed('Restablecer acceso',[campo('clave','Nueva contraseña','password')],async d=>{const r=await json('/auth/restablecer','POST',{...d,token});history.replaceState(null,'','/');return r;},'Restablecer'):<>
       {ed('Ingresar',[campo('email','Correo','email'),campo('clave','Contraseña','password')],async d=>{guardar(await json('/auth/login','POST',d));return null;},'Iniciar sesión')}
       {ed('Recuperar acceso',[campo('email','Correo','email')],d=>json('/auth/recuperar','POST',d),'Enviar enlace')}
     </>}</div></>:<>
-    <h1>{tabs.find(([id])=>id===vista)?.[1]??'Consola institucional'}</h1><p>{sesion.usuario.nombre}</p>
-    <nav aria-label="Secciones">{tabs.map(([id,t])=><button type="button" key={id} aria-current={vista===id?'page':undefined} onClick={()=>cambiar(id)}>{t}</button>)}</nav>
-    <div className="rejilla" aria-busy={ocupado}>
-    {vista==='usuarios'&&<><section>{boton('Listar usuarios',()=>json('/usuarios'))}</section>{ed('Crear usuario',[campo('nombre','Nombre'),campo('email','Correo','email'),campo('clave','Contraseña','password'),selector('rol','Rol',roles),campo('prestador_id','ID prestador (si corresponde)','text',{opcional:true})],d=>json('/usuarios','POST',d))}{ed('Modificar cuenta',[idCampo('id','ID de usuario'),selector('rol','Rol',roles),selector('activo','Estado',['Activo','Inactivo'])],d=>json('/usuarios/'+d.id,'PATCH',{rol:d.rol,activo:d.activo==='Activo'}))}</>}
-    {vista==='padron'&&(rol==='PRESTADOR'?<section>{boton('Consultar expediente',()=>json('/prestadores/'+sesion.usuario.prestador_id))}</section>:<>
+    {!integrada&&<div className="cabecera-vista"><div><p className="ceja">DIRCETUR AYACUCHO</p><h1>{tabs.find(([id])=>id===vista)?.[1]??'Consola institucional'}</h1></div></div>}
+    {(vista==='usuarios'||vista==='auditoria')&&<Administracion key={vista} json={json} vista={vista} ir={cambiar}/>}
+    {vista==='rutas'&&(rol==='INSPECTOR'?<MisRutas json={json} empezar={(ruta,visita)=>{setVisita({ruta,visita});cambiar('inspeccion');}}/>:<Coordinacion json={json}/>)}
+    {vista==='padron'&&rol==='PRESTADOR'&&<Expediente usuario={sesion.usuario} json={json} cargar={cargar} descargar={descargar}/>}
+    {vista==='inspeccion'&&visita&&<InspeccionGuiada key={visita.ruta.id+visita.visita.id} contexto={visita} json={json} cargar={cargar} volver={()=>{setVisita(null);cambiar('rutas');}}/>}
+    {!integrada&&<div className="rejilla" aria-busy={ocupado}>
+    {vista==='padron'&&<>
       <section>{boton('Consultar padrón',()=>json('/prestadores'))}{rol==='COORDINADOR'&&boton('Mis avisos de vencimiento',()=>json('/prestadores/avisos'))}</section>
       {ed('Consultar un local',[idCampo('id','ID del establecimiento')],d=>json('/prestadores/'+d.id),'Consultar')}
       {rol==='COORDINADOR'&&<>{ed('Registrar local',local,d=>json('/prestadores','POST',d))}{ed('Actualizar local',[idCampo('id','ID del establecimiento'),...local],d=>json('/prestadores/'+d.id,'PATCH',body(d,local.map(f=>f.id))))}
@@ -109,23 +118,16 @@ function App(){
       {ed('Publicar o revocar formalidad',[idCampo('id','ID del establecimiento'),selector('estado','Acción',['Publicar','Revocar'])],async d=>{const r=await json('/prestadores/'+d.id+'/formalidad','POST',{formal:d.estado==='Publicar'});return r.formal?{...r,qr:await QRCode.toDataURL(portal+'/qr/'+d.id),enlace:portal+'/qr/'+d.id}:r;})}
       {ed('Evaluar riesgo',[idCampo('id','ID del establecimiento')],d=>json('/prestadores/'+d.id+'/riesgo'),'Evaluar')}
       {ed('Actualizar antecedentes',[idCampo('id','ID del establecimiento'),...['clausuras','infracciones','denuncias','aforo'].map(f=>campo(f,f,'number'))],({id,...d})=>json('/prestadores/'+id+'/antecedentes','PATCH',d))}</>}
-    </>)}
-    {vista==='rutas'&&<><section>{rol==='INSPECTOR'?boton('Consultar mis rutas',()=>json('/rutas/mias')):<>{boton('Consultar operativos',()=>json('/operativos'))}{boton('Consultar inspectores',()=>json('/usuarios/inspectores'))}</>}</section>{rol==='COORDINADOR'&&<>
-      {ed('Programar operativo',[campo('nombre','Nombre'),campo('inicio','Inicio','datetime-local'),campo('fin','Fin','datetime-local'),campo('coordenadas','Anillo de coordenadas GeoJSON','textarea')],({coordenadas,...d})=>json('/operativos','POST',{...d,poligono:{type:'Polygon',coordinates:[JSON.parse(coordenadas)]}}))}
-      {ed('Asignar o actualizar ruta',[idCampo('id','ID del operativo'),idCampo('inspector','ID del inspector'),campo('prestadores','IDs de prestadores separados por coma'),campo('version','Versión actual (0 para alta)','number',{valor:0})],({id,...d})=>json('/operativos/'+id+'/rutas','POST',{...d,prestadores:d.prestadores.split(',').map(s=>s.trim())}))}</>}</>}
+    </>}
     {vista==='inspeccion'&&<><section>{boton('Mis inspecciones',()=>json('/inspecciones'))}{boton('Generar ID de operación',()=>{const id=crypto.randomUUID();setOperacion(id);return {operacion:id};})}</section>{ed('Cargar fotografía o firma',evidencia.filter(f=>f.id!=='tipo').toSpliced(1,0,selector('tipo','Tipo',['FOTO','FIRMA'])),d=>cargar(d))}
       <Editor key={operacion} titulo="Guardar borrador" campos={ficha.map(f=>f.id==='operacion'?{...f,valor:operacion}:f)} mostrar={mostrar} enviar={({observacion,...d})=>json('/inspecciones','POST',{...d,formulario:{observacion}})}/>
       {ed('Confirmar borrador',[idCampo('id','ID de operación')],async d=>{const r=await json('/inspecciones/'+d.id);return json('/inspecciones/'+d.id+'/confirmar','POST',body(r,['operacion','prestador_id','ruta_id','version','formulario','foto','firma']));},'Confirmar')}</>}
     {vista==='actas'&&<><section>{boton('Consultar inspecciones',()=>json('/inspecciones'))}</section>{ed('Descargar acta',[idCampo('id','ID de operación')],d=>descargar('/inspecciones/'+d.id+'/acta','acta.pdf'),'Descargar')}{rol==='COORDINADOR'&&<>{ed('Fijar plazo',[idCampo('id','ID de operación'),campo('plazo','Plazo','datetime-local')],({id,...d})=>json('/inspecciones/'+id+'/plazo','POST',d))}{ed('Anular acta',[idCampo('id','ID de operación'),campo('motivo','Motivo')],({id,...d})=>json('/inspecciones/'+id+'/anular','POST',d),'Anular')}</>}</>}
-    {vista==='descargos'&&<><section>{boton('Consultar descargos',()=>json('/subsanaciones'))}</section>{rol==='PRESTADOR'?<>
-      {ed('Adjuntar prueba',[{...idCampo('prestador_id','Mi ID de prestador'),valor:sesion.usuario.prestador_id},campo('archivo','Archivo de prueba','file')],d=>cargar(d,'DESCARGO'))}
-      {ed('Presentar descargo',[idCampo('operacion','ID de operación'),campo('texto','Descargo','textarea'),campo('pruebas','IDs de pruebas separados por coma')],d=>json('/subsanaciones','POST',{...d,pruebas:d.pruebas.split(',').map(s=>s.trim())}),'Presentar')}
-    </>:ed('Evaluar descargo',[idCampo('id','ID de descargo'),selector('decision','Decisión',['SUBSANADO','RECHAZADO']),campo('motivo','Motivo')],({id,...d})=>json('/subsanaciones/'+id+'/evaluar','POST',d),'Evaluar')}</>}
-    {vista==='auditoria'&&<section>{boton('Consultar bitácora',()=>json('/auditoria'))}</section>}
+    {vista==='descargos'&&<><section>{boton('Consultar descargos',()=>json('/subsanaciones'))}</section>{ed('Evaluar descargo',[idCampo('id','ID de descargo'),selector('decision','Decisión',['SUBSANADO','RECHAZADO']),campo('motivo','Motivo')],({id,...d})=>json('/subsanaciones/'+id+'/evaluar','POST',d),'Evaluar')}</>}
     {vista==='indicadores'&&<>{ed('Filtrar indicadores',['distrito','desde','hasta'].map((id,i)=>campo(id,['Distrito','Desde','Hasta'][i],i?'date':'text',{opcional:true})),d=>json('/indicadores?'+new URLSearchParams(d)),'Consultar')}{ed('Exportar indicadores',[selector('formato','Formato',['xlsx','pdf','geojson']),...['distrito','desde','hasta'].map((id,i)=>campo(id,['Distrito','Desde','Hasta'][i],i?'date':'text',{opcional:true}))],({formato,...d})=>descargar('/indicadores/exportar/'+formato+'?'+new URLSearchParams(d),'indicadores.'+formato),'Descargar')}</>}
-    </div></>}
+    </div>}</>}
     {mensaje&&<p role={mensaje.error?'alert':'status'} className={mensaje.error?'error':'bien'}>{mensaje.texto}</p>}
     {resultado&&<section aria-label="Resultado"><h2>Resultado</h2>{Array.isArray(resultado)?<Listado filas={resultado}/>:resultado.geojson?<><dl><dt>Establecimientos</dt><dd>{resultado.total}</dd><dt>Cobertura</dt><dd>{resultado.cobertura.toFixed(2)} %</dd><dt>Informales</dt><dd>{resultado.informales}</dd><dt>Fecha de corte</dt><dd>{resultado.corte}</dd></dl><Mapa geojson={resultado.geojson}/></>:resultado.qr?<><img width="160" height="160" src={resultado.qr} alt="Código QR de formalidad"/><p><a href={resultado.enlace}>Abrir ficha ciudadana</a></p></>:<><Listado filas={[resultado]}/>{resultado.documentos&&<Listado filas={resultado.documentos}/>}{resultado.datos&&<Listado filas={Object.entries(resultado.datos).map(([indicador,valor])=>({indicador,valor,puntaje:resultado.desglose?.[indicador]??null}))}/>}</>}</section>}
-  </main></>;
+  </main></div></>;
 }
 createRoot(document.getElementById('raiz')).render(<App/>);

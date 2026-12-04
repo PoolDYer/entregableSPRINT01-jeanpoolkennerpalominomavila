@@ -27,7 +27,7 @@ with sync_playwright() as playwright:
     expect(consola.get_by_role("heading", name="Usuarios", exact=True)).to_be_visible()
     consola.get_by_role("button", name="Listar usuarios").click()
     expect(consola.get_by_text("admin@sifitur.test", exact=True)).to_be_visible()
-    consola.get_by_role("button", name="Auditoría").click()
+    consola.get_by_role("navigation", name="Secciones").get_by_role("button", name="Auditoría", exact=True).click()
     consola.get_by_role("button", name="Consultar bitácora").click()
     expect(consola.get_by_role("region", name="Resultado")).to_be_visible()
     navegador.close()

@@ -35,7 +35,19 @@ export class Operativos {
       return resultado;
     });
   }
-  propias(id:string){return this.db.filas('SELECT r.*,o.nombre,o.inicio,o.fin,o.poligono FROM rutas r JOIN operativos o ON o.id=r.operativo_id WHERE r.inspector_id=$1 ORDER BY o.inicio DESC',[id]);}
+  rutas(id:string){return this.db.filas('SELECT id,inspector_id,prestadores,version FROM rutas WHERE operativo_id=$1 ORDER BY id',[id]);}
+  propias(id:string){
+    return this.db.filas(`
+      SELECT r.*,o.nombre,o.inicio,o.fin,o.poligono,
+        (SELECT coalesce(json_agg(json_build_object('id',p.id,'nombre',p.nombre,
+          'direccion',p.direccion,'distrito',p.distrito,'categoria',p.categoria,
+          'latitud',p.latitud,'longitud',p.longitud) ORDER BY visita.orden),'[]'::json)
+         FROM unnest(r.prestadores) WITH ORDINALITY AS visita(id,orden)
+         JOIN prestadores p ON p.id=visita.id) AS visitas
+      FROM rutas r JOIN operativos o ON o.id=r.operativo_id
+      WHERE r.inspector_id=$1 ORDER BY o.inicio DESC
+    `,[id]);
+  }
   autorizada(inspector:string,prestador:string,ruta:string,version:number,cx:Conexion=this.db.pool){
     return this.db.una('SELECT r.id FROM rutas r JOIN operativos o ON o.id=r.operativo_id WHERE r.id=$1 AND r.inspector_id=$2 AND $3=ANY(r.prestadores) AND r.version=$4 AND now() BETWEEN o.inicio AND o.fin FOR SHARE OF r',[ruta,inspector,prestador,version],cx);
   }
@@ -50,6 +62,7 @@ class OperativosController {
   constructor(private s:Operativos) {}
   @Get('operativos') @Roles('COORDINADOR') listar(){return this.s.listar();}
   @Post('operativos') @Roles('COORDINADOR') crear(@Entrada(operativo) b:z.infer<typeof operativo>,@Req() r:Solicitud){return this.s.crear(b,contexto(r));}
+  @Get('operativos/:id/rutas') @Roles('COORDINADOR') rutas(@Param('id',new Validar(uuid)) id:string){return this.s.rutas(id);}
   @Post('operativos/:id/rutas') @Roles('COORDINADOR') asignar(@Param('id',new Validar(uuid)) id:string,@Entrada(ruta) b:z.infer<typeof ruta>,@Req() r:Solicitud){return this.s.asignar(id,b,contexto(r));}
   @Get('rutas/mias') @Roles('INSPECTOR') propias(@Req() r:Solicitud){return this.s.propias(r.usuario.id);}
 }

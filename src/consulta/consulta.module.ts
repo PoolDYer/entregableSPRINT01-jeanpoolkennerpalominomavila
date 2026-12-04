@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Module, NotFoundException, Param, Query, Res } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { createHash } from 'node:crypto';
 import { Response } from 'express';
 import { Publico } from '../identidad/seguridad';
 import { diaLima } from '../infra/calendario';
@@ -12,14 +13,20 @@ import { CachePublica, CachePublicaModule } from './cache';
 @Controller('publico')
 class ConsultaController {
   constructor(private padron:Padron,private redis:CachePublica,private replica:ReplicaLectura) {}
-  private async consulta(q:string,id?:string) {
+  private async consulta(q:string,id?:string,filtros={categoria:'',distrito:''}) {
     const revision=await this.padron.revision();
     const version=revision!.revision;
-    return this.redis.leer('publico:'+revision!.revision+':'+diaLima()+':'+JSON.stringify([q,id]),async()=>await this.replica.leer(version,pool=>this.padron.publico(q,id,pool))??this.padron.publico(q,id));
+    const termino=/^\d{11}$/.test(q)?createHash('sha256').update(q).digest('hex'):q;
+    const parametros=filtros.categoria||filtros.distrito?[termino,id,filtros]:[termino,id];
+    return this.redis.leer('publico:'+version+':'+diaLima()+':'+JSON.stringify(parametros),async()=>await this.replica.leer(version,pool=>this.padron.publico(q,id,pool,filtros))??this.padron.publico(q,id,undefined,filtros));
   }
   @Get('directorio') @Header('Cache-Control','no-store')
-  async directorio(@Query('q') q:unknown,@Res({passthrough:true}) res:Response) {
-    const {datos,cache}=await this.consulta(typeof q==='string'?q.trim().slice(0,100):'');
+  @ApiQuery({name:'q',required:false,type:String})
+  @ApiQuery({name:'categoria',required:false,type:String})
+  @ApiQuery({name:'distrito',required:false,type:String})
+  async directorio(@Query('q') q:unknown,@Query('categoria') categoria:unknown,@Query('distrito') distrito:unknown,@Res({passthrough:true}) res:Response) {
+    const normalizar=(valor:unknown)=>typeof valor==='string'?valor.trim().slice(0,100):'';
+    const {datos,cache}=await this.consulta(normalizar(q),undefined,{categoria:normalizar(categoria),distrito:normalizar(distrito)});
     res.setHeader('X-Sifitur-Cache',cache);
     return datos;
   }

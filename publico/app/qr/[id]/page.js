@@ -1,8 +1,13 @@
+import {consultar} from '../../directorio.js';
+
 export const dynamic='force-dynamic';
-const base=process.env.API_URL??'http://127.0.0.1:3400';
 export default async function Verificar({params}){
   const {id}=await params;
-  let ficha=null,fallo=false;
-  try {const r=await fetch(base+'/api/v1/publico/qr/'+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(4000)});if(r.ok)ficha=await r.json();else fallo=![400,404].includes(r.status);}catch{fallo=true;}
-  return <><p><a href="/">Volver al directorio</a></p><h1>Verificación de formalidad</h1>{fallo?<p role="alert">No se pudo verificar en este momento.</p>:!ficha?<p>Este código no acredita formalidad vigente.</p>:<article><strong>Formalidad vigente</strong><h2>{ficha.nombre}</h2><p>{ficha.categoria} · {ficha.distrito}</p><p>{ficha.direccion}</p><p>Actualización: {new Date(ficha.fecha_actualizacion).toLocaleDateString('es-PE',{timeZone:'America/Lima'})}</p></article>}</>;
+  const {datos:ficha,estado}=await consultar('/qr/'+encodeURIComponent(id));
+  const fallo=!ficha&&![400,404].includes(estado);
+  return <div className="pagina pagina-ficha"><a href="/directorio">← Volver al directorio</a><p className="sobrelinea">VERIFICACIÓN DE PRESTADOR</p>
+    {ficha?<><article className="tarjeta ficha"><span className="sello">Formalidad vigente</span><h1>{ficha.nombre}</h1><p className="introduccion">{ficha.categoria} · {ficha.distrito}</p></article>
+      <section className="tarjeta"><h2>Vigencia y datos del establecimiento</h2><dl><div><dt>Dirección</dt><dd>{ficha.direccion}</dd></div><div><dt>Distrito</dt><dd>{ficha.distrito}</dd></div><div><dt>Actualización del registro</dt><dd>{new Date(ficha.fecha_actualizacion).toLocaleDateString('es-PE',{timeZone:'America/Lima'})}</dd></div></dl></section></>
+      :<article className="tarjeta"><h1>Verificación de formalidad</h1>{fallo?<p role="alert">No se pudo verificar en este momento.</p>:<p>Este código no acredita formalidad vigente.</p>}</article>}
+  </div>;
 }
