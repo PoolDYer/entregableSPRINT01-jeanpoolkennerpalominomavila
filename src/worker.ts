@@ -24,7 +24,8 @@ export async function iniciar() {
   const inspecciones=app.get(DespachoInspecciones),emision=app.get(ProcesarActaCasoUso);
   const conexion=await amqp.connect(urlRabbit());
   const canal=await conexion.createConfirmChannel();
-  await canal.assertQueue(nombre,{durable:true});
+  const colaQuorum=process.env.RABBITMQ_QUORUM==='true';
+  await canal.assertQueue(nombre,colaQuorum?{durable:true,arguments:{'x-queue-type':'quorum'}}:{durable:true});
   await canal.prefetch(1);
   await canal.consume(nombre,async m=>{
     if(!m)return;

@@ -1,0 +1,128 @@
+# Demo en una instancia EC2. Solo Caddy publica puertos.
+x-backend: &backend
+  image: sifitur-demo-backend
+
+x-db: &db
+  DATABASE_URL: "postgresql://sifitur:${DEMO_DB_PASSWORD:?}@postgres:5432/sifitur"
+
+x-evidencias: &evidencias
+  S3_ENDPOINT: ${S3_ENDPOINT:-https://s3.us-east-005.backblazeb2.com}
+  S3_REGION: ${S3_REGION:-us-east-005}
+  S3_BUCKET: ${S3_BUCKET:-sifitur-render}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_AUTO_CREATE_BUCKET: "false"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sifitur
+      POSTGRES_DB: sifitur
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sifitur -d sifitur"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  rabbit:
+    image: rabbitmq:4.2-alpine
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: sifitur
+      RABBITMQ_DEFAULT_PASS: ${DEMO_AMQP_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes: ["rabbit:/var/lib/rabbitmq"]
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["deploy/aws/migrar.cjs"]
+    environment:
+      <<: *db
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: deploy/aws/Dockerfile
+      target: backend
+    environment:
+      <<: [*db, *evidencias]
+      HOST: 0.0.0.0
+      JWT_SECRET: ${JWT_SECRET:?}
+      REDIS_URL: redis://redis:6379
+      WEB_URL: https://consola.${DEMO_DOMAIN:?}
+      PUBLIC_URL: https://portal.${DEMO_DOMAIN:?}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  portal:
+    image: sifitur-demo-portal
+    build:
+      context: .
+      dockerfile: deploy/aws/Dockerfile
+      target: portal
+    environment:
+      API_URL: http://api:3400
+      WEB_URL: https://consola.${DEMO_DOMAIN:?}
+    depends_on: [api]
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["dist/worker.js"]
+    environment:
+      <<: [*db, *evidencias]
+      AMQP_URL: amqp://sifitur:${DEMO_AMQP_PASSWORD:?}@rabbit:5672
+      RABBITMQ_QUORUM: "true"
+      SIFITUR_DEMO_SINK: ${SIFITUR_DEMO_SINK:-true}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbit:
+        condition: service_healthy
+    restart: unless-stopped
+
+  edge:
+    image: sifitur-demo-edge
+    build:
+      context: .
+      dockerfile: deploy/aws/Dockerfile
+      target: demo-edge
+      args:
+        VITE_API_URL: https://api.${DEMO_DOMAIN:?}
+        VITE_PUBLIC_URL: https://portal.${DEMO_DOMAIN:?}
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?}
+      TLS_EMAIL: ${TLS_EMAIL:?}
+    ports: ["80:80", "443:443"]
+    depends_on: [api, portal]
+    volumes: ["caddy:/data"]
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  rabbit:
+  caddy:

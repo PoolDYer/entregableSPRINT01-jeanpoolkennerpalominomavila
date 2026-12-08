@@ -1,0 +1,114 @@
+name: Despliegue AWS de evaluación
+
+on:
+  push:
+    branches: [sprint03-completo]
+  workflow_dispatch:
+    inputs:
+      pruebas_remotas:
+        description: Ejecutar Playwright y k6 en el entorno AWS de evaluación
+        type: boolean
+        default: false
+
+concurrency:
+  group: sifitur-aws-evaluacion
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: |
+      github.ref == 'refs/heads/sprint03-completo' &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-aws]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    environment: aws-evaluacion
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_VAR_region: ${{ vars.AWS_REGION }}
+      TF_VAR_name: ${{ vars.AWS_STACK_NAME || 'sifitur-evaluacion' }}
+      TF_VAR_domain: ${{ vars.AWS_EVAL_DOMAIN }}
+      TF_VAR_zone_id: ${{ vars.AWS_ROUTE53_ZONE_ID }}
+      TF_VAR_external_secret_arn: ${{ vars.AWS_SIFITUR_SECRET_ARN }}
+      TF_VAR_image_tag: ${{ github.sha }}
+      TF_VAR_send_real_email: ${{ vars.AWS_SEND_REAL_EMAIL || 'false' }}
+      TF_STATE_BUCKET: ${{ vars.AWS_TF_STATE_BUCKET }}
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Cargar estado y preparar repositorios ECR
+        run: |
+          : "${TF_STATE_BUCKET:?}" "${TF_VAR_domain:?}" "${TF_VAR_zone_id:?}" "${TF_VAR_external_secret_arn:?}"
+          terraform -chdir=infra/aws init -input=false \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=$TF_VAR_name/terraform.tfstate" \
+            -backend-config="region=$AWS_REGION" -backend-config="use_lockfile=true" -backend-config="encrypt=true"
+          terraform -chdir=infra/aws apply -input=false -auto-approve '-target=aws_ecr_repository.app'
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Publicar imágenes de la versión
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          for componente in backend portal; do
+            repo="$TF_VAR_name/$componente"
+            if aws ecr describe-images --repository-name "$repo" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+              continue
+            fi
+            imagen="$REGISTRY/$repo:$GITHUB_SHA"
+            docker build --file deploy/aws/Dockerfile --target "$componente" --tag "$imagen" .
+            docker push "$imagen"
+          done
+      - name: Planificar, migrar y desplegar
+        id: desplegar
+        run: |
+          terraform -chdir=infra/aws plan -input=false -out=release.tfplan
+          terraform -chdir=infra/aws apply -input=false release.tfplan
+          api=$(terraform -chdir=infra/aws output -raw api_url)
+          web=$(terraform -chdir=infra/aws output -raw web_url)
+          portal=$(terraform -chdir=infra/aws output -raw portal_url)
+          printf 'api=%s\nweb=%s\nportal=%s\n' "$api" "$web" "$portal" >> "$GITHUB_OUTPUT"
+      - name: Compilar consola para AWS
+        env:
+          VITE_API_URL: ${{ steps.desplegar.outputs.api }}
+          VITE_PUBLIC_URL: ${{ steps.desplegar.outputs.portal }}
+          VITE_GIS_TILE_URL: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+        run: |
+          npm ci
+          npm run build --workspace web
+      - name: Publicar consola e invalidar CDN
+        run: |
+          bucket=$(terraform -chdir=infra/aws output -raw console_bucket)
+          cdn=$(terraform -chdir=infra/aws output -raw console_distribution)
+          aws s3 sync web/dist/ "s3://$bucket/" --exclude index.html --cache-control 'public,max-age=3600'
+          aws s3 cp web/dist/index.html "s3://$bucket/index.html" --cache-control 'no-cache' --content-type 'text/html; charset=utf-8'
+          invalidacion=$(aws cloudfront create-invalidation --distribution-id "$cdn" --paths '/*' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$cdn" --id "$invalidacion"
+      - name: Comprobar los tres puntos de entrada
+        env:
+          API: ${{ steps.desplegar.outputs.api }}
+          WEB: ${{ steps.desplegar.outputs.web }}
+          PORTAL: ${{ steps.desplegar.outputs.portal }}
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-all-errors "$API/api/v1/salud"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors "$PORTAL/salud"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors "$WEB/" --output /dev/null
+
+  evaluacion:
+    needs: desplegar
+    if: inputs.pruebas_remotas
+    uses: ./.github/workflows/pruebas-aws.yml

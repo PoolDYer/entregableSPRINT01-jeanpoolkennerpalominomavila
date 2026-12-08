@@ -17,3 +17,13 @@ coverage/
 .env
 .env.*
 !.env.example
+!deploy/aws/.env.demo.example
+
+# Estado e inputs locales de AWS. Las dependencias se fijan con el lock de Terraform.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.tfbackend

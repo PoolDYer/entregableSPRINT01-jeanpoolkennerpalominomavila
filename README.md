@@ -50,6 +50,8 @@ Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola insti
 
 El perfil de despliegue en Render y la correspondencia de servicios se detallan en [despliegue-render.md](docs/02-arquitectura-software/despliegue-render.md). El laboratorio local de Docker Compose sigue siendo independiente de ese perfil.
 
+La [guía de AWS](docs/02-arquitectura-software/despliegue-aws.md) cubre la demo en EC2 y la evaluación distribuida con Terraform, GitHub Actions, ECS y RDS.
+
 ![Contexto de SIFITUR Huamanga](img/nivel1-contexto.jpg)
 
 ## Convenciones de lectura

@@ -1,0 +1,18 @@
+{
+	email {$TLS_EMAIL}
+}
+
+api.{$DEMO_DOMAIN} {
+	reverse_proxy api:3400
+}
+
+portal.{$DEMO_DOMAIN} {
+	reverse_proxy portal:3200
+}
+
+consola.{$DEMO_DOMAIN} {
+	root * /srv/console
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+}

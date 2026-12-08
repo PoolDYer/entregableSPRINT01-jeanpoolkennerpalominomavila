@@ -2,9 +2,9 @@ name: Verificación SIFITUR
 
 on:
   push:
-    branches: [sprint02-arreglado]
+    branches: [sprint02-arreglado, sprint03-completo]
   pull_request:
-    branches: [main, sprint02-arreglado]
+    branches: [main, sprint02-arreglado, sprint03-completo]
 
 jobs:
   verificar:

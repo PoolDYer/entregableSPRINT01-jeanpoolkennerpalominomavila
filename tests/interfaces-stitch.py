@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,11 +10,19 @@ from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
-api = os.environ.get("API_URL", "http://127.0.0.1:3400") + "/api/v1"
+origen_api = os.environ.get("API_URL", "http://127.0.0.1:3400")
+api = origen_api + "/api/v1"
 web = os.environ.get("WEB_URL", "http://localhost:5173")
 publico = os.environ.get("PUBLIC_URL", "http://localhost:3200")
-for url in (api, web, publico):
-    assert urlsplit(url).hostname in ("localhost", "127.0.0.1"), "Usa una instancia local de laboratorio"
+dominio_evaluacion = os.environ.get("SIFITUR_EVAL_DOMAIN")
+if dominio_evaluacion:
+    assert re.fullmatch(r"evaluacion\.[a-z0-9][a-z0-9.-]*\.[a-z]{2,}", dominio_evaluacion)
+    assert (origen_api, web, publico) == tuple(
+        f"https://{servicio}.{dominio_evaluacion}" for servicio in ("api", "consola", "portal")
+    ), "Usa los tres servicios HTTPS del mismo entorno AWS de evaluación"
+else:
+    for url in (origen_api, web, publico):
+        assert urlsplit(url).hostname in ("localhost", "127.0.0.1"), "Usa una instancia local de laboratorio"
 clave = os.environ["ADMIN_PASSWORD"]
 sufijo = uuid4().hex[:9]
 imagen = {
@@ -113,10 +122,13 @@ http(
 )
 
 with sync_playwright() as playwright:
-    try:
-        navegador = playwright.chromium.launch(channel="chrome", headless=True)
-    except Exception:
-        navegador = playwright.chromium.launch(channel="msedge", headless=True)
+    if dominio_evaluacion:
+        navegador = playwright.chromium.launch(headless=True)
+    else:
+        try:
+            navegador = playwright.chromium.launch(channel="chrome", headless=True)
+        except Exception:
+            navegador = playwright.chromium.launch(channel="msedge", headless=True)
 
     # 1-3. Portal ciudadano SSR sin JavaScript (Inicio, Directorio, QR vigente e inválido)
     movil = navegador.new_page(viewport={"width": 390, "height": 844}, java_script_enabled=False)
@@ -276,4 +288,4 @@ with sync_playwright() as playwright:
     capturar(gestion, "13-administracion-y-auditoria")
     navegador.close()
 
-print("Trece vistas verificadas de extremo a extremo en Chrome contra API, worker y Docker reales.")
+print("Trece vistas verificadas de extremo a extremo en Chromium contra la API y el trabajador.")
