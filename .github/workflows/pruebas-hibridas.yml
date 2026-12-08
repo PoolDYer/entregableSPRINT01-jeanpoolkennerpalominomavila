@@ -1,0 +1,61 @@
+name: Pruebas remotas de SIFITUR híbrido
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [sprint03-completo]
+
+concurrency:
+  group: sifitur-pruebas-hibridas
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    if: |
+      github.ref == 'refs/heads/sprint03-completo' &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[pruebas-hibrido]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: aws-hibrido
+    permissions:
+      contents: read
+    env:
+      API_URL: https://api.${{ vars.AWS_EVAL_DOMAIN }}
+      PUBLIC_URL: https://portal.${{ vars.AWS_EVAL_DOMAIN }}
+      WEB_URL: ${{ vars.SIFITUR_CONSOLE_URL }}
+      SIFITUR_EVAL_WEB_URL: ${{ vars.SIFITUR_CONSOLE_URL }}
+      SIFITUR_EVAL_DOMAIN: ${{ vars.AWS_EVAL_DOMAIN }}
+      CAPTURAS_STITCH: evidencia-hibrida/navegador
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar puntos de entrada y registrar revisión
+        shell: bash
+        run: |
+          [[ "$SIFITUR_EVAL_DOMAIN" =~ ^evaluacion\.([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]
+          [[ "$WEB_URL" == "https://consola.$SIFITUR_EVAL_DOMAIN" || "$WEB_URL" =~ ^https://[a-z0-9-]+\.pages\.dev$ ]]
+          curl --fail --silent --show-error --max-time 20 "$API_URL/api/v1/salud"
+          curl --fail --silent --show-error --max-time 20 "$PUBLIC_URL/salud"
+          curl --fail --silent --show-error --max-time 20 "$WEB_URL/" --output /dev/null
+          mkdir -p "$CAPTURAS_STITCH"
+          printf '%s\n' "$GITHUB_SHA" > evidencia-hibrida/commit.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar Playwright contra la evaluación
+        id: navegador
+        env:
+          ADMIN_PASSWORD: ${{ secrets.AWS_EVAL_ADMIN_PASSWORD }}
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/interfaces-stitch.py
+      - uses: grafana/setup-k6-action@v1
+        if: steps.navegador.outcome == 'success' || steps.navegador.outcome == 'failure'
+      - name: Medir el directorio público con k6
+        if: steps.navegador.outcome == 'success' || steps.navegador.outcome == 'failure'
+        run: k6 run tests/carga/aws-evaluacion.js --summary-export evidencia-hibrida/k6.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencia-hibrida-${{ github.sha }}
+          path: evidencia-hibrida/

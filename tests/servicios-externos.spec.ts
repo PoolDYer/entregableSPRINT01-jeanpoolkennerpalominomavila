@@ -6,6 +6,27 @@ import { Objetos } from '../src/modules/inspecciones/infraestructura/almacen-s3'
 import { NotificadorInstitucional } from '../src/modules/inspecciones/infraestructura/notificador-institucional';
 
 describe('Servicios externos', () => {
+  it('simula el correo en la evaluación sin llamar a un proveedor', async () => {
+    const env = jest.replaceProperty(process, 'env', { ...process.env, SIFITUR_DEMO_SINK: 'true' });
+    const fetchMock = jest.spyOn(global, 'fetch').mockRejectedValue(new Error('sin salida externa'));
+    const smtp = jest.spyOn(nodemailer, 'createTransport');
+    const log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    try {
+      const correo = new Correo();
+      await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo', undefined, 'acta-1'))
+        .resolves.toEqual({ messageId: 'acta-1' });
+      await expect(correo.enviar('destino@test.test', 'asunto', 'cuerpo'))
+        .resolves.toEqual({ messageId: 'demo-sink' });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(smtp).not.toHaveBeenCalled();
+    } finally {
+      fetchMock.mockRestore();
+      smtp.mockRestore();
+      log.mockRestore();
+      env.restore();
+    }
+  });
+
   it('envía correo por Resend y presenta fallos de respuesta', async () => {
     const env = { key: process.env.RESEND_API_KEY, endpoint: process.env.RESEND_API_URL, from: process.env.EMAIL_FROM };
     process.env.RESEND_API_KEY = 'test-key';
@@ -59,6 +80,26 @@ describe('Servicios externos', () => {
     }
   });
 
+  it('usa valores SMTP locales y aplica TLS si se configura explícitamente', async () => {
+    const env = jest.replaceProperty(process, 'env', { ...process.env, SMTP_SECURE: 'true' });
+    delete process.env.RESEND_API_KEY;
+    delete process.env.SIFITUR_DEMO_SINK;
+    delete process.env.EMAIL_FROM;
+    delete process.env.SMTP_PORT;
+    delete process.env.SMTP_HOST;
+    const sendMail = jest.fn().mockResolvedValue({ messageId: 'smtp-local' });
+    const crear = jest.spyOn(nodemailer, 'createTransport').mockReturnValue({ sendMail } as never);
+    try {
+      await expect(new Correo().enviar('destino@test.test', 'asunto', 'cuerpo'))
+        .resolves.toEqual({ messageId: 'smtp-local' });
+      expect(crear).toHaveBeenCalledWith(expect.objectContaining({ host: '127.0.0.1', port: 51025, secure: true }));
+      expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ from: 'SIFITUR <avisos@sifitur.local>' }));
+    } finally {
+      crear.mockRestore();
+      env.restore();
+    }
+  });
+
   it('devuelve aciertos, fallos, valores cacheados y degrada si Redis falla', async () => {
     const cache = new CachePublica() as any;
     const cliente = cache.cliente;
@@ -104,6 +145,25 @@ describe('Servicios externos', () => {
     jest.spyOn(falla.s3, 'send').mockRejectedValueOnce(new Error('head falló')).mockRejectedValueOnce(new Error('create falló')).mockResolvedValue({});
     await expect(falla.preparar()).rejects.toThrow('create falló');
     await expect(falla.preparar()).resolves.toEqual({});
+  });
+
+  it('reintenta el acceso a un bucket B2 preexistente sin intentar crearlo', async () => {
+    const env = jest.replaceProperty(process, 'env', {
+      ...process.env, S3_BUCKET: 'sifitur-evaluacion-test', S3_AUTO_CREATE_BUCKET: 'false',
+    });
+    try {
+      const objetos = new Objetos();
+      const send = jest.spyOn(objetos['s3'], 'send') as jest.Mock;
+      send
+        .mockRejectedValueOnce(new Error('acceso denegado'))
+        .mockResolvedValueOnce({});
+      await expect(objetos.preparar()).rejects.toThrow('No se pudo acceder al bucket S3 "sifitur-evaluacion-test"');
+      expect(send).toHaveBeenCalledTimes(1);
+      await expect(objetos.preparar()).resolves.toEqual({});
+      expect(send.mock.calls.map(([comando]) => comando.constructor.name)).toEqual(['HeadBucketCommand', 'HeadBucketCommand']);
+    } finally {
+      env.restore();
+    }
   });
 
   it('genera actas PDF y notifica por correo', async () => {

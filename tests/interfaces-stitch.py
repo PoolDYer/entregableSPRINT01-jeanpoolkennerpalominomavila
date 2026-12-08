@@ -17,9 +17,14 @@ publico = os.environ.get("PUBLIC_URL", "http://localhost:3200")
 dominio_evaluacion = os.environ.get("SIFITUR_EVAL_DOMAIN")
 if dominio_evaluacion:
     assert re.fullmatch(r"evaluacion\.[a-z0-9][a-z0-9.-]*\.[a-z]{2,}", dominio_evaluacion)
-    assert (origen_api, web, publico) == tuple(
-        f"https://{servicio}.{dominio_evaluacion}" for servicio in ("api", "consola", "portal")
-    ), "Usa los tres servicios HTTPS del mismo entorno AWS de evaluación"
+    consola_del_dominio = f"https://consola.{dominio_evaluacion}"
+    consola_pages = os.environ.get("SIFITUR_EVAL_WEB_URL")
+    assert (origen_api, publico) == (
+        f"https://api.{dominio_evaluacion}", f"https://portal.{dominio_evaluacion}"
+    ), "Usa la API y el portal HTTPS del entorno AWS de evaluación"
+    assert web == consola_del_dominio or (
+        bool(consola_pages) and web == consola_pages and re.fullmatch(r"https://[a-z0-9-]+\.pages\.dev", web)
+    ), "Usa la consola HTTPS del entorno de evaluación"
 else:
     for url in (origen_api, web, publico):
         assert urlsplit(url).hostname in ("localhost", "127.0.0.1"), "Usa una instancia local de laboratorio"

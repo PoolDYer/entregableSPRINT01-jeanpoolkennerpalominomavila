@@ -1,0 +1,81 @@
+name: Despliegue híbrido de SIFITUR
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [sprint03-completo]
+
+concurrency:
+  group: sifitur-aws-hibrido
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: |
+      github.ref == 'refs/heads/sprint03-completo' &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-hibrido]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: aws-hibrido
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+      TF_VAR_region: ${{ vars.AWS_REGION || 'us-east-2' }}
+      TF_VAR_name: ${{ vars.AWS_HYBRID_STACK_NAME || 'sifitur-hibrido' }}
+      TF_VAR_domain: ${{ vars.AWS_EVAL_DOMAIN }}
+      TF_VAR_console_url: ${{ vars.SIFITUR_CONSOLE_URL }}
+      TF_VAR_external_secret_arn: ${{ vars.AWS_SIFITUR_SECRET_ARN }}
+      TF_VAR_certificate_arn: ${{ vars.AWS_ACM_CERTIFICATE_ARN }}
+      TF_VAR_image_tag: ${{ github.sha }}
+      TF_VAR_send_real_email: ${{ vars.AWS_SEND_REAL_EMAIL || 'false' }}
+      TF_STATE_BUCKET: ${{ vars.AWS_TF_STATE_BUCKET }}
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Preparar el estado y ECR
+        shell: bash
+        run: |
+          : "${TF_STATE_BUCKET:?}" "${TF_VAR_domain:?}" "${TF_VAR_console_url:?}" "${TF_VAR_external_secret_arn:?}" "${TF_VAR_certificate_arn:?}"
+          terraform -chdir=infra/aws-hybrid init -input=false \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="region=$AWS_REGION" \
+            -backend-config="key=hybrid/$TF_VAR_name/terraform.tfstate" \
+            -backend-config="use_lockfile=true" -backend-config="encrypt=true"
+          terraform -chdir=infra/aws-hybrid apply -input=false -auto-approve -target=aws_ecr_repository.app
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Construir y publicar imágenes inmutables
+        shell: bash
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          for componente in backend portal; do
+            repo="$TF_VAR_name/$componente"
+            if aws ecr describe-images --repository-name "$repo" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+              continue
+            fi
+            imagen="$REGISTRY/$repo:$GITHUB_SHA"
+            docker build --file deploy/aws/Dockerfile --target "$componente" --tag "$imagen" .
+            docker push "$imagen"
+          done
+      - name: Aplicar Terraform y migrar PostgreSQL
+        shell: bash
+        run: |
+          terraform -chdir=infra/aws-hybrid plan -input=false -out=release.tfplan
+          terraform -chdir=infra/aws-hybrid apply -input=false release.tfplan
+          {
+            printf '### SIFITUR híbrido — %s\n\n' "$GITHUB_SHA"
+            for salida in alb_dns_name api_url portal_url web_url; do
+              printf -- '- %s: %s\n' "$salida" "$(terraform -chdir=infra/aws-hybrid output -raw "$salida")"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

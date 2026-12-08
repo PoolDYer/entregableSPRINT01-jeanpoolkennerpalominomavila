@@ -33,8 +33,16 @@ describe('worker de emisión y notificación', () => {
     conexion.close = jest.fn().mockResolvedValue(undefined);
     jest.spyOn(amqp, 'connect').mockResolvedValue(conexion);
 
-    await iniciar();
-    expect(canal.assertQueue).toHaveBeenCalledWith('sifitur.trabajos', { durable: true });
+    const env = jest.replaceProperty(process, 'env', {
+      ...process.env, AMQP_URL: 'amqps://rabbit.test/evaluacion', RABBITMQ_QUORUM: 'false',
+    });
+    try {
+      await iniciar();
+      expect(amqp.connect).toHaveBeenCalledWith('amqps://rabbit.test/evaluacion');
+      expect(canal.assertQueue).toHaveBeenCalledWith('sifitur.trabajos', { durable: true });
+    } finally {
+      env.restore();
+    }
     await consumir!(null);
     await consumir!({ content: Buffer.from('ok') });
     expect(canal.ack).toHaveBeenCalledTimes(1);
@@ -52,6 +60,13 @@ describe('worker de emisión y notificación', () => {
     await jest.advanceTimersByTimeAsync(500);
     expect(inspecciones.despacharTrabajos).toHaveBeenCalled();
     expect(canal.sendToQueue).toHaveBeenCalledWith('sifitur.trabajos', Buffer.from('t1'), { persistent: true, messageId: 't1' });
+    let confirmar!: () => void;
+    canal.waitForConfirms.mockImplementationOnce(() => new Promise<void>(resolver => { confirmar = resolver; }));
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(inspecciones.despacharTrabajos).toHaveBeenCalledTimes(2);
+    confirmar();
+    await jest.advanceTimersByTimeAsync(0);
+
     const errorLog = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     inspecciones.despacharTrabajos.mockRejectedValueOnce(new Error('no disponible'));
     await jest.advanceTimersByTimeAsync(500);
@@ -75,18 +90,24 @@ describe('worker de emisión y notificación', () => {
     conexion.createConfirmChannel = jest.fn().mockResolvedValue(canal);
     conexion.close = jest.fn();
     const connectSpy = jest.spyOn(amqp, 'connect').mockResolvedValue(conexion);
-    return { app, conexion, connectSpy };
+    return { app, canal, conexion, connectSpy };
   }
 
   it('libera el contexto cuando RabbitMQ cierra la conexión', async () => {
-    const { app, conexion } = montarConexion();
+    const { app, canal, conexion } = montarConexion();
     const anterior = process.exitCode;
-    await iniciar();
-    conexion.emit('close');
-    await Promise.resolve(); await Promise.resolve();
-    expect(app.close).toHaveBeenCalled();
-    expect(process.exitCode).toBe(1);
-    process.exitCode = anterior;
+    const env = jest.replaceProperty(process, 'env', { ...process.env, RABBITMQ_QUORUM: 'true' });
+    try {
+      await iniciar();
+      expect(canal.assertQueue).toHaveBeenCalledWith('sifitur.trabajos', { durable: true, arguments: { 'x-queue-type': 'quorum' } });
+      conexion.emit('close');
+      await Promise.resolve(); await Promise.resolve();
+      expect(app.close).toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = anterior;
+      env.restore();
+    }
   });
 
   it.each([

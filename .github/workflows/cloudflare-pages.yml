@@ -1,0 +1,47 @@
+name: Consola SIFITUR en Cloudflare Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [sprint03-completo]
+
+concurrency:
+  group: sifitur-cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: |
+      github.ref == 'refs/heads/sprint03-completo' &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-pages]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: cloudflare-pages
+    permissions:
+      contents: read
+    env:
+      VITE_API_URL: https://api.${{ vars.AWS_EVAL_DOMAIN }}
+      VITE_PUBLIC_URL: https://portal.${{ vars.AWS_EVAL_DOMAIN }}
+      VITE_GIS_TILE_URL: ${{ vars.VITE_GIS_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' }}
+      VITE_GIS_ATRIBUCION: ${{ vars.VITE_GIS_ATRIBUCION || '© OpenStreetMap contributors' }}
+      VITE_GIS_ROUTING_URL: ${{ vars.VITE_GIS_ROUTING_URL || 'https://router.project-osrm.org/route/v1/driving' }}
+      VITE_GIS_API_KEY: ${{ vars.VITE_GIS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Compilar React
+        shell: bash
+        env:
+          DOMINIO: ${{ vars.AWS_EVAL_DOMAIN }}
+        run: |
+          [[ "$DOMINIO" =~ ^evaluacion\.([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]
+          npm ci
+          npm run build --workspace web
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=sprint03-completo --commit-hash=${{ github.sha }}

@@ -20,6 +20,25 @@ que requieren alta disponibilidad de la base.
 | Registro, secretos y logs | ECR, Secrets Manager y CloudWatch | Imágenes por SHA, secreto regional y grupos de logs |
 | CI/CD y pruebas | GitHub Actions, Jest, Playwright y k6 | Artefactos asociados al SHA del entorno |
 
+```mermaid
+flowchart LR
+    navegador["Navegador"] --> pages["Cloudflare Pages"]
+    navegador --> alb["AWS ALB y ACM"]
+    pages --> alb
+    alb --> api["NestJS en Fargate"]
+    alb --> portal["Next.js en Fargate"]
+    portal --> api
+    api --> neon["Neon escritor y lector"]
+    api --> redis["Upstash Redis"]
+    api --> b2["Backblaze B2"]
+    worker["Trabajador en Fargate"] --> neon
+    worker <--> rabbit["CloudAMQP"]
+    worker --> b2
+    worker --> correo["Resend opcional"]
+    acciones["GitHub Actions"] --> pages
+    acciones --> alb
+```
+
 ## Orden de activación
 
 1. Elige el dominio de evaluación, por ejemplo `evaluacion.sifitur.example.org`.
@@ -42,6 +61,65 @@ que requieren alta disponibilidad de la base.
 5. Comprueba los tres puntos HTTPS y abre `/docs` en el origen de la API.
    Ejecuta el flujo de inspección, acta y consulta QR. Después genera
    la evidencia de lectura, caché y escalado del entorno de evaluación.
+
+## Variables de GitHub y ejecución
+
+Configura el entorno protegido `aws-hibrido` para la rama `sprint03-completo`.
+Los roles de GitHub y ECS se mantienen separados. La confianza OIDC del rol de
+despliegue debe limitar audiencia a `sts.amazonaws.com` y sujeto a
+`repo:PoolDYer/entregableSPRINT01-jeanpoolkennerpalominomavila:environment:aws-hibrido`.
+El rol necesita los permisos del módulo Terraform, acceso acotado al prefijo
+del estado de S3, publicación de imágenes, creación de tareas y `iam:PassRole`
+para el rol de ejecución de ECS. Usa el cifrado predeterminado de Secrets Manager
+o añade el permiso de descifrado de la clave personalizada al rol de ejecución.
+
+| Variable | Uso |
+|---|---|
+| `AWS_REGION` | Región del despliegue. Predeterminada `us-east-2`. |
+| `AWS_EVAL_DOMAIN` | Dominio base controlado, con prefijo `evaluacion.`. |
+| `SIFITUR_CONSOLE_URL` | Origen exacto HTTPS de Pages, sin barra final. |
+| `AWS_ACM_CERTIFICATE_ARN` | Certificado regional emitido para API y portal. |
+| `AWS_DEPLOY_ROLE_ARN` | Rol autorizado por OIDC. |
+| `AWS_TF_STATE_BUCKET` | Bucket privado con versionado y cifrado. El workflow usa el prefijo `hybrid/`. |
+| `AWS_SIFITUR_SECRET_ARN` | ARN del secreto JSON de conexiones y autenticación. |
+| `AWS_HYBRID_STACK_NAME` | Nombre opcional. Predeterminado `sifitur-hibrido`. |
+| `AWS_SEND_REAL_EMAIL` | Opcional. `false` por defecto. |
+
+En los secretos de `aws-hibrido`, configura `AWS_EVAL_ADMIN_PASSWORD` para
+Playwright, con la contraseña que se usó al inicializar `admin@sifitur.test`.
+El JWT requiere al menos 24 caracteres y la contraseña de seed al menos 12.
+Los secretos de la consola se configuran según la
+[guía de Pages](../../deploy/cloudflare-pages/README.md).
+
+1. Ejecuta **Despliegue híbrido de SIFITUR**. Publica imágenes SHA en ECR y migra
+   PostgreSQL antes de actualizar las tareas. Consulta el DNS del ALB en el
+   resumen y configura los dos CNAME.
+2. Ejecuta **Consola SIFITUR en Cloudflare Pages** con el mismo SHA.
+3. Cuando los tres puntos estén listos, ejecuta **Pruebas remotas de SIFITUR
+   híbrido**. Descarga el artefacto del SHA con Playwright y el resultado de k6.
+   k6 usa el escenario de lectura de 20 solicitudes por segundo durante cinco
+   minutos, sobre el directorio de evaluación. Para la prueba de escalado
+   consulta el número de tareas y las métricas de ECS durante una ejecución
+   autorizada. Los logs están en `/ecs/<nombre-del-stack>/` en CloudWatch.
+
+Si el workflow todavía vive solo en la rama del sprint, un mismo commit que
+incluya `[deploy-hibrido] [deploy-pages]` activa las dos publicaciones con el
+mismo SHA. Cuando estén disponibles los tres orígenes, un commit con
+`[pruebas-hibrido]` inicia la verificación. El artefacto identifica el SHA
+de la corrida. Conserva el resumen de despliegue para identificar el SHA de
+las imágenes probadas. Los commits ordinarios omiten esos trabajos.
+
+## Configuración por proveedor
+
+- [ACM](../../deploy/aws-hybrid/acm/README.md)
+- [Cloudflare Pages](../../deploy/cloudflare-pages/README.md)
+- [Neon](../../deploy/aws-hybrid/neon/README.md)
+- [Upstash](../../deploy/aws-hybrid/upstash/README.md)
+- [CloudAMQP](../../deploy/aws-hybrid/cloudamqp/README.md)
+- [Backblaze B2](../../deploy/aws-hybrid/backblaze/README.md)
+- [Resend](../../deploy/aws-hybrid/resend/README.md)
+- [OpenStreetMap](../../deploy/aws-hybrid/openstreetmap/README.md)
+- [OSRM](../../deploy/aws-hybrid/osrm/README.md)
 
 ## Crédito AWS y cuotas
 

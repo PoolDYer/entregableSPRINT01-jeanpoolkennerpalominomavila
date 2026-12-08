@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { Pool } from 'pg';
 import { z } from 'zod';
 import { BaseDatos, urlBase } from '../src/infra/db';
 import { completarDocumento } from '../src/infra/documentar';
@@ -73,6 +74,33 @@ describe('Infraestructura de datos, validación y contrato', () => {
     jest.spyOn(pool, 'end').mockResolvedValue(undefined as never);
     await replica.onModuleDestroy();
     if (anterior === undefined) delete process.env.DB_LECTURA_URL; else process.env.DB_LECTURA_URL = anterior;
+  });
+
+  it('usa el modo de solo lectura de Neon y exige una revisión suficiente', async () => {
+    const env = jest.replaceProperty(process, 'env', {
+      ...process.env,
+      DB_LECTURA_URL: 'postgres://neon-lectura.test/db',
+      DB_LECTURA_MODO: 'solo-lectura',
+      DB_LECTURA_TIMEOUT_MS: '2000',
+    });
+    const query = jest.spyOn(Pool.prototype, 'query')
+      .mockResolvedValueOnce({ rows: [{ suficiente: false }] } as never)
+      .mockResolvedValueOnce({ rows: [{ suficiente: true }] } as never);
+    const consultar = jest.fn(async (pool: Pool) => {
+      expect(pool).toMatchObject({ options: { connectionTimeoutMillis: 2000, query_timeout: 2000 } });
+      return 'resultado';
+    });
+    const replica = new ReplicaLectura();
+    try {
+      await expect(replica.leer('7', consultar)).resolves.toBeUndefined();
+      expect(consultar).not.toHaveBeenCalled();
+      await expect(replica.leer('7', consultar)).resolves.toBe('resultado');
+      expect(query).toHaveBeenCalledWith(expect.stringContaining("current_setting('transaction_read_only')"), ['7', true]);
+    } finally {
+      await replica.onModuleDestroy();
+      query.mockRestore();
+      env.restore();
+    }
   });
 
   it('convierte esquemas Zod en validadores y documentación de errores', () => {
