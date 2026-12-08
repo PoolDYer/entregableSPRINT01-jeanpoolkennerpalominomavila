@@ -7,7 +7,7 @@
 
 ## Fase 2 — Fundamentos
 
-- [ ] T003 Integrar los parámetros compartidos en `infra/aws-hybrid/contexto.tf` y preparar los checkouts separados.
+- [x] T003 Integrar los parámetros compartidos en `infra/aws-hybrid/contexto.tf` y preparar los checkouts separados.
 
 ## Fase 3 — US1 · Flujos en la nube
 
