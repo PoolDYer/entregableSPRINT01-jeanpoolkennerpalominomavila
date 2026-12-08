@@ -41,3 +41,14 @@
 ## Dependencias y orden
 
 T001 y T002 fijan el contrato. Los incrementos de US1 escriben archivos independientes. T018 y T019 usan los outputs del entorno. T020 distingue configuración verificada y pruebas remotas pendientes.
+
+## Fase 6 — Convergencia de la validación
+
+- [ ] T021 Conciliar el alcance de k6 con las restricciones de la Constitución V y su gobernanza. Registrar una decisión con alcance y evidencia, conservando las pruebas de carga en un entorno controlado según FR-005 y SC-004 (contradicts).
+- [ ] T022 Confirmar que existen los entornos GitHub `aws-hibrido` y `cloudflare-pages`, que sus variables y permisos concuerdan con el contrato, y que la cuenta AWS de evaluación admite las operaciones previstas según FR-001, FR-005 y `specs/016-aws-secrets-manager/spec.md` (partial).
+- [ ] T023 Extender la prueba híbrida para descargar el PDF del acta con un rol autorizado y verificar el tipo de contenido y la firma de formato `%PDF-`, según FR-004 y SC-001 (partial).
+- [ ] T024 Registrar y comprobar la revisión realmente desplegada en API, portal y Pages en los artefactos remotos, con un campo separado para el SHA que ejecuta las pruebas, según SC-004 y `specs/026-github-actions-pruebas/spec.md` (partial).
+- [ ] T025 Mostrar en la consola la atribución OpenStreetMap con acceso visible a su licencia, incluso si se dibuja geometría OSRM sin teselas, según `specs/024-openstreetmap-cartografia/spec.md` (partial).
+- [ ] T026 Agregar al flujo de Playwright una ruta sintética de dos visitas que compruebe la geometría y un caso de respuesta de error que conserve los puntos, según `specs/025-osrm-rutas/spec.md` y el principio V (partial).
+- [ ] T027 Añadir criterios observables por proveedor a los incrementos 012–026 y vincular la evidencia al criterio correspondiente, según el principio I y los SC-001 de cada incremento (partial).
+- [x] T028 Preparar `.env.hibrido.example` con campos por panel, comprobar que `.env.hibrido` es privado y documentar su uso conforme a FR-006 y SC-004.

@@ -17,6 +17,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!/.env.hibrido.example
 !deploy/aws/.env.demo.example
 
 # Estado e inputs locales de AWS. Las dependencias se fijan con el lock de Terraform.

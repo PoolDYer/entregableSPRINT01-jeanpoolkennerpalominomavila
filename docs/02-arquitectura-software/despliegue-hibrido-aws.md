@@ -64,14 +64,28 @@ flowchart LR
 
 ## Variables de GitHub y ejecución
 
+Usa la [plantilla de entorno híbrido](../../.env.hibrido.example) para preparar
+los valores. Completa una copia privada llamada `.env.hibrido` y traslada cada
+bloque al panel indicado. Los workflows leen AWS Secrets Manager y los entornos
+de GitHub. La copia local sirve de referencia y está excluida de Git.
+
 Configura el entorno protegido `aws-hibrido` para la rama `sprint03-completo`.
 Los roles de GitHub y ECS se mantienen separados. La confianza OIDC del rol de
 despliegue debe limitar audiencia a `sts.amazonaws.com` y sujeto a
-`repo:PoolDYer/entregableSPRINT01-jeanpoolkennerpalominomavila:environment:aws-hibrido`.
+`repo:PoolDYer@241888157/entregableSPRINT01-jeanpoolkennerpalominomavila@1391663927:environment:aws-hibrido`.
+Este repositorio usa identificadores inmutables en el sujeto OIDC. Si despliegas
+desde otro repositorio, consulta su configuración de sujeto OIDC y usa sus
+identificadores. Limita el entorno GitHub a la rama `sprint03-completo`.
 El rol necesita los permisos del módulo Terraform, acceso acotado al prefijo
 del estado de S3, publicación de imágenes, creación de tareas y `iam:PassRole`
 para el rol de ejecución de ECS. Usa el cifrado predeterminado de Secrets Manager
 o añade el permiso de descifrado de la clave personalizada al rol de ejecución.
+
+La [política insertada de ejemplo](../../deploy/aws-hybrid/iam/permisos-github-sifitur.json)
+usa la región Ohio, el stack `sifitur-hibrido` y el bucket
+`sifitur-tfstate-pool`. Antes de adjuntarla, comprueba la cuenta, el ARN de
+ACM y el nombre real del bucket. Comprueba la política en IAM y en el
+primer despliegue. La confianza OIDC se configura por separado.
 
 | Variable | Uso |
 |---|---|
