@@ -11,9 +11,7 @@ concurrency:
 
 jobs:
   publicar:
-    if: |
-      github.ref == 'refs/heads/sprint03-completo' &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-pages]'))
+    if: github.ref == 'refs/heads/sprint03-completo'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     environment: cloudflare-pages

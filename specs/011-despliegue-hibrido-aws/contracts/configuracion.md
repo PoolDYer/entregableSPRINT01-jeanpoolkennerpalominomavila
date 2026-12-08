@@ -23,7 +23,7 @@
 | Resend | Adaptador de correo y guía propia | `RESEND_API_KEY`, `EMAIL_FROM`. `SIFITUR_DEMO_SINK=true` por defecto. |
 | OpenStreetMap | Guía de teselas propia | `VITE_GIS_TILE_URL`, `VITE_GIS_ATRIBUCION` en Pages. |
 | OSRM | Guía de rutas propia y adaptador de rutas | `VITE_GIS_ROUTING_URL` en Pages. Mantener los flujos del mapa. |
-| GitHub Actions | `.github/workflows/aws-hibrido.yml` y pruebas híbridas | Despliegue manual por OIDC y reportes por SHA, con salidas del perfil Terraform. El perfil completo se ejecuta aparte. |
+| GitHub Actions | `.github/workflows/aws-hibrido.yml` y pruebas híbridas | Despliegue automático por push a `sprint03-completo`, con OIDC e imágenes etiquetadas por SHA; `workflow_dispatch` permite reintentar y las pruebas remotas siguen siendo explícitas. El perfil completo se ejecuta aparte. |
 
 ## Secreto del operador
 

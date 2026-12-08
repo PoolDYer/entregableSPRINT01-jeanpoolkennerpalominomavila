@@ -11,9 +11,7 @@ concurrency:
 
 jobs:
   desplegar:
-    if: |
-      github.ref == 'refs/heads/sprint03-completo' &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-hibrido]'))
+    if: github.ref == 'refs/heads/sprint03-completo'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: aws-hibrido

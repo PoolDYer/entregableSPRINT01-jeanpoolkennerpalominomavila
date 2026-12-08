@@ -105,23 +105,25 @@ El JWT requiere al menos 24 caracteres y la contraseña de seed al menos 12.
 Los secretos de la consola se configuran según la
 [guía de Pages](../../deploy/cloudflare-pages/README.md).
 
-1. Ejecuta **Despliegue híbrido de SIFITUR**. Publica imágenes SHA en ECR y migra
-   PostgreSQL antes de actualizar las tareas. Consulta el DNS del ALB en el
-   resumen y configura los dos CNAME.
-2. Ejecuta **Consola SIFITUR en Cloudflare Pages** con el mismo SHA.
-3. Cuando los tres puntos estén listos, ejecuta **Pruebas remotas de SIFITUR
-   híbrido**. Descarga el artefacto del SHA con Playwright y el resultado de k6.
-   k6 usa el escenario de lectura de 20 solicitudes por segundo durante cinco
-   minutos, sobre el directorio de evaluación. Para la prueba de escalado
-   consulta el número de tareas y las métricas de ECS durante una ejecución
-   autorizada. Los logs están en `/ecs/<nombre-del-stack>/` en CloudWatch.
+Cada push a `sprint03-completo` inicia automáticamente **Despliegue híbrido de
+SIFITUR** y **Consola SIFITUR en Cloudflare Pages** para el mismo SHA. El primero
+publica imágenes en ECR, aplica Terraform y migra PostgreSQL antes de actualizar
+las tareas. El segundo compila y publica la consola. Comprueba que ambos jobs
+terminen correctamente en GitHub Actions; `workflow_dispatch` queda disponible
+para reintentar un despliegue.
 
-Si el workflow todavía vive solo en la rama del sprint, un mismo commit que
-incluya `[deploy-hibrido] [deploy-pages]` activa las dos publicaciones con el
-mismo SHA. Cuando estén disponibles los tres orígenes, un commit con
-`[pruebas-hibrido]` inicia la verificación. El artefacto identifica el SHA
-de la corrida. Conserva el resumen de despliegue para identificar el SHA de
-las imágenes probadas. Los commits ordinarios omiten esos trabajos.
+Cuando los tres puntos estén listos, ejecuta **Pruebas remotas de SIFITUR
+híbrido** manualmente o con el marcador `[pruebas-hibrido]`. Descarga el
+artefacto del SHA con Playwright y el resultado de k6.
+k6 usa el escenario de lectura de 20 solicitudes por segundo durante cinco
+minutos, sobre el directorio de evaluación. Para la prueba de escalado consulta
+el número de tareas y las métricas de ECS durante una ejecución autorizada. Los
+logs están en `/ecs/<nombre-del-stack>/` en CloudWatch.
+
+El artefacto de pruebas identifica el SHA de la corrida. Conserva el resumen de
+despliegue para relacionar los resultados con las imágenes probadas. Las
+variables y secretos protegidos de `aws-hibrido` y `cloudflare-pages` deben
+estar configurados para que las publicaciones automáticas puedan completarse.
 
 ## Configuración por proveedor
 
