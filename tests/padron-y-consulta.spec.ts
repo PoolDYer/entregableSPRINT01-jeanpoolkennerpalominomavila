@@ -57,13 +57,38 @@ describe('Módulo Padron (titularidad, formalidad, historial y revisión)', () =
     const identidad = { coordinadores: jest.fn().mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]) } as unknown as Identidad;
     const audit = { registrar: jest.fn().mockResolvedValue(undefined) } as unknown as Auditoria;
     const validacion = { encolar: jest.fn().mockResolvedValue(undefined) } as unknown as ValidacionPadron;
-    return { padron: new Padron(repo as unknown as PersistenciaPadron, identidad, audit, validacion), repo, audit, validacion };
+    const geocodificador = { ubicar: jest.fn().mockResolvedValue(undefined) };
+    return { padron: new Padron(repo as unknown as PersistenciaPadron, identidad, audit, validacion, geocodificador as never), repo, audit, validacion, geocodificador };
   }
 
   it('valida el esquema de entrada de un establecimiento (RUC de 11 dígitos y coordenadas)', () => {
     expect(local.safeParse(localValido).success).toBe(true);
+    expect(local.safeParse({ ...localValido, latitud: undefined, longitud: undefined }).success).toBe(true);
+    expect(local.safeParse({ ...localValido, latitud: undefined }).success).toBe(false);
     expect(local.safeParse({ ...localValido, ruc: '123' }).success).toBe(false);
     expect(local.safeParse({ ...localValido, latitud: 95 }).success).toBe(false);
+  });
+
+  it('geocodifica automáticamente al guardar si faltan coordenadas y expone búsqueda en mapa', async () => {
+    const { padron, repo, geocodificador } = crearPadron();
+    const { latitud: _lat, longitud: _lon, ...sinCoords } = localValido;
+
+    await expect(padron.geocodificar('  ')).rejects.toThrow(BadRequestException);
+    await expect(padron.geocodificar('Jr. Lima 166', 'Ayacucho')).rejects.toThrow(NotFoundException);
+    await expect(padron.guardar(sinCoords, ctx)).rejects.toThrow(BadRequestException);
+
+    geocodificador.ubicar.mockResolvedValue({ latitud: -13.1605, longitud: -74.227, etiqueta: 'Jr. Lima 166, Ayacucho' });
+    await expect(padron.geocodificar('Jr. Lima 166', 'Ayacucho')).resolves.toEqual({
+      latitud: -13.1605,
+      longitud: -74.227,
+      etiqueta: 'Jr. Lima 166, Ayacucho',
+    });
+    await padron.guardar(sinCoords, ctx);
+    expect(repo.crearPrestador).toHaveBeenCalledWith(
+      expect.arrayContaining(['Jr. Lima 140', 'Ayacucho', -13.1605, -74.227]),
+      'PENDIENTE',
+      cx,
+    );
   });
 
   it('impide a un PRESTADOR ver el detalle de otro expediente y calcula estado de documentos', async () => {

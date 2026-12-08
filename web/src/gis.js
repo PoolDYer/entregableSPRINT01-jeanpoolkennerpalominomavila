@@ -33,6 +33,29 @@ export function proyectarMercator(lon, lat, z) {
   return { tx, ty };
 }
 
+export function desproyectarMercator(tx, ty, z) {
+  const n = 2 ** z;
+  const longitud = (tx / n) * 360 - 180;
+  const rad = Math.atan(Math.sinh(Math.PI * (1 - (2 * ty) / n)));
+  const latitud = Math.max(-LAT_MAX, Math.min(LAT_MAX, (rad * 180) / Math.PI));
+  return { latitud: Number(latitud.toFixed(6)), longitud: Number(longitud.toFixed(6)) };
+}
+
+export function desproyectarPunto(px, py, puntos, zoom, ancho = 560, alto = 270) {
+  const validos = puntos.filter(p => Number.isFinite(Number(p?.[0])) && Number.isFinite(Number(p?.[1])));
+  const base = validos.length ? validos : [[-74.2257, -13.1605]];
+  const xs = base.map(p => Number(p[0]));
+  const ys = base.map(p => Number(p[1]));
+  const centroLon = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const centroLat = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const centroTile = proyectarMercator(centroLon, centroLat, zoom);
+  const cx = centroTile.tx * TILE;
+  const cy = centroTile.ty * TILE;
+  const tx = (cx + (px - ancho / 2)) / TILE;
+  const ty = (cy + (py - alto / 2)) / TILE;
+  return desproyectarMercator(tx, ty, zoom);
+}
+
 export function zoomOptimo(puntos, ancho = 560, alto = 270) {
   if (!puntos.length || puntos.length === 1) return 15;
   const lons = puntos.map(p => Number(p[0]));

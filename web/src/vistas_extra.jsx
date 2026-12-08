@@ -1,5 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { MapaGis } from './MapaGis.jsx';
+
+const centroHuamanga = [-74.2257, -13.1605];
+const vacioLocal = () => ({
+  ruc: '',
+  razon: '',
+  nombre: '',
+  correo: '',
+  categoria: '',
+  direccion: '',
+  distrito: 'Ayacucho',
+  latitud: '',
+  longitud: '',
+});
 
 const fecha = valor =>
   valor
@@ -341,14 +355,20 @@ export function ExpedientesSanciones({
   );
 }
 
-export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' }) {
+export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR', gis = { url: '', apiKey: '', atribucion: '' } }) {
   const esCoordinador = rol === 'COORDINADOR';
   const [prestadores, setPrestadores] = useState([]);
   const [seleccion, setSeleccion] = useState(null);
+  const [detalleLocal, setDetalleLocal] = useState(null);
   const [qrUrl, setQrUrl] = useState('');
   const [avisos, setAvisos] = useState(null);
   const [filtro, setFiltro] = useState('');
   const [panelCrud, setPanelCrud] = useState('ninguno');
+  const [editandoId, setEditandoId] = useState(null);
+  const [formLocal, setFormLocal] = useState(vacioLocal);
+  const [pinManual, setPinManual] = useState(false);
+  const [buscandoGeo, setBuscandoGeo] = useState(false);
+  const [ubicacionInfo, setUbicacionInfo] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -371,12 +391,48 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' 
   useEffect(() => {
     if (!seleccion?.id) {
       setQrUrl('');
+      setDetalleLocal(null);
       return;
     }
     QRCode.toDataURL(`${portal}/qr/${seleccion.id}`, { width: 180, margin: 1 })
       .then(setQrUrl)
       .catch(() => setQrUrl(''));
-  }, [seleccion?.id, seleccion?.formal, portal]);
+    let activo = true;
+    json(`/prestadores/${seleccion.id}`)
+      .then(d => {
+        if (activo && d && typeof d === 'object') setDetalleLocal(d);
+      })
+      .catch(() => {
+        if (activo) setDetalleLocal(null);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [seleccion?.id, seleccion?.formal, seleccion?.actualizado, portal]);
+
+  async function ubicarDireccion(manual = true, dir = formLocal.direccion, dist = formLocal.distrito) {
+    const direccion = String(dir ?? '').trim();
+    if (!direccion) return;
+    if (manual) setUbicacionInfo('');
+    setBuscandoGeo(true);
+    try {
+      const qs = new URLSearchParams({ direccion, distrito: String(dist ?? '').trim() });
+      const res = await json('/prestadores/geocodificar?' + qs.toString());
+      if (res?.latitud !== undefined && res?.longitud !== undefined) {
+        setFormLocal(prev => ({
+          ...prev,
+          latitud: String(res.latitud),
+          longitud: String(res.longitud),
+        }));
+        setPinManual(false);
+        setUbicacionInfo(`Ubicado en mapa: ${res.etiqueta ?? `${res.latitud}, ${res.longitud}`}`);
+      }
+    } catch (e) {
+      if (manual) setUbicacionInfo(e.message);
+    } finally {
+      setBuscandoGeo(false);
+    }
+  }
 
   async function ejecutar(fn, texto) {
     setOcupado(true);
@@ -420,7 +476,18 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' 
               </button>
               <button
                 type="button"
-                onClick={() => setPanelCrud(panelCrud === 'crear' ? 'ninguno' : 'crear')}
+                onClick={() => {
+                  if (panelCrud === 'crear') {
+                    setPanelCrud('ninguno');
+                    setEditandoId(null);
+                  } else {
+                    setEditandoId(null);
+                    setFormLocal(vacioLocal());
+                    setPinManual(false);
+                    setUbicacionInfo('');
+                    setPanelCrud('crear');
+                  }
+                }}
               >
                 <span className="icono-ms" aria-hidden="true">add_card</span>
                 {panelCrud === 'crear' ? 'Cerrar alta' : 'Registrar establecimiento'}
@@ -435,29 +502,93 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' 
 
       {panelCrud === 'crear' && (
         <section className="panel">
-          <h2>Registrar nuevo establecimiento en padrón</h2>
+          <h2>{editandoId ? 'Actualizar establecimiento y ubicación' : 'Registrar nuevo establecimiento en padrón'}</h2>
           <form
             className="rejilla"
             onSubmit={e => {
               e.preventDefault();
-              const d = Object.fromEntries(new FormData(e.currentTarget));
-              d.latitud = Number(d.latitud);
-              d.longitud = Number(d.longitud);
+              const payload = {};
+              for (const c of localCampos) {
+                const raw = String(formLocal[c.id] ?? '').trim();
+                if (!raw) continue;
+                payload[c.id] = c.tipo === 'number' ? Number(raw) : raw;
+              }
               ejecutar(async () => {
-                const r = await json('/prestadores', 'POST', d);
+                const ruta = editandoId ? `/prestadores/${editandoId}` : '/prestadores';
+                const metodo = editandoId ? 'PATCH' : 'POST';
+                const r = await json(ruta, metodo, payload);
                 setPanelCrud('ninguno');
+                setEditandoId(null);
+                setDetalleLocal(r);
                 return r;
-              }, 'Prestador registrado.');
+              }, editandoId ? 'Establecimiento y ubicación actualizados.' : 'Prestador registrado.');
             }}
           >
             {localCampos.map(c => (
               <label key={c.id}>
                 {c.etiqueta}
-                <input name={c.id} type={c.tipo} step={c.tipo === 'number' ? 'any' : undefined} required />
+                <input
+                  name={c.id}
+                  type={c.tipo}
+                  step={c.tipo === 'number' ? 'any' : undefined}
+                  required={!c.opcional}
+                  value={formLocal[c.id] ?? ''}
+                  onChange={e => {
+                    const valor = e.target.value;
+                    if (c.id === 'latitud' || c.id === 'longitud') setPinManual(true);
+                    setFormLocal(prev => ({ ...prev, [c.id]: valor }));
+                  }}
+                  onBlur={() => {
+                    if ((c.id === 'direccion' || c.id === 'distrito') && !pinManual && String(formLocal.direccion ?? '').trim().length >= 5) {
+                      ubicarDireccion(false);
+                    }
+                  }}
+                />
               </label>
             ))}
+
+            {(() => {
+              const latNum = Number(formLocal.latitud);
+              const lonNum = Number(formLocal.longitud);
+              const tieneCoords = String(formLocal.latitud ?? '').trim() !== '' && String(formLocal.longitud ?? '').trim() !== '' && Number.isFinite(latNum) && Number.isFinite(lonNum);
+              return (
+                <div className="gis-panel-ubicacion">
+                  <div className="cabecera-vista">
+                    <strong>Ubicación en el mapa</strong>
+                    <button
+                      type="button"
+                      className="secundario"
+                      disabled={buscandoGeo || !String(formLocal.direccion ?? '').trim()}
+                      onClick={() => ubicarDireccion(true)}
+                    >
+                      <span className="icono-ms" aria-hidden="true">location_searching</span>
+                      {buscandoGeo ? 'Buscando dirección…' : 'Ubicar dirección en el mapa'}
+                    </button>
+                  </div>
+                  <MapaGis
+                    gis={gis}
+                    modo="selector"
+                    puntos={tieneCoords ? [[lonNum, latNum]] : [centroHuamanga]}
+                    etiquetas={[tieneCoords ? (formLocal.nombre || formLocal.direccion || 'Ubicación seleccionada') : 'Centro de Huamanga']}
+                    ancho={560}
+                    alto={240}
+                    ariaLabel="Selector de ubicación del establecimiento"
+                    onSeleccionar={({ latitud, longitud }) => {
+                      setPinManual(true);
+                      setFormLocal(prev => ({ ...prev, latitud: String(latitud), longitud: String(longitud) }));
+                      setUbicacionInfo(`Pin ajustado en el mapa: ${latitud}, ${longitud}`);
+                    }}
+                  />
+                  <p className="gis-ayuda">
+                    Haz clic en el mapa para fijar o ajustar el pin, o deja latitud y longitud vacías para ubicar automáticamente la dirección al guardar.
+                  </p>
+                  {ubicacionInfo && <p className="gis-aviso" role="status">{ubicacionInfo}</p>}
+                </div>
+              );
+            })()}
+
             <div style={{ gridColumn: '1 / -1' }}>
-              <button disabled={ocupado}>Guardar establecimiento</button>
+              <button disabled={ocupado}>{editandoId ? 'Guardar cambios' : 'Guardar establecimiento'}</button>
             </div>
           </form>
         </section>
@@ -582,6 +713,54 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR' 
                   </a>
                 )}
               </div>
+
+                {esCoordinador && (
+                  <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <div className="cabecera-vista">
+                      <h3>Ubicación registrada</h3>
+                      <button
+                        type="button"
+                        className="secundario"
+                        onClick={() => {
+                          const base = detalleLocal ?? seleccion;
+                          setEditandoId(seleccion.id);
+                          setFormLocal({
+                            ruc: base.ruc ?? '',
+                            razon: base.razon ?? '',
+                            nombre: base.nombre ?? '',
+                            correo: base.correo ?? '',
+                            categoria: base.categoria ?? '',
+                            direccion: base.direccion ?? '',
+                            distrito: base.distrito ?? 'Ayacucho',
+                            latitud: base.latitud !== undefined && base.latitud !== null ? String(base.latitud) : '',
+                            longitud: base.longitud !== undefined && base.longitud !== null ? String(base.longitud) : '',
+                          });
+                          setPinManual(true);
+                          setUbicacionInfo('');
+                          setPanelCrud('crear');
+                        }}
+                      >
+                        Editar datos y ubicación
+                      </button>
+                    </div>
+                    {detalleLocal?.latitud !== undefined && detalleLocal?.longitud !== undefined && (
+                      <>
+                        <p style={{ fontSize: '0.84rem', color: 'var(--on-surface-variant)' }}>
+                          {detalleLocal.direccion} · {detalleLocal.distrito} ({Number(detalleLocal.latitud).toFixed(5)}, {Number(detalleLocal.longitud).toFixed(5)})
+                        </p>
+                        <MapaGis
+                          gis={gis}
+                          modo="selector"
+                          puntos={[[Number(detalleLocal.longitud), Number(detalleLocal.latitud)]]}
+                          etiquetas={[seleccion.nombre]}
+                          ancho={420}
+                          alto={210}
+                          ariaLabel={`Ubicación registrada de ${seleccion.nombre}`}
+                        />
+                      </>
+                    )}
+                  </section>
+                )}
 
               {esCoordinador && (
                 <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

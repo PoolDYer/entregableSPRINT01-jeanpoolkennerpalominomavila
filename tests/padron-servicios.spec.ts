@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, NotFoundExc
 import { Padron } from '../src/modules/padron/aplicacion/padron';
 import { ValidacionPadron } from '../src/modules/padron/validacion';
 import { VerificadorInstitucional } from '../src/modules/padron/verificador';
+import { Geocodificador } from '../src/modules/padron/geocodificador';
 
 function crearPadron() {
   const cx = { query: jest.fn(async () => ({ rows: [], rowCount: 1 })) };
@@ -156,5 +157,55 @@ describe('Servicios de padrón y verificación institucional', () => {
     await expect(verificador.estado('123')).resolves.toBe('PENDIENTE');
     global.fetch = anteriorFetch;
     if (env === undefined) delete process.env.VERIFICACION_URL; else process.env.VERIFICACION_URL = env;
+  });
+
+  it('geocodifica direcciones acotadas a Huamanga con respaldo y maneja errores', async () => {
+    const geo = new Geocodificador();
+    expect(await geo.ubicar('   ', 'Ayacucho')).toBeUndefined();
+
+    const envPrev = process.env.GEOCODIFICACION_URL;
+    process.env.GEOCODIFICACION_URL = 'http://nominatim.test/search';
+    const fetchPrev = global.fetch;
+    try {
+      const fetchMock = jest.fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => [
+            { lat: '-13.14045', lon: '-74.22757', display_name: 'Avenida Universitaria, Mollepata, Ayacucho' },
+            { lat: '-13.15252', lon: '-74.21766', display_name: 'Avenida Universitaria, Las Nazarenas, Jesús Nazareno, Huamanga' },
+          ],
+        })
+        .mockResolvedValueOnce({ ok: true, json: async () => [] })
+        .mockResolvedValueOnce({ ok: true, json: async () => [{ lat: '-13.1600', lon: '-74.2263' }] })
+        .mockResolvedValueOnce({ ok: false })
+        .mockRejectedValueOnce(new Error('timeout'))
+        .mockResolvedValueOnce({ ok: true, json: async () => [{ lat: 'invalido', lon: '-74.22' }] })
+        .mockResolvedValueOnce({ ok: true, json: async () => [] })
+        .mockResolvedValueOnce({ ok: true, json: async () => [{ lat: '-13.1605', lon: '-74.2270', display_name: 'Centro, Huamanga' }] });
+      global.fetch = fetchMock as never;
+
+      await expect(geo.ubicar('Av. Universitaria 520', 'Jesús Nazareno')).resolves.toEqual({
+        latitud: -13.15252,
+        longitud: -74.21766,
+        etiqueta: 'Avenida Universitaria, Las Nazarenas, Jesús Nazareno, Huamanga',
+      });
+      await expect(geo.ubicar('Jr. Pokra 310', 'Carmen Alto')).resolves.toEqual({
+        latitud: -13.16,
+        longitud: -74.2263,
+        etiqueta: 'Jirón Pokra, Carmen Alto, Huamanga, Ayacucho, Perú',
+      });
+      await expect(geo.ubicar('Fallo')).resolves.toBeUndefined();
+      await expect(geo.ubicar('Timeout')).resolves.toBeUndefined();
+      await expect(geo.ubicar('Invalido')).resolves.toBeUndefined();
+      await expect(geo.ubicar('Vacio')).resolves.toBeUndefined();
+      await expect(geo.ubicar('Jr. 28 de Julio 194', 'Huamanga')).resolves.toEqual({
+        latitud: -13.1605,
+        longitud: -74.227,
+        etiqueta: 'Centro, Huamanga',
+      });
+    } finally {
+      global.fetch = fetchPrev;
+      if (envPrev === undefined) delete process.env.GEOCODIFICACION_URL; else process.env.GEOCODIFICACION_URL = envPrev;
+    }
   });
 });

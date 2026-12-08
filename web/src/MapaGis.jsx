@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { calcularEscena, construirUrlTile, zoomOptimo } from './gis.js';
+import { calcularEscena, construirUrlTile, desproyectarPunto, zoomOptimo } from './gis.js';
 
+/** @param {{ gis?: any, puntos?: number[][], modo?: string, etiquetas?: string[], ancho?: number, alto?: number, ariaLabel?: string, fallback?: any, onSeleccionar?: (coords: { latitud: number, longitud: number }) => void }} props */
 export function MapaGis({
   gis,
   puntos = [],
@@ -10,6 +11,7 @@ export function MapaGis({
   alto = 270,
   ariaLabel = 'Mapa cartográfico',
   fallback,
+  onSeleccionar,
 }) {
   const tieneProveedor = Boolean(String(gis?.url ?? '').trim());
   const clavePuntos = JSON.stringify(puntos);
@@ -81,13 +83,29 @@ export function MapaGis({
   const proyectados = puntos.map(proyectar);
   const proyectadosRuta = geometriaRuta.map(proyectar);
 
+  function manejarClic(e) {
+    if (!onSeleccionar) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const w = rect.width || ancho;
+    const h = rect.height || alto;
+    const px = ((e.clientX - rect.left) / w) * ancho;
+    const py = ((e.clientY - rect.top) / h) * alto;
+    onSeleccionar(desproyectarPunto(px, py, puntosEscena, zoom, ancho, alto));
+  }
+
   if (!tieneProveedor || falloTiles) {
-    if (modo === 'ruta') {
+    if (modo === 'ruta' || modo === 'selector') {
       return (
         <>
           {falloTiles && <p className="gis-aviso" role="status">Cartografía externa no disponible; mostrando esquema SVG local.</p>}
           <div className="plano">
-            <svg viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={ariaLabel}>
+            <svg
+              viewBox={`0 0 ${ancho} ${alto}`}
+              role="img"
+              aria-label={ariaLabel}
+              className={onSeleccionar ? 'gis-interactiva' : undefined}
+              onClick={manejarClic}
+            >
               {proyectadosRuta.length > 1 && (
                 <polyline points={proyectadosRuta.map(p => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="3.5">
                   <title>Recorrido por calles</title>
@@ -95,7 +113,7 @@ export function MapaGis({
               )}
               {proyectados.map(([cx, cy], i) => (
                 <g key={i}>
-                  <circle cx={cx} cy={cy} r="7" fill="currentColor" />
+                  <circle cx={cx} cy={cy} r={modo === 'selector' ? '10' : '7'} fill={modo === 'selector' ? '#BA1A1A' : 'currentColor'} />
                   <title>{etiquetas[i] ?? `Visita ${i + 1}`}</title>
                 </g>
               ))}
@@ -168,7 +186,13 @@ export function MapaGis({
           })}
         </div>
 
-        <svg className="gis-capa-vector" viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={ariaLabel}>
+        <svg
+          className={onSeleccionar ? 'gis-capa-vector gis-interactiva' : 'gis-capa-vector'}
+          viewBox={`0 0 ${ancho} ${alto}`}
+          role="img"
+          aria-label={ariaLabel}
+          onClick={manejarClic}
+        >
           {modo === 'calor' && (
             <defs>
               <radialGradient id="calor-gis">
@@ -198,6 +222,12 @@ export function MapaGis({
               <circle key={i} cx={cx} cy={cy} r="28" fill="url(#calor-gis)">
                 <title>{etiquetas[i] ?? `Foco ${i + 1}`}</title>
               </circle>
+            ) : modo === 'selector' ? (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r="15" fill="rgba(186, 26, 26, 0.2)" />
+                <circle cx={cx} cy={cy} r="8" fill="#BA1A1A" stroke="#FFFFFF" strokeWidth="2.5" />
+                {etiquetas[i] && <title>{etiquetas[i]}</title>}
+              </g>
             ) : (
               <g key={i}>
                 <circle cx={cx} cy={cy} r="7" fill="#002622" stroke="#FFFFFF" strokeWidth="2" />

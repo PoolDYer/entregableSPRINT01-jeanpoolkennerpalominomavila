@@ -6,7 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { webcrypto } from 'node:crypto';
 import QRCode from 'qrcode';
 import { App } from '../web/src/App.jsx';
-import { calcularEscena, construirUrlTile, proyectarMercator } from '../web/src/gis.js';
+import { calcularEscena, construirUrlTile, desproyectarPunto, proyectarMercator } from '../web/src/gis.js';
+import { MapaGis } from '../web/src/MapaGis.jsx';
 import { Administracion, Coordinacion, Expediente, InspeccionGuiada, MisRutas } from '../web/src/vistas.jsx';
 import { CredencialesQR, ExpedientesSanciones, HistorialActas, SoportePoltur } from '../web/src/vistas_extra.jsx';
 
@@ -316,6 +317,80 @@ describe('Adaptador GIS configurable (EPSG:3857, API key, zoom y fallback SVG)',
     const escena = calcularEscena([[-74.23, -13.15], [-74.22, -13.17]], 14, 340, 170);
     expect(escena.tiles.length).toBeGreaterThanOrEqual(4);
     expect(escena.proyectar([-74.225, -13.16])[0]).toBeCloseTo(170, 0);
+
+    const centro = desproyectarPunto(280, 120, [[-74.2257, -13.1605]], 15, 560, 240);
+    expect(centro.latitud).toBeCloseTo(-13.1605, 4);
+    expect(centro.longitud).toBeCloseTo(-74.2257, 4);
+  });
+
+  it('permite seleccionar ubicación en MapaGis y geocodificar al registrar o editar establecimientos', async () => {
+    const seleccionado = jest.fn();
+    const { unmount } = render(
+      <MapaGis
+        gis={{ url: '', apiKey: '', atribucion: '' }}
+        modo="selector"
+        puntos={[[-74.2257, -13.1605]]}
+        ancho={560}
+        alto={240}
+        ariaLabel="Selector prueba"
+        onSeleccionar={seleccionado}
+      />,
+    );
+    const svg = screen.getByRole('img', { name: 'Selector prueba' });
+    fireEvent.click(svg, { clientX: 100, clientY: 100 });
+    expect(seleccionado).toHaveBeenCalledWith(expect.objectContaining({ latitud: expect.any(Number), longitud: expect.any(Number) }));
+    unmount();
+
+    const campos = [
+      { id: 'ruc', etiqueta: 'RUC', tipo: 'text' },
+      { id: 'razon', etiqueta: 'Razón social', tipo: 'text' },
+      { id: 'nombre', etiqueta: 'Nombre comercial', tipo: 'text' },
+      { id: 'correo', etiqueta: 'Correo', tipo: 'email' },
+      { id: 'categoria', etiqueta: 'Categoría', tipo: 'text' },
+      { id: 'direccion', etiqueta: 'Dirección', tipo: 'text' },
+      { id: 'distrito', etiqueta: 'Distrito', tipo: 'text' },
+      { id: 'latitud', etiqueta: 'Latitud', tipo: 'number', opcional: true },
+      { id: 'longitud', etiqueta: 'Longitud', tipo: 'number', opcional: true },
+    ];
+    const json = jest.fn(async (ruta: string, metodo = 'GET', datos?: unknown) => {
+      if (ruta === '/prestadores' && metodo === 'GET') {
+        return [{ id: 'p-1', nombre: 'Hotel Santa Rosa', ruc: '20494512301', categoria: 'Hospedaje', distrito: 'Ayacucho', formal: true }];
+      }
+      if (ruta === '/prestadores/p-1') {
+        return {
+          id: 'p-1', ruc: '20494512301', razon: 'Santa Rosa SAC', nombre: 'Hotel Santa Rosa', correo: 'h@sr.pe',
+          categoria: 'Hospedaje', direccion: 'Jr. Lima 166', distrito: 'Ayacucho', latitud: -13.160489, longitud: -74.227042,
+        };
+      }
+      if (ruta.startsWith('/prestadores/geocodificar?')) {
+        return { latitud: -13.159962, longitud: -74.226338, etiqueta: 'Portal Constitución 18, Ayacucho' };
+      }
+      if (ruta === '/prestadores' && metodo === 'POST') return { id: 'p-2', ...(datos as object) };
+      if (ruta === '/prestadores/p-1' && metodo === 'PATCH') return { id: 'p-1', ...(datos as object) };
+      return {};
+    });
+
+    render(<CredencialesQR json={json} portal="http://pub.local" localCampos={campos} rol="COORDINADOR" />);
+    await waitFor(() => expect(screen.getByText(/Jr\. Lima 166/)).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /Registrar establecimiento/i }));
+    fireEvent.change(screen.getByLabelText('RUC'), { target: { value: '20534821904' } });
+    fireEvent.change(screen.getByLabelText('Razón social'), { target: { value: 'Sukre EIRL' } });
+    fireEvent.change(screen.getByLabelText('Nombre comercial'), { target: { value: 'Restaurante Sukre' } });
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'c@sukre.pe' } });
+    fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'Restaurante' } });
+    fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Portal Constitución 18' } });
+    fireEvent.click(screen.getByRole('button', { name: /Ubicar dirección en el mapa/i }));
+
+    await waitFor(() => expect((screen.getByLabelText('Latitud') as HTMLInputElement).value).toBe('-13.159962'));
+    expect((screen.getByLabelText('Longitud') as HTMLInputElement).value).toBe('-74.226338');
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar establecimiento' }).closest('form')!);
+    await waitFor(() => expect(json).toHaveBeenCalledWith('/prestadores', 'POST', expect.objectContaining({
+      direccion: 'Portal Constitución 18',
+      latitud: -13.159962,
+      longitud: -74.226338,
+    })));
   });
 
   it('renderiza tiles GIS reales en MisRutas con zoom/atribución y degrada a SVG si falla la carga', async () => {

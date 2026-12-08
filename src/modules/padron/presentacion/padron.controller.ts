@@ -1,5 +1,5 @@
 import { EvaluarRiesgo } from '../../riesgo/riesgo.module';
-import { Controller,Get,Param,Patch,Post,Req } from '@nestjs/common';
+import { Controller,Get,Param,Patch,Post,Query,Req } from '@nestjs/common';
 import { ApiBearerAuth,ApiOkResponse,ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { contexto } from '../../auditoria/auditoria.module';
@@ -12,6 +12,7 @@ import { Padron,Local,local,documento } from '../aplicacion/padron';
 export class PadronController {
   constructor(private s:Padron,private evaluador:EvaluarRiesgo) {}
   @Get() @Roles('COORDINADOR','ADMIN_TI') listar(){return this.s.listar();}
+  @Get('geocodificar') @Roles('COORDINADOR','ADMIN_TI') geocodificar(@Query('direccion') direccion:unknown,@Query('distrito') distrito:unknown){return this.s.geocodificar(typeof direccion==='string'?direccion:'',typeof distrito==='string'?distrito:'');}
   @Get('avisos') @Roles('COORDINADOR') avisos(@Req() r:Solicitud){return this.s.avisos(r.usuario.id);}
   @Get(':id/riesgo') @Roles('COORDINADOR')
   @ApiOkResponse({description:'Evaluación de riesgo o estado pendiente',schema:{type:'object', required:['nivel','datos','politica','fecha_evaluacion'], properties:{nivel:{type:'string',enum:['PENDIENTE','BAJO','MEDIO','ALTO','CRITICO']},datos:{type:'object',additionalProperties:{type:'number'}},politica:{type:'string',nullable:true},fecha_evaluacion:{type:'string',format:'date-time'},autoridad:{type:'string'},puntaje:{type:'number'},desglose:{type:'object',additionalProperties:{type:'number'}}}}})

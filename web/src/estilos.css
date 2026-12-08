@@ -566,6 +566,9 @@ svg { width: 100%; max-width: 700px; display: block; }
 .gis-capa-tiles { position: absolute; inset: 0; pointer-events: none; }
 .gis-capa-tiles img { position: absolute; display: block; user-select: none; max-width: none; }
 .gis-capa-vector { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.gis-interactiva { cursor: crosshair; }
+.gis-ayuda { font-size: 0.8rem; color: var(--on-surface-variant); margin: 0.25rem 0 0; }
+.gis-panel-ubicacion { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-container-low); }
 .gis-atribucion {
   position: absolute;
   right: 0.45rem;

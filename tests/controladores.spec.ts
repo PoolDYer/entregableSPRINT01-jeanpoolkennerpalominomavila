@@ -96,10 +96,10 @@ describe('Controladores HTTP', () => {
     const ops = new OperativosController(rutas as never, consultas as never);
     ops.listar(); ops.crear({} as any, request); ops.rutas('op1'); ops.asignar('op1', {} as any, request); ops.propias(request);
 
-    const padron = { listar: jest.fn(), avisos: jest.fn(), antecedentes: jest.fn(), detalle: jest.fn(), guardar: jest.fn(), guardarDocumento: jest.fn(), formalidad: jest.fn() };
+    const padron = { listar: jest.fn(), geocodificar: jest.fn(), avisos: jest.fn(), antecedentes: jest.fn(), detalle: jest.fn(), guardar: jest.fn(), guardarDocumento: jest.fn(), formalidad: jest.fn() };
     const riesgo = { ejecutar: jest.fn() };
     const p = new PadronController(padron as never, riesgo as never);
-    p.listar(); p.avisos(request); p.riesgo('p1'); p.antecedentes('p1', {}, request); p.detalle('p1', request);
+    p.listar(); p.geocodificar('Jr. Lima 166', 'Ayacucho'); p.geocodificar(undefined, undefined); p.avisos(request); p.riesgo('p1'); p.antecedentes('p1', {}, request); p.detalle('p1', request);
     p.crear({} as any, request); p.actualizar('p1', {} as any, request); p.doc('p1', {} as any, request); p.formal('p1', { formal: true }, request);
 
     const subsanaciones = { listar: jest.fn(), enviar: jest.fn(), evaluar: jest.fn() };

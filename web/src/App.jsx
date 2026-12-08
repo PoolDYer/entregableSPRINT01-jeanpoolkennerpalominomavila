@@ -16,8 +16,8 @@ const localCampos = [
   campo('categoria', 'Categoría'),
   campo('direccion', 'Dirección'),
   campo('distrito', 'Distrito'),
-  campo('latitud', 'Latitud', 'number'),
-  campo('longitud', 'Longitud', 'number'),
+  campo('latitud', 'Latitud', 'number', { opcional: true }),
+  campo('longitud', 'Longitud', 'number', { opcional: true }),
 ];
 
 export async function peticion(ruta, op = {}, token, apiBase = basePorDefecto) {
@@ -603,7 +603,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
               />
             )}
             {vista === 'padron' && (
-              <CredencialesQR json={json} portal={portal} localCampos={localCampos} rol={rol} />
+              <CredencialesQR json={json} portal={portal} localCampos={localCampos} rol={rol} gis={gis} />
             )}
             {vista === 'indicadores' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>

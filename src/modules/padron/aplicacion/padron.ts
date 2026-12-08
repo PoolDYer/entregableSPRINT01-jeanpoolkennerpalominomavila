@@ -8,12 +8,15 @@ import { diaLima,sumarDias } from '../../../infra/calendario';
 import { Conexion } from '../../../infra/db';
 import { fecha,texto } from '../../../infra/http';
 import { estadoDocumento } from '../vigencia';
+import { Geocodificador } from '../geocodificador';
 import { ValidacionPadron } from '../validacion';
 
 
 
 export const local = z.object({ ruc: z.string().regex(/^\d{11}$/), razon: texto, nombre: texto, correo: z.string().email(), categoria: texto,
-  direccion: texto, distrito: texto, latitud: z.number().min(-90).max(90), longitud: z.number().min(-180).max(180) }).strict();
+  direccion: texto, distrito: texto, latitud: z.number().min(-90).max(90).optional(), longitud: z.number().min(-180).max(180).optional() })
+  .strict()
+  .refine(x => (x.latitud === undefined) === (x.longitud === undefined), 'Indica latitud y longitud juntas o déjalas vacías para geocodificar');
 export const documento = z.object({ tipo: z.enum(['LICENCIA','ITSE','REGISTRO']), numero: texto, vence: fecha }).strict();
 export type Local = z.infer<typeof local>;
 const columnas = 'ruc,razon,nombre,correo,categoria,direccion,distrito,latitud,longitud';
@@ -26,7 +29,7 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
   private reloj?: ReturnType<typeof setInterval>;
   private diaRevisado?: string;
   private ejecutando?: Promise<void>;
-  constructor(@Inject(PUERTO_PADRON) private repo:PersistenciaPadron, private identidad: Identidad, private audit: Auditoria, private validacion: ValidacionPadron) {}
+  constructor(@Inject(PUERTO_PADRON) private repo:PersistenciaPadron, private identidad: Identidad, private audit: Auditoria, private validacion: ValidacionPadron, private geocodificador?: Geocodificador) {}
 
   onApplicationBootstrap() {
     this.reloj = setInterval(() => this.comprobar(), 60_000);
@@ -68,9 +71,24 @@ export class Padron implements OnApplicationBootstrap, OnModuleDestroy {
     const docs = await this.repo.documentos(id);
     return { ...datos, documentos: docs.map(doc=>({ ...doc, estado: estadoDocumento(doc.vence,diaLima()) })) };
   }
+  async geocodificar(direccion: string, distrito = '') {
+    const dir = direccion.trim();
+    if (!dir) throw new BadRequestException('Ingresa una dirección para ubicar en el mapa');
+    const ubicada = await this.geocodificador?.ubicar(dir, distrito);
+    if (!ubicada) throw new NotFoundException('No se encontraron coordenadas para esa dirección en el mapa');
+    return ubicada;
+  }
   async guardar(datos:Local,c:Contexto,id?:string) {
     const verificacion = 'PENDIENTE';
-    const valores = columnas.split(',').map(campo=>datos[campo as keyof Local]);
+    let { latitud, longitud } = datos;
+    if (latitud === undefined || longitud === undefined) {
+      const ubicada = await this.geocodificador?.ubicar(datos.direccion, datos.distrito);
+      if (!ubicada) throw new BadRequestException('No se pudo ubicar la dirección en el mapa; ingresa latitud y longitud');
+      latitud = ubicada.latitud;
+      longitud = ubicada.longitud;
+    }
+    const completo = { ...datos, latitud, longitud };
+    const valores = columnas.split(',').map(campo=>completo[campo as keyof typeof completo]);
     return this.repo.transaccion(async cx=>{
       let fila: LocalGuardado | undefined;
       if (id) {
