@@ -2,9 +2,7 @@
 
 Este perfil despliega la consola en Cloudflare Pages y ejecuta el portal, la
 API y el trabajador de actas en AWS. Los datos, el caché y la cola usan
-servicios externos. Las pruebas se ejecutan en GitHub Actions. El
-[perfil AWS completo](despliegue-aws.md) sigue disponible para los escenarios
-que requieren alta disponibilidad de la base.
+servicios externos. Las pruebas se ejecutan en GitHub Actions.
 
 | Componente | Proveedor | Configuración principal |
 | --- | --- | --- |

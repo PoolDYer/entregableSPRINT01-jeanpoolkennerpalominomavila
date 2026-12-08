@@ -10,7 +10,7 @@ Exportación SVG: [arquitectura-alto-nivel.svg](../../img/fuentes-svg/arquitectu
 
 La arquitectura es cliente-servidor web. La consola institucional permite registrar inspecciones y coordinar operativos; el portal del administrado recibe descargos; el portal ciudadano verifica formalidad y códigos QR.
 
-Para el mapeo de componentes a servicios administrados de Render, consulta el [perfil de despliegue](despliegue-render.md). La guía local de Docker Compose sigue siendo el laboratorio de desarrollo.
+El despliegue vigente de esta arquitectura usa [AWS y Cloudflare Pages](despliegue-hibrido-aws.md). La guía local de Docker Compose sigue siendo el laboratorio de desarrollo.
 
 | Componente | Responsabilidad | Riesgo mitigado |
 |---|---|---|

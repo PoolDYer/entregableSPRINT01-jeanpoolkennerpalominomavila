@@ -48,11 +48,7 @@ img/
 
 Backend monolítico modular Node.js/NestJS con Clean Architecture. Consola institucional y portal del administrado React, portal público Next.js, PostgreSQL primaria y réplica, Redis, S3 y RabbitMQ. El inspector, el coordinador y TI utilizan la consola institucional desde el navegador; los borradores se guardan en PostgreSQL y las operaciones requieren conexión con el servidor. Las integraciones externas son MINCETUR, OpenStreetMap y servicio de correo institucional (Resend).
 
-El perfil de despliegue en Render y la correspondencia de servicios se detallan en [despliegue-render.md](docs/02-arquitectura-software/despliegue-render.md). El laboratorio local de Docker Compose sigue siendo independiente de ese perfil.
-
-La [guía de AWS](docs/02-arquitectura-software/despliegue-aws.md) cubre la demo en EC2 y la evaluación distribuida con Terraform, GitHub Actions, ECS y RDS.
-
-El [perfil híbrido de evaluación](docs/02-arquitectura-software/despliegue-hibrido-aws.md) combina AWS con Cloudflare Pages, Neon, Upstash, CloudAMQP y Backblaze B2.
+El perfil activo de la rama es [AWS + Cloudflare](docs/02-arquitectura-software/despliegue-hibrido-aws.md): Cloudflare Pages publica la consola y AWS ejecuta la API, el portal ciudadano y el trabajador. El laboratorio local de Docker Compose se conserva para desarrollo.
 
 ![Contexto de SIFITUR Huamanga](img/nivel1-contexto.jpg)
 

@@ -2,7 +2,7 @@
 
 SIFITUR Huamanga utiliza un estilo **cliente-servidor web con backend monolítico modular organizado en capas**. El backend Node.js/NestJS se despliega como una aplicación con módulos institucionales; sus instancias son sin estado y se replican detrás del balanceador.
 
-El mapeo de esta arquitectura a Render está en el [perfil de despliegue](despliegue-render.md); este conserva los límites lógicos y documenta las diferencias de terminación TLS y servicios gestionados del proveedor.
+El mapeo de esta arquitectura a los proveedores vigentes está en el [perfil AWS + Cloudflare](despliegue-hibrido-aws.md); conserva los límites lógicos entre la consola, la API, el portal y los servicios de datos administrados.
 
 ![Arquitectura modular en capas de SIFITUR](../../img/arquitectura-monolitica-sifitur.jpg)
 
