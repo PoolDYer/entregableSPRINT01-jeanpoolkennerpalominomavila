@@ -4,6 +4,10 @@ import {consola} from './directorio.js';
 export const metadata={
   title:'SIFITUR Huamanga - DIRCETUR Ayacucho',
   description:'Consulta oficial de prestadores turísticos autorizados y verificación QR en la provincia de Huamanga.',
+  icons:{
+    icon:[{url:'/dircetur-ayacucho.png',type:'image/png'}],
+    apple:'/dircetur-ayacucho.png',
+  },
 };
 
 export default function Layout({children}){
