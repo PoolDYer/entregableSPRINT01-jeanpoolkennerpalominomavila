@@ -127,18 +127,11 @@ a { color: var(--primary); font-weight: 600; text-underline-offset: 0.2em; }
   text-decoration: none;
   color: #ffffff;
 }
-.marca-sello {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--primary-container);
-  border: 1px solid rgba(176, 133, 62, 0.45);
-  color: var(--secondary-container);
-  display: grid;
-  place-items: center;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: 1.1rem;
+.marca-logo {
+  width: 58px;
+  height: 44px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 .marca-texto { display: flex; flex-direction: column; }
 .marca-texto strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.125rem; line-height: 1.1; letter-spacing: -0.01em; }
@@ -739,6 +732,13 @@ details.reporte-ciudadano summary {
   gap: 2rem;
 }
 .pie-oscuro h3 { color: #ffffff; font-size: 0.95rem; margin-bottom: 0.75rem; }
+.pie-marca img {
+  display: block;
+  width: 66px;
+  height: 50px;
+  margin-bottom: 0.9rem;
+  object-fit: contain;
+}
 .pie-oscuro p, .pie-oscuro li { font-size: 0.85rem; color: rgba(245, 243, 240, 0.78); }
 .pie-oscuro ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
 .pie-oscuro a { color: var(--secondary-fixed-dim); font-weight: 500; }

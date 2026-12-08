@@ -285,7 +285,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
         <a className="salto" href="#contenido">Ir al contenido</a>
         <header className="cabecera">
           <a className="marca" href="/">
-            <span className="marca-sello" aria-hidden="true">S</span>
+            <img className="marca-logo" src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
             <span>
               <strong>SIFITUR Huamanga</strong>
               <small>DIRCETUR Ayacucho</small>
@@ -437,7 +437,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
         <a className="salto" href="#contenido">Ir al contenido</a>
         <header className="cabecera">
           <a className="marca" href="/">
-            <span className="marca-sello" aria-hidden="true">S</span>
+            <img className="marca-logo" src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
             <span>
               <strong>SIFITUR</strong>
               <small>Huamanga · Campo</small>
@@ -517,7 +517,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
         <a className="salto" href="#contenido">Ir al contenido</a>
         <header className="cabecera">
           <a className="marca" href="/">
-            <span className="marca-sello" aria-hidden="true">S</span>
+            <img className="marca-logo" src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
             <span>
               <strong>SIFITUR</strong>
               <small>Portal del Prestador</small>
@@ -545,7 +545,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
       <div className="distribucion">
         <aside className="lateral">
           <div className="lateral-marca">
-            <span className="marca-sello" aria-hidden="true">S</span>
+            <img className="marca-logo" src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <strong style={{ fontSize: '1.05rem', lineHeight: 1.1 }}>SIFITUR</strong>
               <small style={{ color: 'var(--secondary-container)', fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
@@ -580,9 +580,12 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
 
         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <header className="barra-superior">
-            <span style={{ fontWeight: 600, color: 'var(--on-surface-variant)' }}>
-              DIRCETUR Ayacucho · Dirección de Fiscalización Turística
-            </span>
+            <div className="barra-institucion">
+              <img className="barra-logo" src="/dircetur-ayacucho.png" alt="Logo DIRCETUR Ayacucho" />
+              <span style={{ fontWeight: 600, color: 'var(--on-surface-variant)' }}>
+                DIRCETUR Ayacucho · Dirección de Fiscalización Turística
+              </span>
+            </div>
             <div className="acciones">
               <a className="boton secundario" href={portal}>
                 Portal ciudadano

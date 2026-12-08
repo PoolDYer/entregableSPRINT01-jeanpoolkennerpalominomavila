@@ -13,7 +13,7 @@ export default function Layout({children}){
       <header className="cabecera">
         <div className="marco barra">
           <a className="marca" href="/">
-            <span className="marca-sello" aria-hidden="true">S</span>
+            <img className="marca-logo" src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
             <span className="marca-texto">
               <strong>SIFITUR</strong>
               <small>DIRCETUR Ayacucho</small>
@@ -42,6 +42,9 @@ export default function Layout({children}){
         <div className="marco">
           <div className="pie-grid">
             <div>
+              <div className="pie-marca">
+                <img src="/dircetur-ayacucho-dark.png" alt="Logo DIRCETUR Ayacucho" />
+              </div>
               <h3>DIRCETUR Ayacucho</h3>
               <p>Dirección Regional de Comercio Exterior y Turismo de Ayacucho. Sistema Integrado de Fiscalización y Registro de Prestadores Turísticos de Huamanga.</p>
             </div>
