@@ -38,7 +38,7 @@ locals {
   secret_keys = {
     api        = concat(local.object_keys, ["DATABASE_URL", "DB_LECTURA_URL", "REDIS_URL", "JWT_SECRET"])
     portal     = []
-    worker     = concat(local.object_keys, ["DATABASE_URL", "AMQP_URL"], var.send_real_email ? ["RESEND_API_KEY", "EMAIL_FROM"] : [])
+    worker     = concat(local.object_keys, ["DATABASE_URL", "AMQP_URL", "JWT_SECRET"], var.send_real_email ? ["RESEND_API_KEY", "EMAIL_FROM"] : [])
     migrations = ["DATABASE_URL", "ADMIN_PASSWORD"]
   }
   task_secrets = {

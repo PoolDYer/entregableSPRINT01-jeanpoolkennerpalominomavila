@@ -29,7 +29,7 @@
 
 - API: `DATABASE_URL`, `DB_LECTURA_URL`, `REDIS_URL`, `JWT_SECRET` y cinco campos S3 de conexión.
 - Portal: solo variables públicas de URL.
-- Worker: `DATABASE_URL`, `AMQP_URL` y cinco campos S3. Si `var.send_real_email=true`, además `RESEND_API_KEY` y `EMAIL_FROM`.
+- Worker: `DATABASE_URL`, `AMQP_URL`, `JWT_SECRET` y cinco campos S3. Si `var.send_real_email=true`, además `RESEND_API_KEY` y `EMAIL_FROM`.
 - Migración: `DATABASE_URL` y `ADMIN_PASSWORD`.
 
 Los valores de conexión quedan fuera de Git y del estado Terraform. Las
