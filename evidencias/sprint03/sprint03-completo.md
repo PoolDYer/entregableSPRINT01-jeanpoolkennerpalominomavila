@@ -168,17 +168,6 @@ flowchart LR
 4. El worker procesa el acta, lee evidencias de B2, guarda el PDF y registra el resultado en PostgreSQL.
 5. El worker confirma el mensaje con ACK al completar el trabajo o guardar un reintento. Si no puede guardar el reintento, envía NACK y RabbitMQ vuelve a encolar el mensaje.
 
-## Evidencia de prueba E2E en navegador
-
-Se actualizó y ejecutó `tests/interfaces-stitch.py`. El recorrido completó 14 vistas, incluidos los flujos de ciudadanía, coordinación, inspección, prestador, administración e indicadores institucionales. La prueba verifica que la pantalla de indicadores muestre las cuatro métricas: establecimientos, cobertura, informales y fecha de corte.
-
-En esta ejecución, la interfaz reportó 22 establecimientos, 27.27 % de cobertura y 12 informales. La captura completa de la vista y la salida de Playwright están disponibles aquí:
-
-![Vista de indicadores y métricas validada por Playwright](playwright/14-indicadores-metricas.png)
-
-- [Salida de la ejecución Playwright](playwright-ejecucion.txt)
-- [Carpeta con las 14 capturas E2E](playwright/)
-
 ## Estado del despliegue en GitHub Actions
 
 Al 8 de diciembre de 2026, la última ejecución visible de **Consola SIFITUR en Cloudflare Pages** terminó correctamente: [workflow de Cloudflare Pages](https://github.com/PoolDYer/entregableSPRINT01-jeanpoolkennerpalominomavila/actions/workflows/cloudflare-pages.yml). La última ejecución visible de **Despliegue híbrido de SIFITUR** en AWS aparece fallida: [workflow de AWS híbrido](https://github.com/PoolDYer/entregableSPRINT01-jeanpoolkennerpalominomavila/actions/workflows/aws-hibrido.yml). Esta ficha describe los componentes definidos para el perfil híbrido; no afirma que todos estén actualmente provisionados y disponibles.

@@ -37,7 +37,7 @@ imagen = {
         "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082"
     ),
 }
-carpeta_capturas = os.environ.get("CAPTURAS_STITCH", "evidencias/sprint03/playwright")
+carpeta_capturas = os.environ.get("CAPTURAS_STITCH", "evidencias/sprint02/playwright")
 
 
 def capturar(pagina, nombre_archivo):

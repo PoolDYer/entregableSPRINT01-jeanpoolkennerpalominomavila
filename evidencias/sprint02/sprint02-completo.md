@@ -116,3 +116,27 @@
 - **Criterio mostrado:** P95 menor a 3,000 ms y errores menores a 1%.
 - **Resultado:** las siete etapas aparecen como `Cumple`, con **0.00% de errores**. El P95 va de 7.5 ms a 50 usuarios a 2,488 ms a 2,000 usuarios; el promedio en la última etapa es 904.2 ms. El resumen registra 290,104 iteraciones completadas y 5,400 interrumpidas al terminar la duración configurada.
 
+### 16. Pruebas E2E de navegador con Playwright
+
+- **Qué se hizo:** se ejecutó `py tests/interfaces-stitch.py` contra la API, el worker y los dos frontends locales. Se recorrieron 14 vistas y se guardó cada captura en `evidencias/sprint02/playwright/`.
+- **Resultado general:** prueba aprobada; se verificaron los flujos de ciudadanía, coordinación, inspección, prestador, administración y consulta de indicadores.
+
+| Captura | Flujo comprobado | Resultado |
+|---|---|---|
+| [01. Inicio ciudadano](./playwright/01-inicio-ciudadano.png) | Carga del portal público y accesibilidad móvil. | Vista cargada y validada. |
+| [02. Directorio público](./playwright/02-directorio-publico.png) | Búsqueda del establecimiento de prueba. | El resultado del directorio se mostró correctamente. |
+| [03. Verificación QR](./playwright/03-verificacion-qr.png) | Consulta de la ficha pública y su código QR. | La ficha vigente se verificó. |
+| [04. Coordinación operativa](./playwright/04-coordinacion-operativa.png) | Creación de operativo y guardado de ruta. | La ruta quedó disponible para el inspector. |
+| [05. Credenciales QR](./playwright/05-credenciales-qr.png) | Emisión de credenciales para establecimientos. | El código QR se generó en la interfaz. |
+| [06. Rutas del inspector](./playwright/06-rutas-del-inspector.png) | Consulta de visitas asignadas en vista móvil. | Se validaron la lista y el mapa GPS. |
+| [07. Revisión de inspección](./playwright/07-revision-de-inspeccion.png) | Registro de observación, fotografía y firma. | El formulario llegó a la revisión antes de confirmar. |
+| [08. Historial de actas](./playwright/08-historial-actas.png) | Consulta de las actas del inspector. | La vista de actas firmadas se cargó. |
+| [09. Soporte POLTUR](./playwright/09-soporte-poltur.png) | Consulta de asistencia policial. | Se mostró el contacto de soporte. |
+| [10. Expedientes y sanciones](./playwright/10-expedientes-sanciones.png) | Selección de expediente y fijación de plazo. | El plazo de subsanación se registró. |
+| [11. Expediente del prestador](./playwright/11-expediente-del-prestador.png) | Envío de descargo y archivo de prueba. | El descargo apareció en el expediente. |
+| [12. Evaluación de subsanación](./playwright/12-evaluar-subsanacion.png) | Revisión y evaluación del descargo. | La evaluación quedó registrada. |
+| [13. Administración y auditoría](./playwright/13-administracion-y-auditoria.png) | Alta, edición de cuenta y consulta de bitácora. | Se encontraron los eventos de creación y actualización. |
+| [14. Indicadores y métricas](./playwright/14-indicadores-metricas.png) | Consulta de indicadores institucionales. | Se visualizaron establecimientos, cobertura, informales y fecha de corte. En esta ejecución: 22 establecimientos, 27.27 % de cobertura y 12 informales. |
+
+- **Registro de ejecución:** [ejecucion.txt](./playwright/ejecucion.txt).
+
