@@ -5,7 +5,7 @@
 Los límites agrupan el sistema por capa. El proveedor de alojamiento se indica dentro de cada componente. Las flechas continuas muestran comunicación de ejecución; las discontinuas muestran DNS, entrega y configuración.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"background": "#f4f7fb", "primaryTextColor": "#152536", "lineColor": "#243b53", "edgeLabelBackground": "#ffffff", "clusterBkg": "#e9eff6", "clusterBorder": "#52677d", "fontSize": "20px", "fontFamily": "Arial"}, "flowchart": {"curve": "linear", "nodeSpacing": 48, "rankSpacing": 68}}}%%
 flowchart LR
   subgraph personas["Usuarios"]
     admin["Personal institucional<br/>Navegador"]
@@ -102,16 +102,24 @@ flowchart LR
   portal -.-> logs
   worker -.-> logs
 
-  classDef frontendStyle fill:#e8f3ff,stroke:#2878b8,color:#102a43;
-  classDef backendStyle fill:#fff1df,stroke:#d27a16,color:#432707;
-  classDef dataStyle fill:#eaf7ed,stroke:#36834a,color:#17351e;
-  classDef externalStyle fill:#f2edff,stroke:#7653b5,color:#28184a;
-  classDef opsStyle fill:#f1f3f5,stroke:#59636e,color:#1f2933;
+  style personas fill:#fff7e6,stroke:#b7791f,stroke-width:2px,color:#432f12;
+  style dnsedge fill:#e8f3ff,stroke:#2878b8,stroke-width:2px,color:#102a43;
+  style frontend fill:#eaf6ff,stroke:#2878b8,stroke-width:2px,color:#102a43;
+  style backend fill:#fff3e3,stroke:#c46a13,stroke-width:2px,color:#432707;
+  style data fill:#eaf7ed,stroke:#36834a,stroke-width:2px,color:#17351e;
+  style geo fill:#f2edff,stroke:#7653b5,stroke-width:2px,color:#28184a;
+  style ops fill:#edf1f5,stroke:#52677d,stroke-width:2px,color:#1f2933;
+  classDef frontendStyle fill:#d9edff,stroke:#1769aa,stroke-width:2px,color:#102a43;
+  classDef backendStyle fill:#ffe5c2,stroke:#b85c00,stroke-width:2px,color:#432707;
+  classDef dataStyle fill:#d9f0df,stroke:#28733d,stroke-width:2px,color:#17351e;
+  classDef externalStyle fill:#eadfff,stroke:#6543a1,stroke-width:2px,color:#28184a;
+  classDef opsStyle fill:#e3e9ef,stroke:#46596b,stroke-width:2px,color:#1f2933;
   class pages,portal frontendStyle;
   class alb,acm,vpc,api,worker backendStyle;
   class pg,replica,redis,rabbit,b2 dataStyle;
   class dns,osm,nominatim,osrm,maptiler,resend externalStyle;
   class github,actions,ecr,secrets,logs opsStyle;
+  linkStyle default stroke:#243b53,stroke-width:2px,color:#152536;
 ```
 
 ## Componentes, proveedores y función
