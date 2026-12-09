@@ -98,7 +98,7 @@ flowchart LR
   class alb,api,worker backendStyle;
   class pg,replica,redis,rabbit,b2,osm,nominatim,osrm,maptiler dataStyle;
   class github,actions,ecr,secrets,logs opsStyle;
-  linkStyle default stroke:#243b53,stroke-width:2px,color:#152536;
+  linkStyle default stroke:#243b53,stroke-width:2px;
 ```
 
 ## Cómo leer los límites

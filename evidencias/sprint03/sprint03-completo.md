@@ -119,7 +119,7 @@ flowchart LR
   class pg,replica,redis,rabbit,b2 dataStyle;
   class dns,osm,nominatim,osrm,maptiler,resend externalStyle;
   class github,actions,ecr,secrets,logs opsStyle;
-  linkStyle default stroke:#243b53,stroke-width:2px,color:#152536;
+  linkStyle default stroke:#243b53,stroke-width:2px;
 ```
 
 ## Componentes, proveedores y función
