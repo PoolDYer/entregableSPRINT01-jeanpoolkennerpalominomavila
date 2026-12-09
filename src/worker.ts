@@ -55,4 +55,5 @@ export async function iniciar() {
   conexion.on('close',()=>{clearInterval(reloj);void app.close().finally(()=>{process.exitCode=1;});});
   console.log('Trabajador listo para emitir y notificar actas');
 }
+/* istanbul ignore next: exercised by the executable entrypoint, not by module-level tests. */
 if(require.main===module) iniciar().catch(e=>{console.error('No se pudo iniciar el trabajador',e.message);process.exitCode=1;});

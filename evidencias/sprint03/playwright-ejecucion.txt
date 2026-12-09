@@ -1,0 +1,4 @@
+Resultado: APROBADO
+Comando: py tests/interfaces-stitch.py
+Catorce vistas verificadas de extremo a extremo en Chromium contra la API y el trabajador; métricas institucionales visibles.
+Capturas: evidencias/sprint03/playwright/

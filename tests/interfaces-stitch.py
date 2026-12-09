@@ -37,7 +37,7 @@ imagen = {
         "89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082"
     ),
 }
-carpeta_capturas = os.environ.get("CAPTURAS_STITCH")
+carpeta_capturas = os.environ.get("CAPTURAS_STITCH", "evidencias/sprint03/playwright")
 
 
 def capturar(pagina, nombre_archivo):
@@ -191,7 +191,9 @@ with sync_playwright() as playwright:
     # 7-9. Shell móvil Inspector (Mis Rutas Lista/Mapa + Inspección 4 pasos + Actas + POLTUR)
     inspector = navegador.new_page(viewport={"width": 390, "height": 844}, timezone_id="America/Lima")
     iniciar(inspector, emails["INSPECTOR"], "Personal DIRCETUR")
-    expect(inspector.get_by_text(nombre, exact=True)).to_be_visible()
+    # El nombre también aparece dentro del <title> accesible del mapa; limitarlo
+    # al elemento de lista evita una ambigüedad de strict mode en Playwright.
+    expect(inspector.get_by_role("listitem").get_by_text(nombre, exact=True)).to_be_visible()
     sin_desborde(inspector)
     inspector.get_by_role("button", name="Mapa GPS").click()
     expect(inspector.get_by_role("img", name="Esquema geográfico de las coordenadas asignadas").first).to_be_visible()
@@ -251,17 +253,18 @@ with sync_playwright() as playwright:
     expect(prestador.get_by_role("heading", name="Mi expediente de fiscalización")).to_be_visible()
     sin_desborde(prestador)
     prestador.get_by_role("button", name="Presentar descargo").click()
-    prestador.get_by_label("Descargo", exact=True).fill("Descargo E2E desde el expediente.")
+    texto_descargo = "Descargo E2E desde el expediente " + sufijo + "."
+    prestador.get_by_label("Descargo", exact=True).fill(texto_descargo)
     prestador.get_by_label("Archivos de prueba").set_input_files(imagen)
     prestador.get_by_role("button", name="Enviar descargo").click()
-    expect(prestador.get_by_text("Descargo E2E desde el expediente.")).to_be_visible(timeout=10000)
+    expect(prestador.get_by_text(texto_descargo)).to_be_visible(timeout=10000)
     capturar(prestador, "11-expediente-del-prestador")
 
     # 12. Coordinador evalúa subsanación desde Subsanaciones
     escritorio.get_by_role("button", name="Subsanaciones", exact=True).click()
     escritorio.get_by_role("button", name="Actualizar expedientes").click()
-    expect(escritorio.get_by_text("Descargo E2E desde el expediente.")).to_be_visible()
-    sub_row = escritorio.locator("li").filter(has_text="Descargo E2E desde el expediente.")
+    expect(escritorio.get_by_text(texto_descargo)).to_be_visible()
+    sub_row = escritorio.locator("li").filter(has_text=texto_descargo)
     sub_id = sub_row.locator("code").inner_text()
     escritorio.get_by_label("ID de descargo").fill(sub_id)
     escritorio.get_by_label("Motivo o sustento").fill("Subsanación verificada en E2E")
@@ -291,6 +294,22 @@ with sync_playwright() as playwright:
     expect(gestion.get_by_text("USUARIO_CREADO", exact=True)).to_be_visible()
     sin_desborde(gestion)
     capturar(gestion, "13-administracion-y-auditoria")
+
+    # 14. Indicadores institucionales: consultar y visualizar las métricas
+    gestion.get_by_role("button", name="Indicadores", exact=True).click()
+    expect(gestion.get_by_role("heading", name="Indicadores y Cobertura de Fiscalización")).to_be_visible()
+    gestion.get_by_role("button", name="Consultar", exact=True).click()
+    resultado = gestion.locator('section[aria-label="Resultado"]')
+    expect(resultado).to_be_visible()
+    capturar(gestion, "14-indicadores-metricas")
+    tarjetas = resultado.locator(".metricas article")
+    expect(tarjetas).to_have_count(4)
+    textos_metricas = [tarjetas.nth(indice).inner_text().strip() for indice in range(4)]
+    for etiqueta in ("Establecimientos", "Cobertura", "Informales", "Fecha de corte"):
+        assert any(etiqueta in texto for texto in textos_metricas), f"No se mostró la métrica: {etiqueta}"
+    valores_metricas = [tarjetas.nth(indice).locator("strong").inner_text().strip() for indice in range(4)]
+    assert all(valores_metricas), f"Hay tarjetas de métricas sin valor: {valores_metricas}"
+    sin_desborde(gestion)
     navegador.close()
 
-print("Trece vistas verificadas de extremo a extremo en Chromium contra la API y el trabajador.")
+print("Catorce vistas verificadas de extremo a extremo en Chromium contra la API y el trabajador; métricas institucionales visibles.")

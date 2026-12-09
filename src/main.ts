@@ -17,4 +17,5 @@ export async function iniciar(){
   await app.listen(Number(process.env.PORT??3400),process.env.HOST??'127.0.0.1');
   return app;
 }
+/* istanbul ignore next: exercised by the executable entrypoint, not by module-level tests. */
 if(require.main===module) iniciar().catch(e=>{console.error('No se pudo iniciar SIFITUR',e.message);process.exitCode=1;});

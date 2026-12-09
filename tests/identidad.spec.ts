@@ -5,6 +5,7 @@ import { hash } from 'bcryptjs';
 import { createHash } from 'node:crypto';
 import { Autorizacion, Solicitud } from '../src/modules/identidad/seguridad';
 import { Identidad, cuentaCambio, credenciales, nuevaCuenta, secreto } from '../src/modules/identidad/aplicacion/identidad';
+import { IdentidadModule, secretoJwt } from '../src/modules/identidad/identidad.module';
 import { PersistenciaIdentidad } from '../src/modules/identidad/dominio/persistencia';
 import { Usuario } from '../src/modules/identidad/dominio/usuario';
 import { Auditoria, Contexto } from '../src/modules/auditoria/auditoria.module';
@@ -14,6 +15,22 @@ import { BaseDatos, Conexion } from '../src/infra/db';
 const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 
 describe('Guardia Autorizacion y esquemas de Identidad', () => {
+  it('exige una clave JWT de al menos 24 caracteres al configurar el módulo', () => {
+    const proveedor = (Reflect.getMetadata('imports', IdentidadModule) as any[])[0].providers[0];
+    const factory = proveedor.useFactory as () => { secret: string };
+    const anterior = process.env.JWT_SECRET;
+    try {
+      delete process.env.JWT_SECRET;
+      expect(() => secretoJwt()).toThrow('JWT_SECRET necesita al menos 24 caracteres');
+      process.env.JWT_SECRET = 'corta';
+      expect(() => secretoJwt()).toThrow('JWT_SECRET necesita al menos 24 caracteres');
+      process.env.JWT_SECRET = 'clave-jwt-de-prueba-de-24-caracteres';
+      expect(factory()).toEqual({ secret: process.env.JWT_SECRET });
+    } finally {
+      if (anterior === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = anterior;
+    }
+  });
+
   const usuarioBase: Usuario = {
     id: 'u-1',
     email: 'coord@sifitur.test',

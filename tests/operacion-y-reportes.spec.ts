@@ -130,6 +130,12 @@ describe('Subsanaciones, Indicadores, Riesgo y Auditoría', () => {
     expect(resumen.geojson.features).toHaveLength(2);
     expect(resumen.geojson.features[0].properties.inspecciones).toBe(3);
 
+    const vacios = new Indicadores(
+      { marcas: jest.fn().mockResolvedValue([]) } as never,
+      { metricas: jest.fn().mockResolvedValue([]) } as never,
+    );
+    await expect(vacios.datos({})).resolves.toMatchObject({ total: 0, visitados: 0, cobertura: 0 });
+
     const xlsx = await exportarExcel(resumen);
     expect(xlsx.subarray(0, 2).toString('utf8')).toBe('PK');
 

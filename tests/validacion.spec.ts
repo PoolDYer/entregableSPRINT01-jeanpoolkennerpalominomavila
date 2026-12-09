@@ -31,6 +31,12 @@ describe('Validación institucional asincrónica',()=>{
     expect(obsoleto.query).toHaveBeenCalledTimes(1);
     expect(obsoleto.query).toHaveBeenCalledWith(expect.stringContaining('UPDATE validaciones_padron'),['OBSOLETO',2,'tarea']);
   });
+  it('mantiene pendiente una validación vigente que aún no llega al tercer intento',async()=>{
+    const {servicio,query}=preparar(0,'PENDIENTE');
+    await expect(servicio.procesar()).resolves.toBe(true);
+    expect(query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE prestadores'),expect.anything());
+    expect(query).toHaveBeenCalledWith(expect.stringContaining('UPDATE validaciones_padron'),['PENDIENTE',1,'tarea']);
+  });
   it('limita la espera del verificador remoto y acepta la respuesta al recuperarse',async()=>{
     let responder=false;
     const servidor=createServer((_req,res)=>{

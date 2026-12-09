@@ -76,6 +76,20 @@ describe('Infraestructura de datos, validación y contrato', () => {
     if (anterior === undefined) delete process.env.DB_LECTURA_URL; else process.env.DB_LECTURA_URL = anterior;
   });
 
+  it('avisa cuando el pool de lectura emite un error fuera de una consulta', async () => {
+    const env = jest.replaceProperty(process, 'env', { ...process.env, DB_LECTURA_URL: 'postgres://replica/db' });
+    const replica = new ReplicaLectura() as any;
+    const aviso = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      replica.pool.emit('error', new Error('conexión cerrada'));
+      expect(aviso).toHaveBeenCalledWith('Réplica temporalmente no disponible', 'conexión cerrada');
+    } finally {
+      await replica.onModuleDestroy();
+      aviso.mockRestore();
+      env.restore();
+    }
+  });
+
   it('usa el modo de solo lectura de Neon y exige una revisión suficiente', async () => {
     const env = jest.replaceProperty(process, 'env', {
       ...process.env,
@@ -110,6 +124,10 @@ describe('Infraestructura de datos, validación y contrato', () => {
     expect(() => pipe.transform({ nombre: 'x', extra: true })).toThrow(BadRequestException);
     const regla = new Validar(z.string().superRefine((_valor, contexto) => contexto.addIssue({ code: z.ZodIssueCode.custom, message: 'regla propia' })));
     expect(() => regla.transform('x')).toThrow(BadRequestException);
+    const respuestaInvalida = () => new Validar(z.union([z.string(), z.number()])).transform(true);
+    try { respuestaInvalida(); } catch (error) {
+      expect((error as BadRequestException).getResponse()).toMatchObject({ message: ['Solicitud: Valor no válido'] });
+    }
     class Controlador { crear(_entrada: unknown) {} }
     Entrada(z.object({ nombre: z.string() }))(Controlador.prototype, 'crear', 0);
     expect(() => Entrada(z.string())(Controlador.prototype, undefined, 0)).toThrow('método HTTP');

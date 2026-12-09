@@ -510,9 +510,7 @@
                   "correo",
                   "categoria",
                   "direccion",
-                  "distrito",
-                  "latitud",
-                  "longitud"
+                  "distrito"
                 ],
                 "additionalProperties": false
               }
@@ -545,6 +543,32 @@
           }
         ],
         "summary": "Crear · Padrón"
+      }
+    },
+    "/api/v1/prestadores/geocodificar": {
+      "get": {
+        "operationId": "PadronController_geocodificar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          }
+        },
+        "tags": [
+          "Padrón"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Geocodificar · Padrón"
       }
     },
     "/api/v1/prestadores/avisos": {
@@ -845,9 +869,7 @@
                   "correo",
                   "categoria",
                   "direccion",
-                  "distrito",
-                  "latitud",
-                  "longitud"
+                  "distrito"
                 ],
                 "additionalProperties": false
               }
@@ -1148,6 +1170,42 @@
       }
     },
     "/api/v1/operativos/{id}/rutas": {
+      "get": {
+        "operationId": "OperativosController_rutas",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "401": {
+            "description": "Sesión ausente, inválida o revocada"
+          },
+          "403": {
+            "description": "Rol o expediente fuera de los permisos"
+          },
+          "404": {
+            "description": "No se encontró un recurso disponible"
+          }
+        },
+        "tags": [
+          "Operativos"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rutas · Operativos"
+      },
       "post": {
         "operationId": "OperativosController_asignar",
         "parameters": [
@@ -1888,7 +1946,32 @@
     "/api/v1/publico/directorio": {
       "get": {
         "operationId": "ConsultaController_directorio",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "distrito",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoria",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Operación completada"

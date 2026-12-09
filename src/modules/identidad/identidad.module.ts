@@ -10,7 +10,7 @@ import { Identidad } from './aplicacion/identidad';
 import { AuthController,UsuariosController } from './presentacion/identidad.controller';
 export { Identidad } from './aplicacion/identidad';
 
-function secretoJwt() {
+export function secretoJwt() {
   const valor = process.env.JWT_SECRET;
   if (!valor || valor.length < 24) throw new Error('JWT_SECRET necesita al menos 24 caracteres');
   return valor;

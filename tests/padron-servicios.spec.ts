@@ -203,6 +203,8 @@ describe('Servicios de padrón y verificación institucional', () => {
         longitud: -74.227,
         etiqueta: 'Centro, Huamanga',
       });
+      fetchMock.mockResolvedValueOnce({ ok: true, json: async () => [{ lat: '-13.16', lon: '-74.22' }] });
+      await expect(geo.ubicar('Calle sin número')).resolves.toMatchObject({ latitud: -13.16, longitud: -74.22 });
     } finally {
       global.fetch = fetchPrev;
       if (envPrev === undefined) delete process.env.GEOCODIFICACION_URL; else process.env.GEOCODIFICACION_URL = envPrev;

@@ -94,6 +94,8 @@ describe('Adaptadores PostgreSQL', () => {
     identidad.inspectorActivo.mockResolvedValue({ id: 'i1' });
     (db as any).una.mockResolvedValueOnce(undefined);
     await expect(repo.asignar('o1', { inspector: 'i1', prestadores: ['p1'], version: 0 } as never, {} as never)).rejects.toThrow();
+    (db as any).una.mockResolvedValueOnce(undefined);
+    await expect(repo.asignar('o1', { inspector: 'i1', prestadores: ['p1'], version: 2 } as never, {} as never)).rejects.toThrow();
   });
 
   it('cubre auditoría y subsanaciones', async () => {

@@ -10,6 +10,8 @@ Thumbs.db
 
 # Salidas de desarrollo de SIFITUR
 node_modules/
+__pycache__/
+*.py[cod]
 dist/
 .next/
 coverage/
