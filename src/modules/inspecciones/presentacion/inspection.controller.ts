@@ -18,7 +18,8 @@ type Archivo={mimetype:string;buffer:Buffer};
 export class InspeccionesController {
   constructor(private s:Inspecciones) {}
   @Post('evidencias') @Roles('INSPECTOR','PRESTADOR')
-  @UseInterceptors(FileInterceptor('archivo',{limits:{fileSize:5*1024*1024}}))
+  // Multer interrumpe la transferencia al alcanzar el límite. Se admiten 5 MiB exactos.
+  @UseInterceptors(FileInterceptor('archivo',{limits:{fileSize:5*1024*1024+1}}))
   @ApiConsumes('multipart/form-data')
   @ApiBody({schema:{type:'object',required:['archivo','prestador_id','tipo','sha256'],properties:{archivo:{type:'string',format:'binary'},prestador_id:{type:'string',format:'uuid'},tipo:{type:'string'},sha256:{type:'string'}}}})
   subir(@UploadedFile() f:Archivo,@Body(new Validar(carga)) b:z.infer<typeof carga>,@Req() r:Solicitud){return this.s.subir(f,b,r.usuario);}

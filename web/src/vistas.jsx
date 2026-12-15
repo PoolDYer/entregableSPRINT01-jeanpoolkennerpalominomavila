@@ -111,6 +111,19 @@ function Tabla({ columnas, filas }) {
   );
 }
 
+const adjuntos = {
+  foto: { tipo: 'FOTO', formatos: 'image/png,image/jpeg', ayuda: 'La fotografía debe ser PNG o JPEG.' },
+  firma: { tipo: 'FIRMA', formatos: 'image/png', ayuda: 'La firma debe ser PNG.' },
+  descargo: { tipo: 'DESCARGO', formatos: 'image/png,image/jpeg,application/pdf', ayuda: 'El descargo admite PNG, JPEG o PDF.' },
+};
+
+function validarAdjunto(archivo, campo) {
+  const regla = adjuntos[campo];
+  if (!archivo || !archivo.size) throw Error(`El archivo de ${campo} está vacío.`);
+  if (archivo.size > 5 * 1024 * 1024) throw Error(`${archivo.name} supera el máximo de 5 MiB.`);
+  if (!regla.formatos.split(',').includes(archivo.type)) throw Error(regla.ayuda);
+}
+
 function DatosFormulario(e) {
   e.preventDefault();
   return new FormData(e.currentTarget);
@@ -515,16 +528,15 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
   const pasos = ['Datos de la visita', 'Observaciones', 'Evidencias', 'Revisión'];
 
   function adjuntar(e) {
-    const datos = DatosFormulario(e);
+    e.preventDefault();
+    const pendientes = ['foto', 'firma'].filter(nombre => !archivos[nombre])
+      .map(nombre => [nombre, e.currentTarget.elements[nombre].files[0]]);
     accion.ejecutar(async () => {
       const guardados = { ...archivos };
-      for (const [tipo, nombre] of [
-        ['FOTO', 'foto'],
-        ['FIRMA', 'firma'],
-      ]) {
-        if (guardados[nombre]) continue;
-        const archivo = datos.get(nombre);
-        guardados[nombre] = { id: (await cargar({ archivo, prestador_id: visita.id }, tipo)).id, nombre: archivo.name };
+      for (const [nombre, archivo] of pendientes) validarAdjunto(archivo, nombre);
+      for (const [nombre, archivo] of pendientes) {
+        const { id } = await cargar({ archivo, prestador_id: visita.id }, adjuntos[nombre].tipo);
+        guardados[nombre] = { id, nombre: archivo.name };
         setArchivos({ ...guardados });
       }
       setPaso(3);
@@ -636,6 +648,7 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
 
             {paso === 2 && (
               <form onSubmit={adjuntar}>
+                <p id="formatos-visita">Fotografía en PNG o JPEG y firma en PNG. Máximo 5 MiB por archivo.</p>
                 {[
                   ['foto', 'Fotografía'],
                   ['firma', 'Firma manuscrita digitalizada'],
@@ -647,7 +660,7 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
                   ) : (
                     <label key={id}>
                       {texto}
-                      <input name={id} type="file" accept="image/png,image/jpeg,application/pdf" required />
+                      <input name={id} type="file" accept={adjuntos[id].formatos} aria-describedby="formatos-visita" disabled={accion.cargando} required />
                     </label>
                   ),
                 )}
@@ -700,17 +713,19 @@ export function Expediente({ usuario, json, cargar, descargar }) {
   function enviar(e) {
     const formulario = e.currentTarget;
     const d = DatosFormulario(e);
-    const seleccionados = Array.from(formulario.elements.archivos?.files ?? []);
-    const archivos = (seleccionados.length ? seleccionados : d.getAll('archivos')).filter(f => f && f.size > 0);
+    const archivos = Array.from(formulario.elements.archivos.files);
     accion.ejecutar(async () => {
-      const pruebas = [...pruebasGuardadas];
-      if (archivos.length + pruebas.length > 12) throw Error('Adjunta hasta doce archivos.');
+      const guardadas = [...pruebasGuardadas];
+      if (!archivos.length && !guardadas.length) throw Error('Adjunta al menos un archivo.');
+      if (archivos.length + guardadas.length > 12) throw Error('Adjunta hasta doce archivos.');
+      for (const archivo of archivos) validarAdjunto(archivo, 'descargo');
       formulario.elements.archivos.value = '';
       for (const archivo of archivos) {
-        const resultado = await cargar({ archivo, prestador_id: usuario.prestador_id }, 'DESCARGO');
-        pruebas.push(resultado.id);
-        setPruebasGuardadas([...pruebas]);
+        const { id } = await cargar({ archivo, prestador_id: usuario.prestador_id }, adjuntos.descargo.tipo);
+        guardadas.push({ id, nombre: archivo.name });
+        setPruebasGuardadas([...guardadas]);
       }
+      const pruebas = guardadas.map(p => p.id);
       const descargo = await json('/subsanaciones', 'POST', { operacion, texto: d.get('texto'), pruebas });
       setOperacion('');
       setPruebasGuardadas([]);
@@ -811,24 +826,28 @@ export function Expediente({ usuario, json, cargar, descargar }) {
                   {operacion && (
                     <section className="panel">
                       <h2>Nuevo descargo</h2>
-                      <form onSubmit={enviar}>
+                      <form key={operacion} onSubmit={enviar}>
                         <label>
                           Descargo
                           <textarea name="texto" maxLength={4000} required placeholder="Describe la corrección implementada y sustento..." />
                         </label>
+                        <p id="formatos-descargo">De 1 a 12 archivos PNG, JPEG o PDF. Máximo 5 MiB por archivo.</p>
                         <label>
                           Archivos de prueba
                           <input
                             name="archivos"
                             type="file"
-                            accept="image/png,image/jpeg,application/pdf"
+                            accept={adjuntos.descargo.formatos}
+                            aria-describedby="formatos-descargo"
+                            disabled={accion.cargando}
                             multiple
                             required={!pruebasGuardadas.length}
                           />
                         </label>
                         {pruebasGuardadas.length > 0 && (
                           <p className="bien">
-                            {pruebasGuardadas.length} archivos conservados. Si reintentas el envío, adjunta solo los archivos pendientes.
+                            Archivos conservados ({pruebasGuardadas.length}) · {pruebasGuardadas.map(p => p.nombre).join(', ')}.
+                            {' '}Si reintentas el envío, adjunta solo los archivos pendientes.
                           </p>
                         )}
                         <button disabled={accion.cargando}>Enviar descargo</button>

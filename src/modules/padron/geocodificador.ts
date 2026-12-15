@@ -26,7 +26,11 @@ export class Geocodificador {
     if (!dir) return undefined;
     const dist = distrito.trim();
     const sufijo = [dist, /huamanga/i.test(dist) ? 'Perú' : 'Huamanga, Ayacucho, Perú'].filter(Boolean).join(', ');
-    for (const via of variantesVia(dir)) {
+    const vias = variantesVia(dir);
+    if (simple(vias[0]) === 'plaza mayor' && (!dist || simple(dist) === 'ayacucho')) {
+      vias.push('Plaza de Armas');
+    }
+    for (const via of vias) {
       const hallado = await this.consultar(`${via}, ${sufijo}`, dist);
       if (hallado) return hallado;
     }

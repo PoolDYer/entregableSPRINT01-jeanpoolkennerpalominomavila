@@ -259,7 +259,16 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
     form.append('prestador_id', d.prestador_id);
     form.append('tipo', tipo ?? d.tipo);
     form.append('sha256', hash);
-    return json('/evidencias', 'POST', form);
+    try {
+      const recibo = await json('/evidencias', 'POST', form);
+      if (!recibo?.id || recibo.sha256 !== hash || recibo.bytes !== f.size) {
+        throw Error('El recibo de carga no coincide con el archivo.');
+      }
+      return recibo;
+    } catch (e) {
+      const motivo = e.status === 413 ? 'El servidor rechazó el tamaño del archivo.' : e.message;
+      throw Error(`No se pudo cargar ${f.name}. ${motivo}`);
+    }
   }
 
   async function descargar(ruta, archivo) {

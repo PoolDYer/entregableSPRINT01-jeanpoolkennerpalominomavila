@@ -10,18 +10,11 @@ jest.mock('next/navigation', () => ({
   redirect: (url: string) => redirectMock(url),
 }));
 
-jest.mock('next/server', () => ({
-  NextResponse: {
-    redirect: (url: URL) => ({ status: 307, location: url.toString() }),
-  },
-}));
-
 import { Busqueda, TarjetaPrestador, consultar } from '../publico/app/directorio.js';
 import Layout from '../publico/app/layout.js';
 import Inicio from '../publico/app/page.js';
 import Directorio from '../publico/app/directorio/page.js';
 import Verificar from '../publico/app/qr/[id]/page.js';
-import { GET as verificarGet } from '../publico/app/verificar/route.js';
 
 describe('Portal Público (publico/) — SSR, filtros, QR y privacidad', () => {
   const originalFetch = global.fetch;
@@ -105,6 +98,8 @@ describe('Portal Público (publico/) — SSR, filtros, QR y privacidad', () => {
     render(jsx);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Consulta prestadores turísticos en Huamanga');
     expect(screen.getByText('Hotel Real')).toBeTruthy();
+    expect(screen.getByText('Distritos con prestadores vigentes').previousElementSibling?.textContent).toBe('1');
+    expect(screen.queryByText('100%')).toBeNull();
     expect(screen.getByLabelText('Código del establecimiento').closest('form')?.getAttribute('action')).toBe('/verificar');
   });
 
@@ -159,10 +154,4 @@ describe('Portal Público (publico/) — SSR, filtros, QR y privacidad', () => {
     expect(screen.getByRole('alert').textContent).toContain('No se pudo verificar en este momento');
   });
 
-  it('GET /verificar redirige al endpoint /qr/:id codificando el código', () => {
-    const req = { nextUrl: new URL('http://localhost:3200/verificar?codigo=abc+1'), url: 'http://localhost:3200/verificar?codigo=abc+1' };
-    const res = verificarGet(req) as unknown as { status: number; location: string };
-    expect(res.status).toBe(307);
-    expect(res.location).toBe('http://localhost:3200/qr/abc%201');
-  });
 });

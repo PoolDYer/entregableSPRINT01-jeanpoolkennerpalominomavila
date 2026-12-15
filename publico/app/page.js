@@ -9,6 +9,7 @@ export default async function Inicio({searchParams}){
     redirect('/directorio?'+consulta);
   }
   const {datos}=await consultar('/directorio');
+  const distritos = datos && new Set(datos.map(p => p.distrito?.trim().toLocaleLowerCase('es-PE')).filter(Boolean));
 
   return <>
     <section className="hero-seccion">
@@ -64,11 +65,11 @@ export default async function Inicio({searchParams}){
         </div>
         <div className="metrica-item">
           <span className="metrica-icono" aria-hidden="true"><span className="icono-ms">policy</span></span>
-          <div><div className="metrica-valor">100%</div><div className="metrica-etiqueta">Fiscalización activa</div></div>
+          <div><div className="metrica-valor">{distritos?.size ?? '—'}</div><div className="metrica-etiqueta">Distritos con prestadores vigentes</div></div>
         </div>
         <div className="metrica-item">
           <span className="metrica-icono" aria-hidden="true"><span className="icono-ms">badge</span></span>
-          <div><div className="metrica-valor">4</div><div className="metrica-etiqueta">Categorías oficiales reguladas</div></div>
+          <div><div className="metrica-valor">{categorias.length}</div><div className="metrica-etiqueta">Categorías oficiales reguladas</div></div>
         </div>
         <div className="metrica-item">
           <span className="metrica-icono" aria-hidden="true"><span className="icono-ms">task_alt</span></span>

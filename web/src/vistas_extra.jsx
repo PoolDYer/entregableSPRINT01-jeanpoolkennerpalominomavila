@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { MapaGis } from './MapaGis.jsx';
 
@@ -360,6 +360,9 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
   const [prestadores, setPrestadores] = useState([]);
   const [seleccion, setSeleccion] = useState(null);
   const [detalleLocal, setDetalleLocal] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const [riesgo, setRiesgo] = useState(null);
+  const solicitudGeo = useRef(0);
   const [qrUrl, setQrUrl] = useState('');
   const [avisos, setAvisos] = useState(null);
   const [filtro, setFiltro] = useState('');
@@ -373,12 +376,15 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
 
-  async function cargar() {
+  async function cargar(preferido) {
     setError('');
     try {
       const lista = await json('/prestadores');
       setPrestadores(lista ?? []);
-      if (!seleccion && lista?.length) setSeleccion(lista[0]);
+      setSeleccion(actual => {
+        const objetivo = preferido ?? actual;
+        return lista?.find(p => p.id === objetivo?.id) ?? objetivo ?? lista?.[0] ?? null;
+      });
     } catch (e) {
       setError(e.message);
     }
@@ -394,10 +400,12 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
       setDetalleLocal(null);
       return;
     }
-    QRCode.toDataURL(`${portal}/qr/${seleccion.id}`, { width: 180, margin: 1 })
-      .then(setQrUrl)
-      .catch(() => setQrUrl(''));
     let activo = true;
+    setDetalleLocal(null);
+    setQrUrl('');
+    QRCode.toDataURL(`${portal}/qr/${seleccion.id}`, { width: 180, margin: 1 })
+      .then(url => { if (activo) setQrUrl(url); })
+      .catch(() => { if (activo) setQrUrl(''); });
     json(`/prestadores/${seleccion.id}`)
       .then(d => {
         if (activo && d && typeof d === 'object') setDetalleLocal(d);
@@ -408,16 +416,28 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
     return () => {
       activo = false;
     };
-  }, [seleccion?.id, seleccion?.formal, seleccion?.actualizado, portal]);
+  }, [seleccion?.id, seleccion?.formal, revision, portal]);
+
+  useEffect(() => {
+    setRiesgo(null);
+  }, [seleccion?.id, revision]);
+
+  function cancelarUbicacion() {
+    solicitudGeo.current++;
+    setBuscandoGeo(false);
+    setUbicacionInfo('');
+  }
 
   async function ubicarDireccion(manual = true, dir = formLocal.direccion, dist = formLocal.distrito) {
     const direccion = String(dir ?? '').trim();
     if (!direccion) return;
+    const solicitud = ++solicitudGeo.current;
     if (manual) setUbicacionInfo('');
     setBuscandoGeo(true);
     try {
       const qs = new URLSearchParams({ direccion, distrito: String(dist ?? '').trim() });
       const res = await json('/prestadores/geocodificar?' + qs.toString());
+      if (solicitud !== solicitudGeo.current) return;
       if (res?.latitud !== undefined && res?.longitud !== undefined) {
         setFormLocal(prev => ({
           ...prev,
@@ -428,21 +448,21 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
         setUbicacionInfo(`Ubicado en mapa: ${res.etiqueta ?? `${res.latitud}, ${res.longitud}`}`);
       }
     } catch (e) {
-      if (manual) setUbicacionInfo(e.message);
+      if (solicitud === solicitudGeo.current) setUbicacionInfo(e.message + ' Puedes fijar el punto en el mapa.');
     } finally {
-      setBuscandoGeo(false);
+      if (solicitud === solicitudGeo.current) setBuscandoGeo(false);
     }
   }
 
-  async function ejecutar(fn, texto) {
+  async function ejecutar(fn, texto, actualiza = 'consulta') {
     setOcupado(true);
     setError('');
     setMensaje('');
     try {
       const res = await fn();
       setMensaje(texto);
-      await cargar();
-      if (res?.id) setSeleccion(res);
+      if (actualiza === 'prestador') await cargar(res);
+      if (actualiza !== 'consulta') setRevision(v => v + 1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -478,6 +498,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                 type="button"
                 onClick={() => {
                   if (panelCrud === 'crear') {
+                    cancelarUbicacion();
                     setPanelCrud('ninguno');
                     setEditandoId(null);
                   } else {
@@ -521,7 +542,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                 setEditandoId(null);
                 setDetalleLocal(r);
                 return r;
-              }, editandoId ? 'Establecimiento y ubicación actualizados.' : 'Prestador registrado.');
+              }, editandoId ? 'Establecimiento y ubicación actualizados.' : 'Prestador registrado.', 'prestador');
             }}
           >
             {localCampos.map(c => (
@@ -535,6 +556,10 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                   value={formLocal[c.id] ?? ''}
                   onChange={e => {
                     const valor = e.target.value;
+                    if (['direccion', 'distrito', 'latitud', 'longitud'].includes(c.id)) cancelarUbicacion();
+                    if ((c.id === 'direccion' || c.id === 'distrito') && !pinManual) {
+                      setFormLocal(prev => ({ ...prev, latitud: '', longitud: '' }));
+                    }
                     if (c.id === 'latitud' || c.id === 'longitud') setPinManual(true);
                     setFormLocal(prev => ({ ...prev, [c.id]: valor }));
                   }}
@@ -574,6 +599,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                     alto={240}
                     ariaLabel="Selector de ubicación del establecimiento"
                     onSeleccionar={({ latitud, longitud }) => {
+                      cancelarUbicacion();
                       setPinManual(true);
                       setFormLocal(prev => ({ ...prev, latitud: String(latitud), longitud: String(longitud) }));
                       setUbicacionInfo(`Pin ajustado en el mapa: ${latitud}, ${longitud}`);
@@ -588,7 +614,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
             })()}
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <button disabled={ocupado}>{editandoId ? 'Guardar cambios' : 'Guardar establecimiento'}</button>
+              <button disabled={ocupado || buscandoGeo}>{editandoId ? 'Guardar cambios' : 'Guardar establecimiento'}</button>
             </div>
           </form>
         </section>
@@ -647,7 +673,13 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                     <td>{p.categoria}</td>
                     <td>{selloEstado(p.formal ? 'Vigente' : 'Sin formalidad', p.formal ? '' : 'sello-neutro')}</td>
                     <td>
-                      <button type="button" className="secundario" onClick={() => setSeleccion(p)}>
+                      <button type="button" className="secundario" disabled={ocupado} onClick={() => {
+                        cancelarUbicacion();
+                        setPanelCrud('ninguno');
+                        setMensaje('');
+                        setError('');
+                        setSeleccion(p);
+                      }}>
                         Ver placa
                       </button>
                     </td>
@@ -685,6 +717,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                         ejecutar(
                           () => json(`/prestadores/${seleccion.id}/formalidad`, 'POST', { formal: true }),
                           'Formalidad publicada y placa QR habilitada.',
+                          'prestador',
                         )
                       }
                     >
@@ -699,6 +732,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                         ejecutar(
                           () => json(`/prestadores/${seleccion.id}/formalidad`, 'POST', { formal: false }),
                           'Formalidad revocada.',
+                          'prestador',
                         )
                       }
                     >
@@ -722,6 +756,7 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
                         type="button"
                         className="secundario"
                         onClick={() => {
+                          cancelarUbicacion();
                           const base = detalleLocal ?? seleccion;
                           setEditandoId(seleccion.id);
                           setFormLocal({
@@ -765,28 +800,70 @@ export function CredencialesQR({ json, portal, localCampos, rol = 'COORDINADOR',
               {esCoordinador && (
                 <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <h3>Documentos, Riesgo y Antecedentes</h3>
+                {!!detalleLocal?.documentos?.length && (
+                  <ul aria-label="Documentos registrados">
+                    {detalleLocal.documentos.map(doc => (
+                      <li key={doc.id}>{doc.tipo} · {doc.numero} · Vence el {doc.vence} · {doc.estado}</li>
+                    ))}
+                  </ul>
+                )}
                 <div className="acciones">
                   <button type="button" className="secundario" onClick={() => setPanelCrud(panelCrud === 'doc' ? 'ninguno' : 'doc')}>
                     Registrar documento
                   </button>
-                  <button
-                    type="button"
-                    className="secundario"
-                    onClick={() =>
-                      ejecutar(() => json(`/prestadores/${seleccion.id}/riesgo`), 'Riesgo evaluado.')
-                    }
-                  >
+                  <button type="button" className="secundario" disabled={ocupado || !detalleLocal}
+                    onClick={() => setPanelCrud(panelCrud === 'antecedentes' ? 'ninguno' : 'antecedentes')}>
+                    Editar antecedentes
+                  </button>
+                  <button type="button" className="secundario" disabled={ocupado}
+                    onClick={() => ejecutar(async () => {
+                      setRiesgo(null);
+                      setRiesgo(await json(`/prestadores/${seleccion.id}/riesgo`));
+                    }, '')}>
                     Evaluar riesgo
                   </button>
                 </div>
+                {riesgo && (
+                  <p role="status">
+                    <strong>Riesgo {riesgo.nivel}</strong>.{' '}
+                    {riesgo.nivel === 'PENDIENTE'
+                      ? riesgo.politica
+                        ? 'Faltan datos para aplicar la política ' + riesgo.politica + '. Revisa los antecedentes.'
+                        : 'No hay una política de riesgo configurada. Se requiere revisión de coordinación.'
+                      : `Puntaje ${riesgo.puntaje} · Política ${riesgo.politica} · ${riesgo.autoridad}`}
+                  </p>
+                )}
+                {panelCrud === 'antecedentes' && detalleLocal && (
+                  <form key={seleccion.id} onSubmit={e => {
+                    e.preventDefault();
+                    const datos = Object.fromEntries(Array.from(new FormData(e.currentTarget), ([k,v]) => [k, Number(v)]));
+                    ejecutar(async () => {
+                      await json(`/prestadores/${seleccion.id}/antecedentes`, 'PATCH', datos);
+                      setPanelCrud('ninguno');
+                    }, 'Antecedentes guardados.', 'detalle');
+                  }}>
+                    {['clausuras', 'infracciones', 'denuncias', 'aforo'].map(campo => (
+                      <label key={campo}>
+                        {campo[0].toUpperCase() + campo.slice(1)}
+                        <input type="number" name={campo} min="0" step="1" required defaultValue={detalleLocal.antecedentes?.[campo] ?? ''} />
+                      </label>
+                    ))}
+                    <button disabled={ocupado}>Guardar antecedentes</button>
+                  </form>
+                )}
                 {panelCrud === 'doc' && (
                   <form
                     onSubmit={e => {
                       e.preventDefault();
                       const d = Object.fromEntries(new FormData(e.currentTarget));
-                      ejecutar(() => json(`/prestadores/${seleccion.id}/documentos`, 'POST', d), 'Documento registrado.');
+                      const formulario = e.currentTarget;
+                      ejecutar(async () => {
+                        await json(`/prestadores/${seleccion.id}/documentos`, 'POST', d);
+                        formulario.reset();
+                      }, 'Documento registrado.', 'detalle');
                     }}
                   >
+                    <p>Aquí se registran los datos del documento sin adjuntar un archivo.</p>
                     <label>
                       Tipo de documento
                       <select name="tipo" required>

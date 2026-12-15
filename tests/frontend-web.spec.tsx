@@ -108,6 +108,33 @@ describe('App (Acceso split-screen, refresh 401 y enrutamiento por rol)', () => 
 });
 
 describe('Vistas del Coordinador (Coordinacion, ExpedientesSanciones, CredencialesQR)', () => {
+  it('conserva el establecimiento al guardar un documento y muestra por qué el riesgo queda pendiente', async () => {
+    const local = { id: 'p-1', nombre: 'Hotel de prueba', formal: true };
+    let documentos: object[] = [];
+    const json = jest.fn(async (ruta: string, metodo = 'GET', datos?: object) => {
+      if (ruta === '/prestadores') return [local];
+      if (ruta === '/prestadores/p-1') return { ...local, documentos };
+      if (ruta === '/prestadores/p-1/documentos' && metodo === 'POST') {
+        const doc = { id: 'd-1', ...datos, estado: 'VIGENTE' };
+        documentos = [doc];
+        return doc;
+      }
+      if (ruta === '/prestadores/p-1/riesgo') return { nivel: 'PENDIENTE', politica: null };
+      throw new Error('Ruta inesperada');
+    });
+    render(<CredencialesQR json={json} portal="https://portal.test" localCampos={[]} />);
+    await screen.findByRole('img', { name: 'Código QR de Hotel de prueba' });
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar documento' }));
+    fireEvent.change(screen.getByLabelText('Número'), { target: { value: 'L-123' } });
+    fireEvent.change(screen.getByLabelText('Vencimiento'), { target: { value: '2030-01-01' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar documento' }).closest('form')!);
+    expect(await screen.findByText(/LICENCIA · L-123/)).toBeTruthy();
+    expect(await screen.findByRole('img', { name: 'Código QR de Hotel de prueba' })).toBeTruthy();
+    expect(json).not.toHaveBeenCalledWith('/prestadores/d-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Evaluar riesgo' }));
+    expect(await screen.findByText(/No hay una política de riesgo configurada/)).toBeTruthy();
+  });
+
   it('Coordinacion valida polígono mínimo de 3 vértices, crea operativo y guarda ruta versionada', async () => {
     const json = jest.fn(async (ruta: string, metodo = 'GET', datos?: unknown) => {
       if (ruta === '/operativos' && metodo === 'GET') return [];
@@ -204,10 +231,18 @@ describe('Vistas del Inspector, Prestador y Administración', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
     const user = userEvent.setup();
+    const foto = screen.getByLabelText('Fotografía') as HTMLInputElement;
+    const firma = screen.getByLabelText('Firma manuscrita digitalizada') as HTMLInputElement;
+    expect(foto.accept).toBe('image/png,image/jpeg');
+    expect(firma.accept).toBe('image/png');
     const archivoFoto = new File(['foto-bytes'], 'foto.png', { type: 'image/png' });
     const archivoFirma = new File(['firma-bytes'], 'firma.png', { type: 'image/png' });
-    await user.upload(screen.getByLabelText('Fotografía') as HTMLInputElement, archivoFoto);
-    await user.upload(screen.getByLabelText('Firma manuscrita digitalizada') as HTMLInputElement, archivoFirma);
+    await user.upload(foto, archivoFoto);
+    await userEvent.setup({ applyAccept: false }).upload(firma, new File(['jpeg'], 'firma.jpg', { type: 'image/jpeg' }));
+    fireEvent.submit(screen.getByRole('button', { name: 'Cargar evidencias y continuar' }).closest('form')!);
+    expect(await screen.findByText('La firma debe ser PNG.')).toBeTruthy();
+    expect(cargar).not.toHaveBeenCalled();
+    await user.upload(firma, archivoFirma);
     fireEvent.submit(screen.getByRole('button', { name: 'Cargar evidencias y continuar' }).closest('form')!);
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Confirmar inspección' })).toBeTruthy());
@@ -263,7 +298,7 @@ describe('Vistas del Inspector, Prestador y Administración', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Enviar descargo' }).closest('form')!);
 
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Fallo temporal de red'));
-    expect(screen.getByText(/1 archivos conservados/i)).toBeTruthy();
+    expect(screen.getByText(/Archivos conservados \(1\).*prueba.pdf/i)).toBeTruthy();
 
     fireEvent.submit(screen.getByRole('button', { name: 'Enviar descargo' }).closest('form')!);
     await waitFor(() => expect(screen.getByText(/Descargo recibido/i)).toBeTruthy());

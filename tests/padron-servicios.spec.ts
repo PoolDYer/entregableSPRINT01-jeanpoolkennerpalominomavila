@@ -159,6 +159,22 @@ describe('Servicios de padrón y verificación institucional', () => {
     if (env === undefined) delete process.env.VERIFICACION_URL; else process.env.VERIFICACION_URL = env;
   });
 
+  it('busca Plaza de Armas como alternativa a Plaza Mayor solo en Ayacucho', async () => {
+    const geo = new Geocodificador();
+    const buscar = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response('[]'))
+      .mockResolvedValueOnce(new Response('[{"lat":"-13.16","lon":"-74.22"}]'))
+      .mockResolvedValueOnce(new Response('[]'));
+    try {
+      await expect(geo.ubicar('Plaza Mayor', 'Ayacucho')).resolves.toMatchObject({ latitud: -13.16 });
+      expect(new URL(String(buscar.mock.calls[1][0])).searchParams.get('q')).toMatch(/^Plaza de Armas, Ayacucho,/);
+      await expect(geo.ubicar('Plaza Mayor', 'Carmen Alto')).resolves.toBeUndefined();
+      expect(buscar).toHaveBeenCalledTimes(3);
+    } finally {
+      buscar.mockRestore();
+    }
+  });
+
   it('geocodifica direcciones acotadas a Huamanga con respaldo y maneja errores', async () => {
     const geo = new Geocodificador();
     expect(await geo.ubicar('   ', 'Ayacucho')).toBeUndefined();
