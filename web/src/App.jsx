@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './estilos.css';
 import { MapaGis } from './MapaGis.jsx';
 import { Administracion, Coordinacion, Expediente, InspeccionGuiada, MisRutas } from './vistas.jsx';
@@ -174,11 +174,16 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
   const [resultado, setResultado] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [requiereIngreso, setRequiereIngreso] = useState(false);
+  const [errorIngreso, setErrorIngreso] = useState('');
+  const sesionActual = useRef(sesion);
+  const renovacionPendiente = useRef(null);
 
   const token = new URLSearchParams(location.search).get('recuperacion');
   const rol = sesion?.usuario?.rol;
 
   const guardar = s => {
+    sesionActual.current = s;
     setSesion(s);
     if (s) sessionStorage.setItem('sifitur', JSON.stringify(s));
     else sessionStorage.removeItem('sifitur');
@@ -208,19 +213,45 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
       PRESTADOR: [['padron', 'Mi expediente', 'folder_shared']],
     }[rol] ?? [];
 
+  async function renovar(origen) {
+    const actual = sesionActual.current;
+    if (actual?.usuario?.id !== origen.usuario.id) throw Error('Vuelve a iniciar sesión.');
+    if (actual !== origen) return actual;
+    if (renovacionPendiente.current?.origen === origen) return renovacionPendiente.current.promesa;
+
+    const promesa = (async () => {
+      try {
+        const respuesta = await peticion('/auth/refresh', {
+          method: 'POST',
+          body: JSON.stringify({ renovacion: origen.renovacion }),
+        }, undefined, base);
+        const nueva = await respuesta.json();
+        if (sesionActual.current !== origen) throw Error('La sesión cambió. Intenta nuevamente.');
+        guardar(nueva);
+        return nueva;
+      } catch (error) {
+        if (error.status !== 401 || sesionActual.current !== origen) throw error;
+        setRequiereIngreso(true);
+        throw Error('Tu sesión necesita un nuevo inicio. Ingresa con la misma cuenta y vuelve a intentar.');
+      }
+    })();
+    renovacionPendiente.current = { origen, promesa };
+    try {
+      return await promesa;
+    } finally {
+      if (renovacionPendiente.current?.promesa === promesa) renovacionPendiente.current = null;
+    }
+  }
+
   async function api(ruta, metodo = 'GET', datos) {
     const op = { method: metodo, body: datos instanceof FormData ? datos : datos === undefined ? undefined : JSON.stringify(datos) };
+    const origen = sesionActual.current;
     try {
-      return await peticion(ruta, op, sesion?.acceso, base);
+      return await peticion(ruta, op, origen?.acceso, base);
     } catch (e) {
-      if (e.status !== 401 || !sesion?.renovacion) throw e;
-      const nueva = await (
-        await peticion('/auth/refresh', { method: 'POST', body: JSON.stringify({ renovacion: sesion.renovacion }) }, undefined, base)
-      )
-        .json()
-        .catch(() => null);
-      if (!nueva) throw e;
-      guardar(nueva);
+      if (e.status !== 401 || !origen?.renovacion) throw e;
+      const nueva = await renovar(origen);
+      if (sesionActual.current !== nueva) throw Error('La sesión cambió. Intenta nuevamente.');
       return peticion(ruta, op, nueva.acceso, base);
     }
   }
@@ -283,9 +314,46 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
 
   const salir = () => {
     guardar(null);
+    setRequiereIngreso(false);
+    setErrorIngreso('');
     cambiar('');
     setVisita(null);
   };
+
+  async function reingresar(e) {
+    e.preventDefault();
+    const datos = Object.fromEntries(new FormData(e.currentTarget));
+    const anterior = sesionActual.current;
+    setOcupado(true);
+    setErrorIngreso('');
+    try {
+      const respuesta = await peticion('/auth/login', { method: 'POST', body: JSON.stringify(datos) }, undefined, base);
+      const nueva = await respuesta.json();
+      if (sesionActual.current !== anterior) return;
+      if (nueva.usuario.id !== anterior.usuario.id || nueva.usuario.rol !== anterior.usuario.rol) {
+        throw Error('Usa la misma cuenta para continuar con este formulario.');
+      }
+      guardar(nueva);
+      setRequiereIngreso(false);
+    } catch (error) {
+      if (sesionActual.current === anterior) setErrorIngreso(error.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const recuperarSesion = requiereIngreso && (
+    <section className="panel" aria-label="Volver a iniciar sesión">
+      <h2>Vuelve a iniciar sesión</h2>
+      <p>Usa la misma cuenta para conservar tu avance. Después vuelve a pulsar el botón de la operación pendiente.</p>
+      <form onSubmit={reingresar}>
+        <label>Correo de la cuenta<input name="email" type="email" autoComplete="username" required /></label>
+        <label>Contraseña de la cuenta<input name="clave" type="password" autoComplete="current-password" required /></label>
+        {errorIngreso && <p role="alert" className="error">{errorIngreso}</p>}
+        <button disabled={ocupado} type="submit">Restablecer sesión</button>
+      </form>
+    </section>
+  );
 
   // Vista 1: Login Split-Screen (Acceso Institucional y Portal de Ingreso)
   if (!sesion) {
@@ -463,6 +531,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
         </header>
 
         <main id="contenido" className="inspector-contenido">
+          {recuperarSesion}
           {vista === 'rutas' && (
             <MisRutas
               json={json}
@@ -541,6 +610,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
           </div>
         </header>
         <main id="contenido" className="contenido-principal">
+          {recuperarSesion}
           <Expediente usuario={sesion.usuario} json={json} cargar={cargar} descargar={descargar} />
         </main>
       </>
@@ -603,6 +673,7 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
           </header>
 
           <main id="contenido" className="contenido-principal">
+            {recuperarSesion}
             {(vista === 'usuarios' || vista === 'auditoria') && (
               <Administracion key={vista} json={json} vista={vista} ir={cambiar} />
             )}

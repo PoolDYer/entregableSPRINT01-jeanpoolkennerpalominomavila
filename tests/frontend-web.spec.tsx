@@ -105,6 +105,74 @@ describe('App (Acceso split-screen, refresh 401 y enrutamiento por rol)', () => 
     await waitFor(() => expect(screen.getByText('Aún no tienes rutas asignadas.')).toBeTruthy());
     expect(JSON.parse(sessionStorage.getItem('sifitur')!).acceso).toBe('nuevo-jwt');
   });
+
+  it('reanuda la carga de firma sin volver a subir la foto tras una renovación rechazada', async () => {
+    const inspector = { id: 'inspector', nombre: 'Inspector QA', rol: 'INSPECTOR' };
+    sessionStorage.setItem('sifitur', JSON.stringify({ acceso: 'anterior', renovacion: 'revocada', usuario: inspector }));
+    const ruta = {
+      id: 'ruta', nombre: 'Ruta QA', version: 1,
+      inicio: new Date(Date.now() - 60000).toISOString(), fin: new Date(Date.now() + 3600000).toISOString(),
+      visitas: [{ id: 'local', nombre: 'Local QA', direccion: 'Ayacucho', latitud: -13.16, longitud: -74.22 }],
+    };
+    const intentos: string[] = [];
+    global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/rutas/mias')) return jsonResp([ruta]);
+      if (url.endsWith('/auth/refresh')) return jsonResp({ message: 'Renovación inválida' }, 401);
+      if (url.endsWith('/auth/login')) return jsonResp({ acceso: 'nuevo', renovacion: 'vigente', usuario: inspector }, 201);
+      if (url.endsWith('/evidencias')) {
+        const form = init?.body as FormData;
+        const tipo = String(form.get('tipo'));
+        intentos.push(tipo);
+        if (tipo === 'FIRMA' && (init?.headers as Headers).get('Authorization') === 'Bearer anterior') {
+          return jsonResp({ message: 'Acceso caducado' }, 401);
+        }
+        return jsonResp({ id: tipo, sha256: form.get('sha256'), bytes: (form.get('archivo') as File).size }, 201);
+      }
+      throw Error('Ruta inesperada');
+    }) as unknown as typeof fetch;
+    render(<App base="http://api.local/api/v1" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Iniciar inspección' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.change(screen.getByLabelText('Observación de la visita'), { target: { value: 'Visita QA' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Fotografía'), new File(['foto'], 'foto.png', { type: 'image/png' }));
+    await user.upload(screen.getByLabelText('Firma manuscrita digitalizada'), new File(['firma'], 'firma.png', { type: 'image/png' }));
+    const cargar = () => fireEvent.submit(screen.getByRole('button', { name: 'Cargar evidencias y continuar' }).closest('form')!);
+    cargar();
+    await screen.findByRole('heading', { name: 'Vuelve a iniciar sesión' });
+    expect(screen.getByText(/Fotografía: foto\.png/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Correo de la cuenta'), { target: { value: 'qa@sifitur.test' } });
+    fireEvent.change(screen.getByLabelText('Contraseña de la cuenta'), { target: { value: 'clave-prueba' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Restablecer sesión' }).closest('form')!);
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Vuelve a iniciar sesión' })).toBeNull());
+    cargar();
+    await screen.findByRole('button', { name: 'Confirmar inspección' });
+    expect(intentos).toEqual(['FOTO', 'FIRMA', 'FIRMA']);
+  });
+
+  it('comparte una única renovación cuando el expediente recibe tres HTTP 401 a la vez', async () => {
+    const usuario = { id: 'prestador', nombre: 'Prestador QA', rol: 'PRESTADOR', prestador_id: 'local' };
+    sessionStorage.setItem('sifitur', JSON.stringify({ acceso: 'anterior', renovacion: 'reinicio', usuario }));
+    let renovaciones = 0;
+    let solicitudesCaducadas = 0;
+    global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/auth/refresh')) {
+        renovaciones++;
+        return jsonResp({ acceso: 'nuevo', renovacion: 'vigente', usuario }, 201);
+      }
+      if ((init?.headers as Headers).get('Authorization') === 'Bearer anterior') {
+        solicitudesCaducadas++;
+        return jsonResp({}, 401);
+      }
+      if (url.endsWith('/prestadores/local')) return jsonResp({ id: 'local', nombre: 'Local QA' });
+      return jsonResp([]);
+    }) as unknown as typeof fetch;
+    render(<App base="http://api.local/api/v1" />);
+    await screen.findByRole('heading', { name: 'Local QA' });
+    expect(solicitudesCaducadas).toBe(3);
+    expect(renovaciones).toBe(1);
+  });
 });
 
 describe('Vistas del Coordinador (Coordinacion, ExpedientesSanciones, CredencialesQR)', () => {
