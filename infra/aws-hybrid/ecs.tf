@@ -26,6 +26,7 @@ locals {
     worker = {
       image = "backend", command = ["dist/worker.js"], port = null, cpu = 256, memory = 512
       env = {
+        PUBLIC_URL                       = local.portal_url
         RABBITMQ_QUORUM                  = "false"
         S3_AUTO_CREATE_BUCKET            = "false"
         AWS_REQUEST_CHECKSUM_CALCULATION = "WHEN_REQUIRED"
