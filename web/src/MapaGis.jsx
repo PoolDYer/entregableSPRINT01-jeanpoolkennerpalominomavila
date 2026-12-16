@@ -23,12 +23,41 @@ function formatearDuracion(segundos) {
   return `~${Math.max(1, Math.round(segundos / 60))} min`;
 }
 
-/** @param {{ gis?: any, puntos?: number[][], modo?: string, etiquetas?: string[], ancho?: number, alto?: number, ariaLabel?: string, fallback?: any, onSeleccionar?: (coords: { latitud: number, longitud: number }) => void }} props */
+function PinUbicacion({ cx, cy, numero, etiqueta, color = '#EA4335', escala = 1 }) {
+  return (
+    <g
+      className="gis-pin-ubicacion"
+      data-testid="pin-ubicacion"
+      transform={`translate(${cx}, ${cy}) scale(${escala})`}
+    >
+      <ellipse cx="0" cy="0" rx="5.5" ry="2.2" fill="rgba(0, 0, 0, 0.28)" />
+      <circle cx="0" cy="0" r="2.8" fill="#0F766E" stroke="#FFFFFF" strokeWidth="1.4" />
+      <path
+        d="M 0 0 C -1.6 -4.5 -6.5 -10.5 -8.94 -14.49 A 10.5 10.5 0 1 1 8.94 -14.49 C 6.5 -10.5 1.6 -4.5 0 0 Z"
+        fill={color}
+        stroke="#FFFFFF"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      {numero != null ? (
+        <text x="0" y="-16" textAnchor="middle" fill="#FFFFFF" fontSize="10.8" fontWeight="800">
+          {numero}
+        </text>
+      ) : (
+        <circle cx="0" cy="-20" r="4.2" fill="#FFFFFF" />
+      )}
+      {etiqueta && <title>{etiqueta}</title>}
+    </g>
+  );
+}
+
+/** @param {{ gis?: any, puntos?: number[][], modo?: string, etiquetas?: string[], marcadores?: { punto: number[], etiqueta?: string }[], ancho?: number, alto?: number, ariaLabel?: string, fallback?: any, onSeleccionar?: (coords: { latitud: number, longitud: number }) => void }} props */
 export function MapaGis({
   gis,
   puntos = [],
   modo = 'ruta',
   etiquetas = [],
+  marcadores = [],
   ancho = 560,
   alto = 270,
   ariaLabel = 'Mapa cartográfico',
@@ -128,6 +157,16 @@ export function MapaGis({
   const { tiles, proyectar } = calcularEscena(puntosEscena, zoom, ancho, alto);
   const proyectados = puntos.map(proyectar);
   const proyectadosRuta = geometriaRuta.map(proyectar);
+  const escalaPin = Math.max(0.75, Math.min(1.05, alto / 260));
+  const marcadoresValidos = marcadores.filter(
+    m => Array.isArray(m?.punto) && Number.isFinite(Number(m.punto[0])) && Number.isFinite(Number(m.punto[1])),
+  );
+  const marcadoresProyectados = marcadoresValidos.map(m => ({ ...m, xy: proyectar(m.punto) }));
+  const leyendaParadas = modo === 'ruta'
+    ? etiquetas.filter(Boolean)
+    : modo === 'poligono'
+      ? marcadoresValidos.map((m, idx) => m.etiqueta || `Destino ${idx + 1}`)
+      : [];
 
   function manejarClic(e) {
     if (!onSeleccionar) return;
@@ -165,15 +204,14 @@ export function MapaGis({
                 </polyline>
               )}
               {proyectados.map(([cx, cy], i) => (
-                <g key={i}>
-                  <circle cx={cx} cy={cy} r={modo === 'selector' ? '10' : '9'} fill={modo === 'selector' ? '#BA1A1A' : 'currentColor'} />
-                  {modo === 'ruta' && (
-                    <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="700">
-                      {i + 1}
-                    </text>
-                  )}
-                  <title>{etiquetas[i] ?? `Visita ${i + 1}`}</title>
-                </g>
+                <PinUbicacion
+                  key={i}
+                  cx={cx}
+                  cy={cy}
+                  numero={modo === 'ruta' ? i + 1 : null}
+                  etiqueta={etiquetas[i] ?? (modo === 'selector' ? 'Ubicación seleccionada' : `Destino ${i + 1}`)}
+                  escala={escalaPin}
+                />
               ))}
             </svg>
           </div>
@@ -319,21 +357,34 @@ export function MapaGis({
                 <title>{etiquetas[i] ?? `Foco ${i + 1}`}</title>
               </circle>
             ) : modo === 'selector' ? (
-              <g key={i}>
-                <circle cx={cx} cy={cy} r="15" fill="rgba(186, 26, 26, 0.2)" />
-                <circle cx={cx} cy={cy} r="8" fill="#BA1A1A" stroke="#FFFFFF" strokeWidth="2.5" />
-                {etiquetas[i] && <title>{etiquetas[i]}</title>}
-              </g>
+              <PinUbicacion
+                key={i}
+                cx={cx}
+                cy={cy}
+                etiqueta={etiquetas[i] ?? 'Ubicación seleccionada'}
+                escala={escalaPin}
+              />
             ) : (
-              <g key={i}>
-                <circle cx={cx} cy={cy} r="10.5" fill="#002622" stroke="#FFFFFF" strokeWidth="2.4" />
-                <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="700">
-                  {i + 1}
-                </text>
-                {etiquetas[i] && <title>{etiquetas[i]}</title>}
-              </g>
+              <PinUbicacion
+                key={i}
+                cx={cx}
+                cy={cy}
+                numero={i + 1}
+                etiqueta={etiquetas[i] ?? `Destino ${i + 1}`}
+                escala={escalaPin}
+              />
             ),
           )}
+          {modo === 'poligono' && marcadoresProyectados.map((m, i) => (
+            <PinUbicacion
+              key={`m-${i}`}
+              cx={m.xy[0]}
+              cy={m.xy[1]}
+              numero={i + 1}
+              etiqueta={m.etiqueta ?? `Destino ${i + 1}`}
+              escala={escalaPin * 0.9}
+            />
+          ))}
         </svg>
 
         {(modo === 'ruta' || modo === 'poligono') && estadoRuta === 'cargando' && (
@@ -345,6 +396,27 @@ export function MapaGis({
 
         <div className="gis-atribucion">{atribucion}</div>
       </div>
+
+      {leyendaParadas.length > 0 && (
+        <ul className="gis-leyenda-paradas" aria-label="Puntos de llegada">
+          {leyendaParadas.map((etiqueta, idx) => (
+            <li key={`${idx}-${etiqueta}`}>
+              <svg className="gis-pin-mini" viewBox="-12 -32 24 34" aria-hidden="true">
+                <path
+                  d="M 0 0 C -1.6 -4.5 -6.5 -10.5 -8.94 -14.49 A 10.5 10.5 0 1 1 8.94 -14.49 C 6.5 -10.5 1.6 -4.5 0 0 Z"
+                  fill="#EA4335"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.6"
+                />
+                <text x="0" y="-16" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800">
+                  {idx + 1}
+                </text>
+              </svg>
+              <span>{String(etiqueta).replace(/^#\d+\s*/, '')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {(modo === 'ruta' || modo === 'poligono') && estadoRuta === 'lista' && resumenRuta && (
         <p className="gis-resumen-vial" role="status">

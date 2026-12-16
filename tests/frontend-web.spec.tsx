@@ -607,17 +607,36 @@ describe('Adaptador GIS configurable (EPSG:3857, API key, zoom y fallback SVG)',
     expect(screen.getByText(/1\.35 km/)).toBeTruthy();
     expect(screen.getByText(/Jirón Lima → Jirón 28 de Julio → Portal Constitución/)).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('steps=true'), expect.anything());
+    expect(screen.getAllByTestId('pin-ubicacion')).toHaveLength(2);
+    expect(screen.getByRole('list', { name: 'Puntos de llegada' }).textContent).toContain('Hotel Santa Rosa');
+    expect(screen.getByRole('list', { name: 'Puntos de llegada' }).textContent).toContain('Wari Tours');
 
     rerender(
       <MapaGis
         gis={gis}
         modo="poligono"
         puntos={[[-74.23, -13.15], [-74.22, -13.15], [-74.22, -13.17]]}
+        marcadores={[
+          { punto: [-74.227, -13.1605], etiqueta: '#1 Hotel Santa Rosa' },
+          { punto: [-74.2267, -13.162], etiqueta: '#2 Wari Tours' },
+        ]}
         ariaLabel="Perímetro vial"
       />,
     );
 
     await waitFor(() => expect(screen.getByText(/Perímetro vial OSM/)).toBeTruthy());
     expect(screen.getByText(/OSM · Perímetro vial/)).toBeTruthy();
+    expect(screen.getAllByTestId('pin-ubicacion')).toHaveLength(2);
+
+    rerender(
+      <MapaGis
+        gis={gis}
+        modo="selector"
+        puntos={[[-74.227, -13.1605]]}
+        etiquetas={['Ubicación elegida']}
+        ariaLabel="Selector GIS"
+      />,
+    );
+    expect(screen.getAllByTestId('pin-ubicacion')).toHaveLength(1);
   });
 });

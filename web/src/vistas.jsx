@@ -160,7 +160,7 @@ function DatosFormulario(e) {
   return new FormData(e.currentTarget);
 }
 
-function Plano({ puntos, modo = 'ruta', etiquetas = [], ancho = 340, alto = 170, gis = { url: '', apiKey: '', atribucion: '' } }) {
+function Plano({ puntos, modo = 'ruta', etiquetas = [], marcadores = [], ancho = 340, alto = 170, gis = { url: '', apiKey: '', atribucion: '' } }) {
   if (!puntos.length) return null;
   const xs = puntos.map(p => Number(p[0]));
   const ys = puntos.map(p => Number(p[1]));
@@ -188,6 +188,7 @@ function Plano({ puntos, modo = 'ruta', etiquetas = [], ancho = 340, alto = 170,
       puntos={puntos}
       modo={modo}
       etiquetas={etiquetas}
+      marcadores={marcadores}
       ancho={ancho}
       alto={alto}
       ariaLabel="Esquema geográfico de las coordenadas asignadas"
@@ -371,6 +372,7 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
           const etiquetasRuta = visitasDetalle
             .filter(p => Number.isFinite(Number(p.longitud)) && Number.isFinite(Number(p.latitud)))
             .map((p, i) => `#${i + 1} ${p.nombre}`);
+          const marcadoresRuta = puntosRuta.map((punto, i) => ({ punto, etiqueta: etiquetasRuta[i] }));
           return (
             <>
               <section className="panel filtro-panel">
@@ -470,13 +472,22 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
                           puntos={puntosRuta}
                           modo="ruta"
                           etiquetas={etiquetasRuta}
+                          ancho={560}
+                          alto={270}
                           gis={gis}
                         />
                       </div>
                     )}
                     <div>
                       <span className="ceja">Perímetro vial del sector del operativo (OpenStreetMap)</span>
-                      <Plano puntos={operativos.find(o => o.id === operativo)?.poligono?.coordinates?.[0] ?? []} modo="poligono" gis={gis} />
+                      <Plano
+                        puntos={operativos.find(o => o.id === operativo)?.poligono?.coordinates?.[0] ?? []}
+                        modo="poligono"
+                        marcadores={marcadoresRuta}
+                        ancho={560}
+                        alto={270}
+                        gis={gis}
+                      />
                     </div>
                   </section>
 
