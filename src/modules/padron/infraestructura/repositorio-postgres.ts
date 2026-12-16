@@ -33,7 +33,7 @@ export class RepositorioPadron implements PersistenciaPadron {
   }
 
   listar() {
-    return this.db.filas('SELECT id,nombre,ruc,categoria,distrito,formal,verificacion FROM prestadores ORDER BY nombre LIMIT 500');
+    return this.db.filas('SELECT id,nombre,ruc,categoria,direccion,distrito,latitud,longitud,formal,verificacion FROM prestadores ORDER BY nombre LIMIT 500');
   }
 
   marcas(distrito?:string) {

@@ -207,7 +207,50 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
   const [visitas, setVisitas] = useState([]);
   const [filtro, setFiltro] = useState('');
   const [formulario, setFormulario] = useState(false);
+  const [coordsExtra, setCoordsExtra] = useState({});
+  const coordsSolicitadas = useRef(new Set());
   const actual = rutas.find(r => r.inspector_id === inspector);
+
+  useEffect(() => {
+    const listaPrestadores = cat.datos?.[2] ?? [];
+    if (!visitas.length || !listaPrestadores.length) return;
+    const faltantes = visitas.filter(id => {
+      if (coordsSolicitadas.current.has(id)) return false;
+      const p = listaPrestadores.find(item => item.id === id);
+      return p && (!Number.isFinite(Number(p.latitud)) || !Number.isFinite(Number(p.longitud)));
+    });
+    if (!faltantes.length) return;
+    let activo = true;
+    for (const id of faltantes) {
+      coordsSolicitadas.current.add(id);
+      Promise.resolve(json('/prestadores/' + id))
+        .then(detalle => {
+          if (!activo || !detalle) return;
+          const lat = Number(detalle.latitud);
+          const lon = Number(detalle.longitud);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            setCoordsExtra(prev => ({ ...prev, [id]: { latitud: lat, longitud: lon, direccion: detalle.direccion } }));
+          }
+        })
+        .catch(() => {});
+    }
+    return () => { activo = false; };
+  }, [visitas, cat.datos]);
+
+  function moverVisita(indice, delta) {
+    setVisitas(prev => {
+      const destino = indice + delta;
+      if (destino < 0 || destino >= prev.length) return prev;
+      const copia = [...prev];
+      [copia[indice], copia[destino]] = [copia[destino], copia[indice]];
+      return copia;
+    });
+  }
+
+  function cargarRutaEnEditor(rutaObj) {
+    setInspector(rutaObj.inspector_id);
+    setVisitas([...(rutaObj.prestadores ?? [])]);
+  }
 
   async function seleccionar(id) {
     setOperativo(id);
@@ -309,6 +352,21 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
       <Consulta estado={cat}>
         {([operativos, inspectores, prestadores]) => {
           const asignadosTotal = new Set(rutas.flatMap(r => r.prestadores)).size;
+          const mapaPrestadores = new Map(prestadores.map(p => [p.id, p]));
+          const visitasDetalle = visitas
+            .map(id => {
+              const base = mapaPrestadores.get(id);
+              const extra = coordsExtra[id];
+              if (!base) return null;
+              return { ...base, ...extra };
+            })
+            .filter(Boolean);
+          const puntosRuta = visitasDetalle
+            .filter(p => Number.isFinite(Number(p.longitud)) && Number.isFinite(Number(p.latitud)))
+            .map(p => [Number(p.longitud), Number(p.latitud)]);
+          const etiquetasRuta = visitasDetalle
+            .filter(p => Number.isFinite(Number(p.longitud)) && Number.isFinite(Number(p.latitud)))
+            .map((p, i) => `#${i + 1} ${p.nombre}`);
           return (
             <>
               <section className="panel filtro-panel">
@@ -380,11 +438,37 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
                         columnas={[
                           ['Inspector', r => inspectores.find(i => i.id === r.inspector_id)?.nombre ?? 'Inspector no activo'],
                           ['Visitas', r => r.prestadores.length],
-                          ['Versión', 'version'],
+                          ['Versión', r => `v${r.version}`],
+                          [
+                            'Acción',
+                            r => (
+                              <button
+                                type="button"
+                                className="secundario"
+                                onClick={() => cargarRutaEnEditor(r)}
+                              >
+                                Editar ruta
+                              </button>
+                            ),
+                          ],
                         ]}
                       />
                     ) : (
                       <p>{cargandoRutas ? 'Cargando rutas…' : 'Todavía no hay rutas asignadas a este operativo.'}</p>
+                    )}
+                    {visitasDetalle.length > 0 && (
+                      <div>
+                        <span className="ceja">
+                          Vista previa del recorrido del inspector · {visitasDetalle.length} paradas
+                          {actual ? ` (v${actual.version} → v${actual.version + 1})` : ' (nueva ruta v1)'}
+                        </span>
+                        <Plano
+                          puntos={puntosRuta}
+                          modo="ruta"
+                          etiquetas={etiquetasRuta}
+                          gis={gis}
+                        />
+                      </div>
                     )}
                     <div>
                       <span className="ceja">Cuadrante geográfico del sector</span>
@@ -436,7 +520,55 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
                             </label>
                           ))}
                       </fieldset>
-                      <button disabled={!visitas.length || accion.cargando || cargandoRutas}>Guardar ruta</button>
+                      {visitasDetalle.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <span className="ceja">
+                            Orden del recorrido · {actual ? `Actualizando ruta v${actual.version}` : 'Nueva ruta v1'}
+                          </span>
+                          <ol className="lista-visitas" aria-label="Orden del recorrido">
+                            {visitasDetalle.map((p, idx) => (
+                              <li key={p.id}>
+                                <div style={{ flex: 1 }}>
+                                  <span className="sello sello-neutro">#{idx + 1}</span>{' '}
+                                  <strong>{p.nombre}</strong>
+                                </div>
+                                <div className="acciones">
+                                  <button
+                                    type="button"
+                                    className="secundario"
+                                    aria-label={`Subir ${p.nombre}`}
+                                    disabled={idx === 0 || accion.cargando}
+                                    onClick={() => moverVisita(idx, -1)}
+                                  >
+                                    ↑
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="secundario"
+                                    aria-label={`Bajar ${p.nombre}`}
+                                    disabled={idx === visitasDetalle.length - 1 || accion.cargando}
+                                    onClick={() => moverVisita(idx, 1)}
+                                  >
+                                    ↓
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="secundario"
+                                    aria-label={`Quitar ${p.nombre}`}
+                                    disabled={accion.cargando}
+                                    onClick={() => setVisitas(prev => prev.filter(id => id !== p.id))}
+                                  >
+                                    Quitar
+                                  </button>
+                                </div>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                      <button disabled={!visitas.length || accion.cargando || cargandoRutas}>
+                        {actual ? `Actualizar ruta a v${actual.version + 1}` : 'Guardar ruta'}
+                      </button>
                     </form>
                   </section>
                 </div>

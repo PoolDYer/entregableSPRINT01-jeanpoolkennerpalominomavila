@@ -208,10 +208,17 @@ describe('Vistas del Coordinador (Coordinacion, ExpedientesSanciones, Credencial
     const json = jest.fn(async (ruta: string, metodo = 'GET', datos?: unknown) => {
       if (ruta === '/operativos' && metodo === 'GET') return [];
       if (ruta === '/usuarios/inspectores') return [{ id: 'insp-1', nombre: 'Carlos Mendoza' }];
-      if (ruta === '/prestadores') return [{ id: 'p-1', nombre: 'Hotel Santa Clara', ruc: '20452899120' }];
+      if (ruta === '/prestadores') return [
+        { id: 'p-1', nombre: 'Hotel Santa Clara', ruc: '20452899120', latitud: -13.1604, longitud: -74.2257 },
+        { id: 'p-2', nombre: 'Hostal Mirador', ruc: '20452899121' },
+      ];
+      if (ruta === '/prestadores/p-2') return { id: 'p-2', nombre: 'Hostal Mirador', latitud: -13.1640, longitud: -74.2230 };
       if (ruta === '/operativos' && metodo === 'POST') return { id: 'op-1', nombre: (datos as { nombre: string }).nombre, poligono: { coordinates: [[[-74.23, -13.15], [-74.22, -13.15], [-74.22, -13.17]]] } };
       if (ruta === '/operativos/op-1/rutas' && metodo === 'GET') return [];
-      if (ruta === '/operativos/op-1/rutas' && metodo === 'POST') return { id: 'r-1', inspector_id: 'insp-1', prestadores: ['p-1'], version: 1 };
+      if (ruta === '/operativos/op-1/rutas' && metodo === 'POST') {
+        const body = datos as { inspector: string; prestadores: string[]; version: number };
+        return { id: 'r-1', inspector_id: body.inspector, prestadores: body.prestadores, version: body.version + 1 };
+      }
       return [];
     });
 
@@ -237,6 +244,13 @@ describe('Vistas del Coordinador (Coordinacion, ExpedientesSanciones, Credencial
 
     await waitFor(() => expect(screen.getByText('Ruta guardada y disponible para el inspector.')).toBeTruthy());
     expect(json).toHaveBeenCalledWith('/operativos/op-1/rutas', 'POST', { inspector: 'insp-1', prestadores: ['p-1'], version: 0 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar ruta' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hostal Mirador' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Subir Hostal Mirador' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar ruta a v2' }));
+
+    await waitFor(() => expect(json).toHaveBeenCalledWith('/operativos/op-1/rutas', 'POST', { inspector: 'insp-1', prestadores: ['p-2', 'p-1'], version: 1 }));
   });
 
   it('ExpedientesSanciones permite fijar plazo y evaluar descargos, y CredencialesQR aplica RBAC', async () => {
