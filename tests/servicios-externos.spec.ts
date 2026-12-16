@@ -172,8 +172,53 @@ describe('Servicios externos', () => {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j6XcAAAAASUVORK5CYII=', 'base64');
     const resultado = await pdf.generar('i1', 'Hotel', { respuesta: 'Sí', cantidad: 2 }, png);
     expect(resultado.subarray(0, 4).toString()).toBe('%PDF');
+
+    const larga = 'Detalle extenso de constatación en campo. '.repeat(60);
+    const formal = await pdf.generar(
+      'fea5613e-1540-4863-a266-50f11263d4b6',
+      'Hotel Santa Rosa Ayacucho',
+      {
+        motivo: 'Inspección inopinada nocturna de formalidad y control de tarifario.',
+        observacion: larga,
+        placa_qr_visible: false,
+        conformidad_sanitaria: true,
+        etiqueta_vacia: '',
+        ___: 'valor',
+        etiquetas: ['centro'],
+      },
+      png,
+      {
+        operacion: 'op-centro-01',
+        prestadorId: '11111111-1111-4111-8111-111111111111',
+        ruc: '20451234567',
+        razon: 'Inversiones Santa Rosa S.A.C.',
+        categoria: 'Hospedaje 3 Estrellas',
+        direccion: 'Jr. Asamblea 235',
+        distrito: 'Ayacucho',
+        latitud: -13.16048,
+        longitud: -74.22571,
+        formal: true,
+        verificacion: 'VERIFICADO',
+        operativo: 'Operativo Centro Histórico Huamanga',
+        version: 1,
+        inspector: 'Carlos Mendoza Quispe',
+        fecha: 'fecha-invalida',
+        qrUrl: 'https://consulta.evaluacion.auraperu.shop/qr/11111111-1111-4111-8111-111111111111',
+      },
+    );
+    expect(formal.subarray(0, 4).toString()).toBe('%PDF');
+
+    const minimo = await pdf.generar('i2', 'Hostal', {}, png, {
+      verificacion: 'PENDIENTE',
+      fecha: '2026-12-15T19:00:00Z',
+      qrImagen: png,
+    });
+    expect(minimo.subarray(0, 4).toString()).toBe('%PDF');
+
     const correo = { enviar: jest.fn(async () => undefined) };
     await new NotificadorInstitucional(correo as never).enviar('h@test.test', 'i1', resultado, 't1');
-    expect(correo.enviar).toHaveBeenCalledWith('h@test.test', 'Acta de fiscalización SIFITUR', expect.stringContaining('i1'), resultado, 't1');
+    expect(correo.enviar).toHaveBeenCalledWith('h@test.test', 'Acta de fiscalización SIFITUR', expect.stringContaining('i1'), resultado, 't1', undefined);
+    await new NotificadorInstitucional(correo as never).enviar('h@test.test', 'i1', resultado, 't1', 'SANT-20261215-I1.pdf');
+    expect(correo.enviar).toHaveBeenLastCalledWith('h@test.test', 'Acta de fiscalización SIFITUR', expect.stringContaining('i1'), resultado, 't1', 'SANT-20261215-I1.pdf');
   });
 });

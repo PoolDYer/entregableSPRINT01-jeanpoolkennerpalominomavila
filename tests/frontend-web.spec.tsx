@@ -133,6 +133,7 @@ describe('App (Acceso split-screen, refresh 401 y enrutamiento por rol)', () => 
     render(<App base="http://api.local/api/v1" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Iniciar inspección' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.change(screen.getByLabelText('Motivo / descripción de la inspección'), { target: { value: 'Control operativo QA' } });
     fireEvent.change(screen.getByLabelText('Observación de la visita'), { target: { value: 'Visita QA' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     const user = userEvent.setup();
@@ -295,7 +296,10 @@ describe('Vistas del Inspector, Prestador y Administración', () => {
 
     render(<InspeccionGuiada contexto={{ ruta: rutaActiva, visita: rutaActiva.visitas[0] }} json={json} cargar={cargar} volver={jest.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.change(screen.getByLabelText('Motivo / descripción de la inspección'), { target: { value: 'Inspección nocturna de rutina' } });
     fireEvent.change(screen.getByLabelText('Observación de la visita'), { target: { value: 'Sin observaciones' } });
+    fireEvent.click(screen.getByLabelText('Placa QR visible en el establecimiento'));
+    fireEvent.click(screen.getByLabelText('Conformidad de condiciones sanitarias'));
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
     const user = userEvent.setup();

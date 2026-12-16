@@ -303,13 +303,17 @@ export function App({ base = basePorDefecto, portal = portalPorDefecto, gis = { 
   }
 
   async function descargar(ruta, archivo) {
-    const obj = URL.createObjectURL(await (await api(ruta)).blob());
+    const respuesta = await api(ruta);
+    const disposicion = respuesta.headers?.get?.('Content-Disposition') ?? '';
+    const nombreCabecera = disposicion.match(/filename="?([^";]+)"?/i)?.[1];
+    const nombreFinal = nombreCabecera || archivo;
+    const obj = URL.createObjectURL(await respuesta.blob());
     const a = document.createElement('a');
     a.href = obj;
-    a.download = archivo;
+    a.download = nombreFinal;
     a.click();
     setTimeout(() => URL.revokeObjectURL(obj), 1000);
-    return { archivo };
+    return { archivo: nombreFinal };
   }
 
   const salir = () => {

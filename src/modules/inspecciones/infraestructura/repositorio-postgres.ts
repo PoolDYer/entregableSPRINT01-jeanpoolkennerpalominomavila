@@ -9,10 +9,10 @@ import type { RegistrarInspeccionCasoUso } from '../aplicacion/registrar-inspecc
 import { ActaPendiente,ArchivoEvidencia,CargaEvidencia,DespachoInspecciones,Evidencia,Inspecciones,RepositorioActas,TareaActa,TransaccionActa } from '../dominio/contratos';
 import { EvidenciaInvalida } from '../dominio/errores';
 import { archivoValido } from '../dominio/evidencia';
-import { Ficha,huellaFicha,sha256 } from '../dominio/inspeccion';
+import { Ficha,codigoActa,huellaFicha,sha256 } from '../dominio/inspeccion';
 import { Objetos } from './almacen-s3';
 
-type Fila={id:string;operacion:string;prestador_id:string;inspector_id:string;estado:string;huella:string;acta_objeto:string|null;acta_hash:string|null;plazo:Date|null};
+type Fila={id:string;operacion:string;prestador_id:string;inspector_id:string;estado:string;huella:string;acta_objeto:string|null;acta_hash:string|null;plazo:Date|null;fecha?:Date|string};
 
 export class RepositorioInspeccionesPostgres implements Inspecciones,RepositorioActas,DespachoInspecciones {
   constructor(private db:BaseDatos,private rutas:GestionRutas,private padron:Padron,private objetos:Objetos,private audit:Auditoria,private registro:RegistrarInspeccionCasoUso) {}
@@ -64,8 +64,11 @@ export class RepositorioInspeccionesPostgres implements Inspecciones,Repositorio
     })).catch(e=>{if(e instanceof EvidenciaInvalida||e.code==='23503')throw new UnprocessableEntityException(e.message);throw e;});
   }
   listar(u:Usuario){
-    const filtro=u.rol==='INSPECTOR'?'inspector_id=$1':u.rol==='PRESTADOR'?"prestador_id=$1 AND estado<>'BORRADOR'":'true';
-    return this.db.filas('SELECT id,operacion,prestador_id,inspector_id,estado,fecha,plazo,acta_hash FROM inspecciones WHERE '+filtro+' ORDER BY fecha DESC LIMIT 200',u.rol==='INSPECTOR'?[u.id]:u.rol==='PRESTADOR'?[u.prestador_id]:[]);
+    const filtro=u.rol==='INSPECTOR'?'i.inspector_id=$1':u.rol==='PRESTADOR'?"i.prestador_id=$1 AND i.estado<>'BORRADOR'":'true';
+    return this.db.filas(
+      'SELECT i.id,i.operacion,i.prestador_id,i.inspector_id,i.estado,i.fecha,i.plazo,i.acta_hash,i.version,i.formulario,p.nombre AS prestador_nombre,p.direccion AS prestador_direccion,p.distrito AS prestador_distrito,o.nombre AS operativo_nombre FROM inspecciones i LEFT JOIN prestadores p ON p.id=i.prestador_id LEFT JOIN rutas r ON r.id=i.ruta_id LEFT JOIN operativos o ON o.id=r.operativo_id WHERE '+filtro+' ORDER BY i.fecha DESC LIMIT 200',
+      u.rol==='INSPECTOR'?[u.id]:u.rol==='PRESTADOR'?[u.prestador_id]:[],
+    );
   }
   async propia(operacion:string,u:Usuario,cx:Conexion=this.db.pool){
     const i=await this.db.una<Fila>('SELECT * FROM inspecciones WHERE operacion=$1',[operacion],cx);
@@ -73,12 +76,16 @@ export class RepositorioInspeccionesPostgres implements Inspecciones,Repositorio
     if((u.rol==='INSPECTOR'&&i.inspector_id!==u.id)||(u.rol==='PRESTADOR'&&(i.prestador_id!==u.prestador_id||i.estado==='BORRADOR')))throw new ForbiddenException('Inspección ajena');
     return i;
   }
-  async pdf(operacion:string,u:Usuario){
+  async descargarPdf(operacion:string,u:Usuario){
     const i=await this.propia(operacion,u);
     if(i.estado!=='EMITIDA'||!i.acta_objeto)throw new NotFoundException('Acta no disponible');
     const bytes=await this.objetos.obtener(i.acta_objeto);
     if(sha256(bytes)!==i.acta_hash)throw new UnprocessableEntityException('El acta no coincide con su hash');
-    return bytes;
+    const p=await this.padron.uno(i.prestador_id);
+    return {contenido:bytes,archivo:codigoActa(p.nombre,i.fecha,i.operacion)+'.pdf'};
+  }
+  async pdf(operacion:string,u:Usuario){
+    return (await this.descargarPdf(operacion,u)).contenido;
   }
   actualizar(operacion:string,c:Contexto,datos:{motivo:string}|{plazo:string}){
     return this.db.transaccion(async cx=>{
@@ -107,6 +114,40 @@ export class RepositorioInspeccionesPostgres implements Inspecciones,Repositorio
       const contexto={...interno,correlacion:tarea.id};
       await procesar(tarea,acta,{
         prestador:id=>this.padron.uno(id,cx),
+        contexto:async actual=>{
+          const detalle=await this.db.una<{
+            ruc:string;razon:string;categoria:string;direccion:string;distrito:string;
+            latitud:number;longitud:number;formal:boolean;verificacion:string;
+            operativo:string|null;ruta_version:number|null;inspector:string|null;
+          }>(
+            `SELECT p.ruc,p.razon,p.categoria,p.direccion,p.distrito,p.latitud,p.longitud,p.formal,p.verificacion,
+                    o.nombre AS operativo,r.version AS ruta_version,u.nombre AS inspector
+               FROM prestadores p
+               LEFT JOIN rutas r ON r.id=$2
+               LEFT JOIN operativos o ON o.id=r.operativo_id
+               LEFT JOIN usuarios u ON u.id=$3
+              WHERE p.id=$1`,
+            [actual.prestador_id,actual.ruta_id??null,actual.inspector_id??null],
+            cx,
+          );
+          return {
+            operacion:actual.operacion,
+            prestadorId:actual.prestador_id,
+            fecha:actual.fecha,
+            version:actual.version??detalle?.ruta_version??undefined,
+            operativo:detalle?.operativo??undefined,
+            inspector:detalle?.inspector??undefined,
+            ruc:detalle?.ruc,
+            razon:detalle?.razon,
+            categoria:detalle?.categoria,
+            direccion:detalle?.direccion,
+            distrito:detalle?.distrito,
+            latitud:detalle?.latitud,
+            longitud:detalle?.longitud,
+            formal:detalle?.formal,
+            verificacion:detalle?.verificacion,
+          };
+        },
         firma:async acta=>{
           const resultado=await this.db.una<{objeto:string;sha256:string}>("SELECT objeto,sha256 FROM evidencias WHERE id=$1 AND inspeccion_id=$2 AND tipo='FIRMA'",[acta.firma,acta.id],cx);
           if(!resultado)throw new Error('Firma no encontrada');

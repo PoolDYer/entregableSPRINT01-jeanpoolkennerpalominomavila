@@ -36,8 +36,13 @@ export class InspeccionesController {
   recuperar(@Param('operacion',new Validar(uuid)) id:string,@Req() r:Solicitud){return this.s.propia(id,r.usuario);}
   @Get('inspecciones/:operacion/acta') @Roles('COORDINADOR','ADMIN_TI','INSPECTOR','PRESTADOR')
   async pdf(@Param('operacion',new Validar(uuid)) id:string,@Req() r:Solicitud,@Res() respuesta:Response){
-    const contenido=await this.s.pdf(id,r.usuario);
-    respuesta.type('application/pdf').send(contenido);
+    const descarga=this.s.descargarPdf
+      ? await this.s.descargarPdf(id,r.usuario)
+      : {contenido:await this.s.pdf(id,r.usuario),archivo:undefined};
+    if(descarga.archivo && typeof respuesta.setHeader==='function'){
+      respuesta.setHeader('Content-Disposition',`attachment; filename="${descarga.archivo}"`);
+    }
+    respuesta.type('application/pdf').send(descarga.contenido);
   }
   @Post('inspecciones/:operacion/plazo') @Roles('COORDINADOR')
   plazo(@Param('operacion',new Validar(uuid)) id:string,@Entrada(z.object({plazo:instante}).strict()) b:{plazo:string},@Req() r:Solicitud){return this.s.actualizar(id,contexto(r),b);}

@@ -1,6 +1,6 @@
 import { ForbiddenException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { EvidenciaInvalida } from '../src/modules/inspecciones/dominio/errores';
-import { Ficha, huellaFicha, sha256 } from '../src/modules/inspecciones/dominio/inspeccion';
+import { Ficha, codigoActa, huellaFicha, prefijoEstablecimiento, sha256 } from '../src/modules/inspecciones/dominio/inspeccion';
 import { archivoValido } from '../src/modules/inspecciones/dominio/evidencia';
 import { RepositorioInspeccionesPostgres } from '../src/modules/inspecciones/infraestructura/repositorio-postgres';
 
@@ -53,6 +53,11 @@ describe('Repositorio PostgreSQL de inspecciones', () => {
     expect(archivoValido('FOTO', 'image/png', Buffer.alloc(5 * 1024 * 1024 + 1))).toBe(false);
     const estructurada = { ...ficha, formulario: { arreglo: [null, { z: 1, a: true }], valor: 2 } };
     expect(huellaFicha(estructurada)).toMatch(/^[a-f0-9]{64}$/);
+    expect(prefijoEstablecimiento('Hotel Santa Rosa Ayacucho')).toBe('SANT');
+    expect(prefijoEstablecimiento('Hotel')).toBe('HOTE');
+    expect(prefijoEstablecimiento('')).toBe('ACTA');
+    expect(codigoActa('Hotel Santa Rosa Ayacucho', '2026-12-15T19:45:00Z', 'fea5613e-1540')).toBe('SANT-20261215-FEA5613E');
+    expect(codigoActa('Hotel Sol', 'invalida')).toBe('SOL-00000000');
   });
 
   it('autoriza, valida, guarda y limpia evidencia si falla su persistencia', async () => {
@@ -117,6 +122,10 @@ describe('Repositorio PostgreSQL de inspecciones', () => {
     await expect(repo.propia('op', usuario)).rejects.toBeInstanceOf(ForbiddenException);
     (db as any).una.mockResolvedValueOnce({ ...fila, estado: 'BORRADOR' });
     await expect(repo.propia('op', { id: 'prestador-1', rol: 'PRESTADOR', prestador_id: ficha.prestador_id } as any)).rejects.toBeInstanceOf(ForbiddenException);
+    (db as any).una.mockResolvedValueOnce({ ...fila, estado: 'EMITIDA', acta_objeto: 'acta', acta_hash: sha256(Buffer.from('acta')), fecha: '2026-12-15T19:00:00Z' });
+    const desc = await repo.descargarPdf('op', { ...usuario, rol: 'ADMIN_TI' });
+    expect(desc.contenido).toEqual(Buffer.from('acta'));
+    expect(desc.archivo).toBe('HOST-20261215-OPERACIO.pdf');
     (db as any).una.mockResolvedValueOnce({ ...fila, estado: 'EMITIDA', acta_objeto: 'acta', acta_hash: sha256(Buffer.from('acta')) });
     await expect(repo.pdf('op', { ...usuario, rol: 'ADMIN_TI' })).resolves.toEqual(Buffer.from('acta'));
     (db as any).una.mockResolvedValueOnce({ ...fila, estado: 'RECIBIDA', acta_objeto: null });
@@ -140,6 +149,8 @@ describe('Repositorio PostgreSQL de inspecciones', () => {
     const { repo, db, cx, audit, padron } = preparar();
     const procesar = jest.fn(async (_t: any, _a: any, tx: any) => {
       await tx.prestador('p1');
+      await tx.contexto({ ...fila, ruta_id: 'ruta-1', inspector_id: 'inspector-1', version: 1, fecha: '2026-12-15T19:00:00Z' });
+      await tx.contexto({ ...fila });
       await tx.firma({ id: 'i1' });
       await tx.emitir('i1', 'acta.pdf', 'hash');
       await tx.notificar('i1');

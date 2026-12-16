@@ -84,10 +84,20 @@ describe('Controladores HTTP', () => {
     controller.listar(request); controller.recuperar('op1', request);
     const res = { type: jest.fn().mockReturnThis(), send: jest.fn() } as any;
     await controller.pdf('op1', request, res);
+    expect(res.send).toHaveBeenCalledWith(Buffer.from('pdf'));
+
+    const conArchivo = {
+      ...s,
+      descargarPdf: jest.fn(async () => ({ contenido: Buffer.from('pdf2'), archivo: 'SANT-20261215-OP1.pdf' })),
+    };
+    const resHeader = { setHeader: jest.fn(), type: jest.fn().mockReturnThis(), send: jest.fn() } as any;
+    await new InspeccionesController(conArchivo as never).pdf('op1', request, resHeader);
+    expect(resHeader.setHeader).toHaveBeenCalledWith('Content-Disposition', 'attachment; filename="SANT-20261215-OP1.pdf"');
+    expect(resHeader.send).toHaveBeenCalledWith(Buffer.from('pdf2'));
+
     controller.plazo('op1', { plazo: '2026-12-10T12:00:00Z' }, request);
     controller.anular('op1', { motivo: 'cierre' }, request);
     expect(s.confirmar).toHaveBeenCalled();
-    expect(res.send).toHaveBeenCalledWith(Buffer.from('pdf'));
   });
 
   it('delega rutas, padrón, riesgos y subsanaciones', async () => {

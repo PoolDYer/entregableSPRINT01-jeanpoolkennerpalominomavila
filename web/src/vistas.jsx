@@ -19,6 +19,37 @@ const fecha = valor =>
 
 const sello = (texto, clase = '') => <span className={`etiqueta ${clase}`}>{texto}</span>;
 
+const prefijosComunes = new Set([
+  'hotel', 'hostal', 'hospedaje', 'apart', 'resort', 'albergue', 'casa',
+  'villa', 'residencial', 'restaurante', 'agencia', 'cafeteria', 'cafe',
+  'bar', 'posada', 'lodge', 'estancia', 'el', 'la', 'los', 'las', 'de', 'del',
+]);
+
+export function nombreActaPdf(nombre, fechaValor, operacion) {
+  const tokens = String(nombre ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const prefijo = (tokens.find(t => !prefijosComunes.has(t.toLowerCase())) ?? tokens[0] ?? 'ACTA').slice(0, 4);
+  const d = fechaValor ? new Date(fechaValor) : new Date();
+  const dia = Number.isNaN(d.getTime())
+    ? '00000000'
+    : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(d).replaceAll('-', '');
+  const corto = String(operacion ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toUpperCase();
+  return `${corto ? `${prefijo}-${dia}-${corto}` : `${prefijo}-${dia}`}.pdf`;
+}
+
+const criteriosVisita = [
+  ['placa_qr_visible', 'Placa QR visible en el establecimiento'],
+  ['conformidad_sanitaria', 'Conformidad de condiciones sanitarias'],
+  ['libro_reclamaciones', 'Libro de reclamaciones disponible'],
+  ['tarifario_visible', 'Tarifario exhibido al público'],
+];
+
 function useDatos(peticion) {
   const ultima = useRef(peticion);
   ultima.current = peticion;
@@ -519,7 +550,14 @@ export function MisRutas({ json, empezar, gis = { url: '', apiKey: '', atribucio
 export function InspeccionGuiada({ contexto, json, cargar, volver }) {
   const [paso, setPaso] = useState(0);
   const [operacion] = useState(() => crypto.randomUUID());
+  const [motivo, setMotivo] = useState('');
   const [observacion, setObservacion] = useState('');
+  const [criterios, setCriterios] = useState({
+    placa_qr_visible: false,
+    conformidad_sanitaria: false,
+    libro_reclamaciones: false,
+    tarifario_visible: false,
+  });
   const [archivos, setArchivos] = useState({});
   const [borrador, setBorrador] = useState(null);
   const [recibo, setRecibo] = useState(null);
@@ -550,7 +588,7 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
         prestador_id: visita.id,
         ruta_id: ruta.id,
         version: ruta.version,
-        formulario: { observacion },
+        formulario: { ...(motivo.trim() && { motivo: motivo.trim() }), observacion, ...criterios },
         foto: archivos.foto.id,
         firma: archivos.firma.id,
       };
@@ -634,6 +672,15 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
                 }}
               >
                 <label>
+                  Motivo / descripción de la inspección
+                  <textarea
+                    value={motivo}
+                    onChange={e => setMotivo(e.target.value)}
+                    placeholder="Ej. Inspección inopinada nocturna / verificación de formalidad, tarifario y placa QR"
+                    required
+                  />
+                </label>
+                <label>
                   Observación de la visita
                   <textarea
                     value={observacion}
@@ -642,6 +689,19 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
                     required
                   />
                 </label>
+                <fieldset className="selector-visitas">
+                  <legend>Verificaciones constatadas en campo (Inspector)</legend>
+                  {criteriosVisita.map(([clave, etiqueta]) => (
+                    <label key={clave}>
+                      <input
+                        type="checkbox"
+                        checked={criterios[clave]}
+                        onChange={e => setCriterios(prev => ({ ...prev, [clave]: e.target.checked }))}
+                      />
+                      {etiqueta}
+                    </label>
+                  ))}
+                </fieldset>
                 <button>Continuar</button>
               </form>
             )}
@@ -670,9 +730,15 @@ export function InspeccionGuiada({ contexto, json, cargar, volver }) {
 
             {paso === 3 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                <div style={{ padding: '0.9rem', borderRadius: '10px', background: 'var(--surface-container-low)', border: '1px solid var(--border)' }}>
-                  <p><strong>Observación registrada:</strong></p>
-                  <p>{observacion}</p>
+                <div style={{ padding: '0.9rem', borderRadius: '10px', background: 'var(--surface-container-low)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <p><strong>Establecimiento:</strong> {visita.nombre}</p>
+                  <p><strong>Ubicación:</strong> {visita.direccion} · {visita.distrito}</p>
+                  <p><strong>Operativo / Ruta:</strong> {ruta.nombre} · versión {ruta.version}</p>
+                  <p><strong>Motivo de la inspección:</strong> {motivo}</p>
+                  <p><strong>Observación registrada:</strong> {observacion}</p>
+                  {criteriosVisita.map(([clave, etiqueta]) => (
+                    <p key={clave}><strong>{etiqueta}:</strong> {criterios[clave] ? 'Sí' : 'No'}</p>
+                  ))}
                 </div>
                 <dl>
                   <dt>Fotografía</dt>
@@ -796,7 +862,10 @@ export function Expediente({ usuario, json, cargar, descargar }) {
                                   className="secundario"
                                   disabled={accion.cargando}
                                   onClick={() =>
-                                    accion.ejecutar(() => descargar('/inspecciones/' + acta.operacion + '/acta', 'acta.pdf'), 'Acta descargada.')
+                                    accion.ejecutar(
+                                      () => descargar('/inspecciones/' + acta.operacion + '/acta', nombreActaPdf(local.nombre, acta.fecha, acta.operacion)),
+                                      'Acta descargada.',
+                                    )
                                   }
                                 >
                                   Descargar acta

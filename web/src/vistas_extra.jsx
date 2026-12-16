@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { MapaGis } from './MapaGis.jsx';
+import { nombreActaPdf } from './vistas.jsx';
 
 const centroHuamanga = [-74.2257, -13.1605];
 const vacioLocal = () => ({
@@ -238,7 +239,10 @@ export function ExpedientesSanciones({
                     disabled={ocupado}
                     onClick={() =>
                       ejecutar(
-                        () => descargar('/inspecciones/' + seleccion.operacion + '/acta', 'acta.pdf'),
+                        () => descargar(
+                          '/inspecciones/' + seleccion.operacion + '/acta',
+                          nombreActaPdf(seleccion.prestador_nombre, seleccion.fecha, seleccion.operacion),
+                        ),
                         'Acta descargada.',
                       )
                     }
@@ -946,10 +950,12 @@ export function HistorialActas({ json, descargar }) {
             <li key={a.id}>
               <div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <strong>{a.formulario?.observacion ?? 'Acta de inspección'}</strong>
+                  <strong>{a.prestador_nombre ? `${a.prestador_nombre} · ` : ''}{a.formulario?.motivo ?? a.formulario?.observacion ?? 'Acta de inspección'}</strong>
                   {selloEstado(a.estado, a.estado === 'ANULADA' ? 'sello-alerta' : a.estado === 'EMITIDA' ? '' : 'sello-bronce')}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                  {a.operativo_nombre ? `Operativo / Ruta: ${a.operativo_nombre} · versión ${a.version ?? 1} · ` : ''}
+                  {a.prestador_direccion ? `${a.prestador_direccion}${a.prestador_distrito ? ' · ' + a.prestador_distrito : ''} · ` : ''}
                   Operación: <code>{a.operacion}</code> · {fecha(a.fecha)}
                 </div>
               </div>
@@ -957,7 +963,7 @@ export function HistorialActas({ json, descargar }) {
                 <button
                   type="button"
                   className="secundario"
-                  onClick={() => descargar(`/inspecciones/${a.operacion}/acta`, 'acta.pdf')}
+                  onClick={() => descargar(`/inspecciones/${a.operacion}/acta`, nombreActaPdf(a.prestador_nombre, a.fecha, a.operacion))}
                 >
                   <span className="icono-ms" aria-hidden="true">picture_as_pdf</span>
                   Ver Acta PDF

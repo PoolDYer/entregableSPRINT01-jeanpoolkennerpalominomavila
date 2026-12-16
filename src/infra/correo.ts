@@ -3,7 +3,7 @@ import nodemailer from 'nodemailer';
 
 @Injectable()
 export class Correo {
-  async enviar(destino: string, asunto: string, texto: string, archivo?: Buffer, identificador?: string) {
+  async enviar(destino: string, asunto: string, texto: string, archivo?: Buffer, identificador?: string, nombreArchivo = 'acta.pdf') {
     if (process.env.SIFITUR_DEMO_SINK === 'true') {
       console.log('Correo simulado en modo demo; no se envió a un proveedor externo');
       return { messageId: identificador ?? 'demo-sink' };
@@ -19,7 +19,7 @@ export class Correo {
         subject: asunto,
         text: texto,
         ...(identificador && { headers: { 'X-Entity-Ref-ID': identificador } }),
-        ...(archivo && { attachments: [{ filename: 'acta.pdf', content: archivo.toString('base64') }] }),
+        ...(archivo && { attachments: [{ filename: nombreArchivo, content: archivo.toString('base64') }] }),
       };
       const respuesta = await fetch(endpoint, {
         method: 'POST',
@@ -55,7 +55,7 @@ export class Correo {
       subject: asunto,
       text: texto,
       ...(identificador && { messageId: '<' + identificador + '@sifitur.local>' }),
-      ...(archivo && { attachments: [{ filename: 'acta.pdf', content: archivo }] }),
+      ...(archivo && { attachments: [{ filename: nombreArchivo, content: archivo }] }),
     });
   }
 }

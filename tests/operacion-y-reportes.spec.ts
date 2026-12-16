@@ -62,6 +62,19 @@ describe('ProcesarActaCasoUso (worker PDF, SHA-256 y notificación)', () => {
     expect(notificador.enviar).toHaveBeenCalledWith('hotel@sifitur.test', 'acta-1', firmaBytes, 't-1');
     expect(tx.notificar).toHaveBeenCalledWith('acta-1');
   });
+
+  it('reenvía el contexto enriquecido del expediente al generador de actas cuando está disponible', async () => {
+    const { caso, tx, pdf } = setup('RECIBIDA', 'EMITIR');
+    const extra = { operativo: 'Operativo Centro Histórico Huamanga', version: 1, direccion: 'Jr. 28 de Julio 145', distrito: 'Ayacucho' };
+    (tx as any).contexto = jest.fn().mockResolvedValue(extra);
+    await caso.procesar('t-1');
+    expect(pdf.generar).toHaveBeenCalledWith('acta-1', 'Hotel Plaza', { observacion: 'Todo ok' }, firmaBytes, extra);
+
+    const aviso = setup('EMITIDA', 'AVISAR');
+    (aviso.tx as any).contexto = jest.fn();
+    await aviso.caso.procesar('t-1');
+    expect(aviso.notificador.enviar).toHaveBeenCalledWith('hotel@sifitur.test', 'acta-1', firmaBytes, 't-1', expect.stringMatching(/^PLAZ-\d{8}-ACTA1\.pdf$/));
+  });
 });
 
 describe('Subsanaciones, Indicadores, Riesgo y Auditoría', () => {
