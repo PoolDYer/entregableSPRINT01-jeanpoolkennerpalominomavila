@@ -553,4 +553,71 @@ describe('Adaptador GIS configurable (EPSG:3857, API key, zoom y fallback SVG)',
     expect(screen.getByText(/Cartografía externa no disponible; mostrando esquema SVG local/)).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Esquema geográfico de las coordenadas asignadas' })).toBeTruthy();
   });
+
+  it('ajusta rutas y perímetros de sector a las calles reales de OpenStreetMap vía OSRM y muestra vías/distancia', async () => {
+    const fetchMock = jest.fn(async () =>
+      jsonResp({
+        code: 'Ok',
+        routes: [
+          {
+            distance: 1350,
+            duration: 240,
+            geometry: {
+              coordinates: [
+                [-74.227, -13.1605],
+                [-74.2263, -13.16],
+                [-74.2267, -13.162],
+                [-74.227, -13.1605],
+              ],
+            },
+            legs: [
+              {
+                steps: [
+                  { name: 'Jirón Lima' },
+                  { name: 'Jirón Lima' },
+                  { name: 'Jirón 28 de Julio' },
+                  { name: 'Portal Constitución' },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const gis = {
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      apiKey: '',
+      atribucion: '© OpenStreetMap contributors',
+      routingUrl: 'https://router.project-osrm.org/route/v1/driving',
+    };
+
+    const { rerender } = render(
+      <MapaGis
+        gis={gis}
+        modo="ruta"
+        puntos={[[-74.227, -13.1605], [-74.2267, -13.162]]}
+        etiquetas={['#1 Hotel Santa Rosa', '#2 Wari Tours']}
+        ariaLabel="Ruta vial"
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText(/Recorrido vial OSM/)).toBeTruthy());
+    expect(screen.getByText(/1\.35 km/)).toBeTruthy();
+    expect(screen.getByText(/Jirón Lima → Jirón 28 de Julio → Portal Constitución/)).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('steps=true'), expect.anything());
+
+    rerender(
+      <MapaGis
+        gis={gis}
+        modo="poligono"
+        puntos={[[-74.23, -13.15], [-74.22, -13.15], [-74.22, -13.17]]}
+        ariaLabel="Perímetro vial"
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText(/Perímetro vial OSM/)).toBeTruthy());
+    expect(screen.getByText(/OSM · Perímetro vial/)).toBeTruthy();
+  });
 });

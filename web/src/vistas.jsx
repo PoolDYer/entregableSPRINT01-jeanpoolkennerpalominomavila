@@ -261,7 +261,11 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
     if (!id) return;
     setCargandoRutas(true);
     try {
-      setRutas(await json('/operativos/' + id + '/rutas'));
+      const lista = await json('/operativos/' + id + '/rutas');
+      setRutas(lista);
+      if (lista?.length) {
+        cargarRutaEnEditor(lista[0]);
+      }
     } catch (error) {
       setErrorRutas(error.message);
     } finally {
@@ -459,7 +463,7 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
                     {visitasDetalle.length > 0 && (
                       <div>
                         <span className="ceja">
-                          Vista previa del recorrido del inspector · {visitasDetalle.length} paradas
+                          Recorrido vial del inspector (calles y avenidas OSM) · {visitasDetalle.length} paradas
                           {actual ? ` (v${actual.version} → v${actual.version + 1})` : ' (nueva ruta v1)'}
                         </span>
                         <Plano
@@ -471,7 +475,7 @@ export function Coordinacion({ json, gis = { url: '', apiKey: '', atribucion: ''
                       </div>
                     )}
                     <div>
-                      <span className="ceja">Cuadrante geográfico del sector</span>
+                      <span className="ceja">Perímetro vial del sector del operativo (OpenStreetMap)</span>
                       <Plano puntos={operativos.find(o => o.id === operativo)?.poligono?.coordinates?.[0] ?? []} modo="poligono" gis={gis} />
                     </div>
                   </section>

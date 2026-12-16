@@ -637,6 +637,16 @@ svg { width: 100%; max-width: 700px; display: block; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; margin: 0; }
 dd { margin: 0; overflow-wrap: anywhere; }
 .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; }
+.gis-resumen-vial {
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-container-low);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
 
 @media (max-width: 960px) {
   .distribucion { grid-template-columns: minmax(0, 1fr); }
